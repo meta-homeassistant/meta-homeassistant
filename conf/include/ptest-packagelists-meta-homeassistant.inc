@@ -47,6 +47,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-aurorapy \
     python3-automower-ble \
     python3-axis \
+    python3-atomicwrites-homeassistant \
     python3-bellows \
     python3-blinkpy \
     python3-bluecurrent-api \
@@ -175,7 +176,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-aiomqtt \
     python3-asyncssh \
     python3-asynctest \
-    python3-atomicwrites-homeassistant \
     python3-azure-core \
     python3-azure-eventhub \
     python3-azure-identity \
