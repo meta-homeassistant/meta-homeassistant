@@ -117,6 +117,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-pytest-datadir \
     python3-pytest-fixture-classes \
     python3-pytest-httpbin \
+    python3-pytest-rerunfailures \
     python3-python-bsblan \
     python3-python-didl-lite \
     python3-python-google-maps-routing-api \
@@ -264,7 +265,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-pyfronius \
     python3-pyserial-asyncio-fast \
     python3-pyspeex-noise \
-    python3-pytest-rerunfailures \
     python3-python-gitlab \
     python3-python-google-drive-api \
     python3-python-jose-cryptography \
