@@ -28,6 +28,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-aiounittest \
     python3-aiousbwatcher \
     python3-airos \
+    python3-airthings-ble \
     python3-alarmdecoder \
     python3-amcrest \
     python3-androidtv \
@@ -171,7 +172,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-aiohttp-sse-client2 \
     python3-aiomcache \
     python3-aiomqtt \
-    python3-airthings-ble \
     python3-asyncssh \
     python3-asynctest \
     python3-atomicwrites-homeassistant \
