@@ -60,6 +60,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-click-log \
     python3-cookidoo-api \
     python3-crccheck \
+    python3-cronsim \
     python3-dacite \
     python3-ddt \
     python3-deepdiff \
@@ -193,7 +194,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-coinbase \
     python3-coinbase-advanced-py \
     python3-construct-typing \
-    python3-cronsim \
     python3-crownstone-cloud \
     python3-crownstone-sse \
     python3-datadog \
