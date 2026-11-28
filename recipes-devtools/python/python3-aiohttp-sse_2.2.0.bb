@@ -16,11 +16,14 @@ RDEPENDS:${PN} = "\
 "
 
 RDEPENDS:${PN}-ptest:append = " \
+    python3-pytest-aiohttp \
     python3-pytest-asyncio \
 "
 
 do_install_ptest:append() {
     install ${S}/pyproject.toml ${D}${PTEST_PATH}/
+    printf '#!/bin/sh\npytest --automake --asyncio-mode=auto\n' > ${D}${PTEST_PATH}/run-ptest
+    chmod 0755 ${D}${PTEST_PATH}/run-ptest
 }
 
 PYPI_PACKAGE_SDIST = "aiohttp-sse"

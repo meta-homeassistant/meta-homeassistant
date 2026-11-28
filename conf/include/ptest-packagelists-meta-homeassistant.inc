@@ -16,6 +16,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-aiohasupervisor \
     python3-aiohttp-asyncmdnsresolver \
     python3-aiohttp-retry \
+    python3-aiohttp-sse \
     python3-aiointercept \
     python3-aioipp \
     python3-aioapcaccess \
@@ -169,7 +170,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-aioazuredevops \
     python3-aiohttp-cors  \
     python3-aiohttp-isal \
-    python3-aiohttp-sse  \
     python3-aiohttp-sse-client2 \
     python3-aiomcache \
     python3-aiomqtt \
