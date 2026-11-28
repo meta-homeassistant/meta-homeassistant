@@ -56,6 +56,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-broadlink-async \
     python3-btsocket \
     python3-ciso8601 \
+    python3-ciscomobilityexpress \
     python3-cookidoo-api \
     python3-crccheck \
     python3-dacite \
@@ -188,7 +189,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-brunt \
     python3-buienradar \
     python3-caldav \
-    python3-ciscomobilityexpress \
     python3-click-log \
     python3-coinbase \
     python3-coinbase-advanced-py \
