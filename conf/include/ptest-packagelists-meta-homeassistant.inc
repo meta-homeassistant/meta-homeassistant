@@ -148,6 +148,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-pydexcom \
     python3-pyegps \
     python3-pyemoncms \
+    python3-pyfibaro \
     python3-pyfritzhome \
     python3-pygbl \
     python3-pygithub \
@@ -260,7 +261,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-pure-python-adb \
     python3-pyaes \
     python3-pydantic-settings \
-    python3-pyfibaro \
     python3-pyflume \
     python3-pyfronius \
     python3-pyserial-asyncio-fast \
