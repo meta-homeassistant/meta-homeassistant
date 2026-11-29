@@ -158,6 +158,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-pylondonair \
     python3-pyspeex-noise \
     python3-pyswitchbot \
+    python3-pytest-click \
     python3-pytest-datadir \
     python3-pytest-fixture-classes \
     python3-pytest-httpbin \
@@ -171,6 +172,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-pytibber \
     python3-pyyaml-ft \
     python3-requirements-parser \
+    python3-restructuredtext-lint \
     python3-rf-protocols \
     python3-securetar \
     python3-sentence-stream \
@@ -187,6 +189,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-uuid7 \
     python3-voluptuous-serialize \
     python3-wassima \
+    python3-x-wr-timezone \
     python3-zigpy-deconz \
     python3-zigpy-xbee \
     python3-zigpy-zigate \
@@ -288,7 +291,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-universal-silabs-flasher \
     python3-voluptuous-openapi \
     python3-wirelesstagpy \
-    python3-x-wr-timezone \
     python3-xandikos \
     python3-zha \
     python3-zha-quirks \
