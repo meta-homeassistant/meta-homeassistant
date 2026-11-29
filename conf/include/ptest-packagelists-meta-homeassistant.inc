@@ -94,6 +94,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-fronius-solarapi \
     python3-frozendict \
     python3-ftfy \
+    python3-gassist-text \
     python3-gazetteer-matcher \
     python3-getmac \
     python3-gios \
@@ -217,7 +218,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-flasgger \
     python3-fortiosapi \
     python3-fyta-cli \
-    python3-gassist-text \
     python3-gcal-sync \
     python3-geocachingapi \
     python3-geopy \
