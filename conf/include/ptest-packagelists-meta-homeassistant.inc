@@ -185,6 +185,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-unicode-rbnf \
     python3-usb-devices \
     python3-uuid7 \
+    python3-voluptuous-serialize \
     python3-wassima \
     python3-zigpy-deconz \
     python3-zigpy-xbee \
@@ -286,7 +287,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-tuf \
     python3-universal-silabs-flasher \
     python3-voluptuous-openapi \
-    python3-voluptuous-serialize \
     python3-wirelesstagpy \
     python3-x-wr-timezone \
     python3-xandikos \
