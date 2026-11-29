@@ -120,6 +120,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-ical \
     python3-icalendar-searcher \
     python3-ijson \
+    python3-inflect \
     python3-infrared-protocols \
     python3-jsonpath-python \
     python3-looptime \
@@ -238,7 +239,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-habluetooth \
     python3-hap-python \
     python3-homeassistant \
-    python3-inflect \
     python3-isal \
     python3-isodate \
     python3-josepy \
