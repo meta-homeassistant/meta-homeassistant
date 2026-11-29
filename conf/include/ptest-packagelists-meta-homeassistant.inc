@@ -179,6 +179,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-soundfile \
     python3-standard-aifc \
     python3-standard-telnetlib \
+    python3-structlog \
     python3-tmodbus \
     python3-uart-devices \
     python3-uuid7 \
@@ -280,7 +281,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-sleekxmppfs \
     python3-sse-starlette \
     python3-steamodd \
-    python3-structlog \
     python3-tuf \
     python3-unicode-rbnf \
     python3-universal-silabs-flasher \

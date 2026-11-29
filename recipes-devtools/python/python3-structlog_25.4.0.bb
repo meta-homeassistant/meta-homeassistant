@@ -20,3 +20,7 @@ RDEPENDS:${PN}-ptest += "\
     python3-pytest-asyncio \
     python3-simplejson \
 "
+
+do_install_ptest:append() {
+    install -m 0644 ${S}/pyproject.toml ${D}${PTEST_PATH}/
+}
