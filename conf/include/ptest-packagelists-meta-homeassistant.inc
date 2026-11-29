@@ -143,6 +143,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-py-canary \
     python3-py-ccm15 \
     python3-pyatv \
+    python3-pyaussiebb \
     python3-pydeconz \
     python3-pydexcom \
     python3-pyegps \
@@ -258,7 +259,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-pure-pcapy3 \
     python3-pure-python-adb \
     python3-pyaes \
-    python3-pyaussiebb \
     python3-pydantic-settings \
     python3-pyfibaro \
     python3-pyflume \
