@@ -173,6 +173,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-requirements-parser \
     python3-rf-protocols \
     python3-securetar \
+    python3-sentence-stream \
     python3-serialx \
     python3-soundfile \
     python3-tmodbus \
@@ -272,7 +273,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-python-jose-cryptography \
     python3-securesystemslib \
     python3-segno \
-    python3-sentence-stream \
     python3-simple-websocket \
     python3-siobrultech-protocols \
     python3-sleekxmppfs \
