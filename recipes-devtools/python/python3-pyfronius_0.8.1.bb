@@ -4,8 +4,10 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=90d9cd3b10a2c3b9b17973b0b96f80d4"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "428dda66c47611ff72bedf991dd4dd9df2bbddb54ee5414e40e4c2b28aa8a764"
+SRC_URI = "git://github.com/nielstron/pyfronius.git;protocol=https;tag=${PV};nobranch=1"
+SRCREV = "2df575630494a918c238223a19cbd67a2767b488"
 
-inherit pypi python_setuptools_build_meta ptest-python-pytest
+inherit python_setuptools_build_meta ptest-python-pytest
 
 RDEPENDS:${PN} += "python3-aiohttp"
+RDEPENDS:${PN}-ptest += "python3-aiounittest"
