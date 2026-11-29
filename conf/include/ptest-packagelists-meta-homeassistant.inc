@@ -196,6 +196,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-zigpy-zigate \
     python3-zigpy-ziggurat \
     python3-zigpy-znp \
+    python3-zm-py \
 "
 
 PTESTS_SLOW_META_HOMEASSISTANT = "\
@@ -295,5 +296,4 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-xandikos \
     python3-zha \
     python3-zigpy \
-    python3-zm-py \
 "
