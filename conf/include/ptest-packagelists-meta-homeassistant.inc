@@ -102,6 +102,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-gios \
     python3-goodwe \
     python3-google-auth-httplib2 \
+    python3-google-cloud-pubsub \
     python3-googlewifiapi \
     python3-gql \
     python3-greeclimate \
@@ -223,7 +224,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-fortiosapi \
     python3-fyta-cli \
     python3-geocachingapi \
-    python3-google-cloud-pubsub \
     python3-google-cloud-speech \
     python3-google-cloud-texttospeech \
     python3-google-geo-type \
