@@ -10,6 +10,7 @@ SRC_URI[sha256sum] = "8f95637ab9f6f305cec6bd1294e197debe207998e3e068596563c74f86
 
 RDEPENDS:${PN} += "\
     python3-core (>=3.7) \
+    python3-misc \
 "
 
 RDEPENDS:${PN}-ptest += "\

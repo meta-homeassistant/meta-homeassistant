@@ -134,6 +134,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-mcp-types \
     python3-mistune \
     python3-modbus-connection \
+    python3-mutagen \
     python3-openapi-schema-validator \
     python3-openwebifpy \
     python3-pizzapi \
@@ -248,7 +249,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-locationsharinglib \
     python3-mcp \
     python3-msal \
-    python3-mutagen \
     python3-niquests \
     python3-oauth2client \
     python3-peblar \
