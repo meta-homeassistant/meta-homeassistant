@@ -116,6 +116,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-home-assistant-intents \
     python3-homekit-audio-proxy \
     python3-httpbin \
+    python3-httpx-sse \
     python3-ical \
     python3-icalendar-searcher \
     python3-infrared-protocols \
@@ -236,7 +237,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-habluetooth \
     python3-hap-python \
     python3-homeassistant \
-    python3-httpx-sse \
     python3-ijson \
     python3-inflect \
     python3-isal \
