@@ -4,12 +4,15 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE.md;md5=bf5fb2a10583f6fee2a78fd69b9452ae"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "19b30a17e7302a32f3f5900a721e060c1990f67bbe2d344e6c6ad0806f70f50a"
+SRC_URI = "git://github.com/EuleMitKeule/eq3btsmart.git;protocol=https;tag=${PV};nobranch=1"
+SRCREV = "a2c8c06f0a206aca6744dde5c0120ff63a490e07"
 
-inherit pypi python_setuptools_build_meta ptest-python-pytest
+inherit python_setuptools_build_meta ptest-python-pytest
 
 RDEPENDS:${PN} += "\
     python3-bleak \
     python3-bleak-retry-connector \
     python3-construct-typing \
 "
+
+RDEPENDS:${PN}-ptest += "python3-pytest-asyncio"
