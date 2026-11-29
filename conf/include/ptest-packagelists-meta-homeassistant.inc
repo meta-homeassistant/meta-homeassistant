@@ -139,6 +139,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-openwebifpy \
     python3-pizzapi \
     python3-probatio \
+    python3-psutil-home-assistant \
     python3-pyatv \
     python3-pydeconz \
     python3-pydexcom \
@@ -252,7 +253,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-niquests \
     python3-oauth2client \
     python3-peblar \
-    python3-psutil-home-assistant \
     python3-pure-pcapy3 \
     python3-pure-python-adb \
     python3-py-canary \
