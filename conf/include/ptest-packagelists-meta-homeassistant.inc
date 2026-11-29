@@ -164,6 +164,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-pytest-rerunfailures \
     python3-python-bsblan \
     python3-python-didl-lite \
+    python3-python-google-drive-api \
     python3-python-google-maps-routing-api \
     python3-python-swisscom-internet-box \
     python3-pytibber \
@@ -266,7 +267,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-pydantic-settings \
     python3-pyserial-asyncio-fast \
     python3-python-gitlab \
-    python3-python-google-drive-api \
     python3-python-jose-cryptography \
     python3-python-memcached \
     python3-pyyaml-ft \
