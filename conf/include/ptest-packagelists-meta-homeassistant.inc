@@ -166,6 +166,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-python-didl-lite \
     python3-python-google-drive-api \
     python3-python-google-maps-routing-api \
+    python3-python-memcached \
     python3-python-swisscom-internet-box \
     python3-pytibber \
     python3-requirements-parser \
@@ -268,7 +269,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-pyserial-asyncio-fast \
     python3-python-gitlab \
     python3-python-jose-cryptography \
-    python3-python-memcached \
     python3-pyyaml-ft \
     python3-securesystemslib \
     python3-segno \

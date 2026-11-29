@@ -1,0 +1,38 @@
+#!/bin/sh
+
+memcached -u root -l 127.0.0.1 -p 11211 &
+server_pid=$!
+trap 'kill "$server_pid"; wait "$server_pid"' EXIT
+
+python3 - "$server_pid" <<'PY'
+import socket
+import sys
+import time
+
+for attempt in range(50):
+    try:
+        connection = socket.create_connection(("127.0.0.1", 11211), timeout=1)
+    except OSError:
+        if attempt == 49:
+            raise
+        time.sleep(0.1)
+        continue
+    with connection, connection.makefile("rb") as response:
+        connection.sendall(b"stats\r\n")
+        for line in response:
+            if line.startswith(b"STAT pid "):
+                if int(line.split()[2]) != int(sys.argv[1]):
+                    raise RuntimeError("port 11211 belongs to another memcached process")
+                break
+            if line == b"END\r\n":
+                raise RuntimeError("memcached did not report its PID")
+        else:
+            raise RuntimeError("memcached closed the connection before reporting its PID")
+    break
+PY
+if [ "$?" -ne 0 ] || ! kill -0 "$server_pid"; then
+    echo "FAIL: memcached startup"
+    exit 1
+fi
+
+pytest --automake
