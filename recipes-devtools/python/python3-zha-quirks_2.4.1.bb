@@ -32,6 +32,7 @@ RDEPENDS:${PN}-ptest += "\
     python3-time-machine \
     python3-tzdata \
     python3-zoneinfo \
+    tzdata-core \
 "
 
 do_install:append() {

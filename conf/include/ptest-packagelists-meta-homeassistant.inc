@@ -190,6 +190,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-voluptuous-serialize \
     python3-wassima \
     python3-x-wr-timezone \
+    python3-zha-quirks \
     python3-zigpy-deconz \
     python3-zigpy-xbee \
     python3-zigpy-zigate \
@@ -293,7 +294,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-wirelesstagpy \
     python3-xandikos \
     python3-zha \
-    python3-zha-quirks \
     python3-zigpy \
     python3-zm-py \
 "
