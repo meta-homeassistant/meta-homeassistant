@@ -66,6 +66,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-deepdiff \
     python3-denonavr \
     python3-devolo-home-control-api \
+    python3-dio-chacon-wifi-api \
     python3-docstring-parser \
     python3-doorbirdpy \
     python3-dsmr-parser \
@@ -200,7 +201,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-datadog \
     python3-deptry \
     python3-devolo-plc-api \
-    python3-dio-chacon-wifi-api \
     python3-dlms-cosem \
     python3-docker-py \
     python3-dulwich \
