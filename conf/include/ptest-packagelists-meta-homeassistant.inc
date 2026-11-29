@@ -126,6 +126,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-isodate \
     python3-josepy \
     python3-jsonpath-python \
+    python3-jsonpickle \
     python3-looptime \
     python3-matter-ble-proxy \
     python3-matter-python-client \
@@ -242,7 +243,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-habluetooth \
     python3-hap-python \
     python3-homeassistant \
-    python3-jsonpickle \
     python3-libpass \
     python3-locationsharinglib \
     python3-mashumaro \
