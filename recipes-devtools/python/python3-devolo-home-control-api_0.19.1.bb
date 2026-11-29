@@ -16,3 +16,10 @@ RDEPENDS:${PN} += "\
     python3-websocket-client (>=0.58.0) \
     python3-zeroconf (>=0.38.0) \
 "
+
+RDEPENDS:${PN}-ptest += "\
+    python3-pytest-freezer \
+    python3-requests-mock \
+    python3-syrupy \
+    tzdata \
+"
