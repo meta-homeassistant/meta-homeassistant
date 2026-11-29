@@ -77,6 +77,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-elvia \
     python3-emoji \
     python3-enocean-async \
+    python3-enturclient \
     python3-evohome-async \
     python3-evolutionhttp \
     python3-fastuuid \
@@ -207,7 +208,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-docker-py \
     python3-dulwich \
     python3-elmax-api \
-    python3-enturclient \
     python3-eq3btsmart \
     python3-face-recognition \
     python3-fake-useragent \
