@@ -156,6 +156,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-pygithub \
     python3-pylint-per-file-ignores \
     python3-pylondonair \
+    python3-pyspeex-noise \
     python3-pyswitchbot \
     python3-pytest-datadir \
     python3-pytest-fixture-classes \
@@ -264,7 +265,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-pyaes \
     python3-pydantic-settings \
     python3-pyserial-asyncio-fast \
-    python3-pyspeex-noise \
     python3-python-gitlab \
     python3-python-google-drive-api \
     python3-python-jose-cryptography \
