@@ -72,8 +72,10 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-doorbirdpy \
     python3-dsmr-parser \
     python3-dynalite-devices \
+    python3-elmax-api \
     python3-eheimdigital \
     python3-elkm1-lib \
+    python3-elvia \
     python3-emoji \
     python3-enocean-async \
     python3-evohome-async \
@@ -205,8 +207,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-devolo-plc-api \
     python3-docker-py \
     python3-dulwich \
-    python3-elmax-api \
-    python3-elvia \
     python3-enturclient \
     python3-eq3btsmart \
     python3-face-recognition \
