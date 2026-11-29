@@ -182,6 +182,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-structlog \
     python3-tmodbus \
     python3-uart-devices \
+    python3-unicode-rbnf \
     python3-uuid7 \
     python3-wassima \
     python3-zigpy-deconz \
@@ -282,7 +283,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-sse-starlette \
     python3-steamodd \
     python3-tuf \
-    python3-unicode-rbnf \
     python3-universal-silabs-flasher \
     python3-usb-devices \
     python3-voluptuous-openapi \
