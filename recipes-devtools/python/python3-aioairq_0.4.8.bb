@@ -17,3 +17,5 @@ RDEPENDS:${PN} = "\
     python3-aiohttp \
     python3-pycryptodome \
 "
+
+RDEPENDS:${PN}-ptest += "python3-pytest-asyncio"

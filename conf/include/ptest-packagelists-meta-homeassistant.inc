@@ -8,6 +8,7 @@
 PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-accuweather \
     python3-adext \
+    python3-aioairq \
     python3-aioapcaccess \
     python3-aioasuswrt \
     python3-aiodiscover \
@@ -203,7 +204,6 @@ PTESTS_SLOW_META_HOMEASSISTANT = "\
 "
 
 PTESTS_NEEDS_ETHERNET_META_HOMEASSISTANT = "\
-    python3-aioairq \
     python3-anthropic \
     python3-huggingface-hub \
     python3-uvloop \
