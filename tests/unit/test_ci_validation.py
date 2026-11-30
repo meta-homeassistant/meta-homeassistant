@@ -99,13 +99,13 @@ class ValidationTests(unittest.TestCase):
     def bitbake_testimage_stub(self, commands):
         return (
             'bitbake() {\n'
-            '    test "$#" -eq 3 && test "$1" = -R && '
-            'test "$3" = core-image-homeassistant-full || return 1\n'
-            '    local directory="${2%/*}"\n'
-            '    printf "%s\\n" "$3" >> ' + shlex.quote(str(commands)) + '\n'
-            '    printf "%s - OK - All required tests passed\\n" "$3" > "$directory/testimage.log"\n'
+            '    test "$#" -eq 4 && test "$1" = -q && test "$2" = -R && '
+            'test "$4" = core-image-homeassistant-full || return 1\n'
+            '    local directory="${3%/*}"\n'
+            '    printf "%s\\n" "$4" >> ' + shlex.quote(str(commands)) + '\n'
+            '    printf "%s - OK - All required tests passed\\n" "$4" > "$directory/testimage.log"\n'
             '    printf \'{"status":"passed","logfile":"%s/testimage.log"}\\n\' '
-            '"$directory" > "$directory/$3.passed.json"\n'
+            '"$directory" > "$directory/$4.passed.json"\n'
             '}\n'
         )
 
@@ -542,8 +542,9 @@ class ValidationTests(unittest.TestCase):
         def export(command, **kwargs):
             arguments = command[5:]
             self.assertEqual(arguments[0], "bitbake")
-            self.assertEqual(arguments[3:], ["-S", "none", "-c", "testimage", *targets])
-            configuration = Path(arguments[2]).read_text()
+            self.assertEqual(arguments[1], "-q")
+            self.assertEqual(arguments[4:], ["-S", "none", "-c", "testimage", *targets])
+            configuration = Path(arguments[3]).read_text()
             output = json.loads(next(
                 line.split(" = ", 1)[1] for line in configuration.splitlines()
                 if line.startswith("HA_CI_SIGNATURE_OUTPUT = ")
@@ -566,7 +567,7 @@ class ValidationTests(unittest.TestCase):
                 IMAGE_SIGNATURES(self.repo, self.root, targets)
 
         def export(command, **kwargs):
-            configuration = Path(command[7]).read_text()
+            configuration = Path(command[8]).read_text()
             output = json.loads(next(
                 line.split(" = ", 1)[1] for line in configuration.splitlines()
                 if line.startswith("HA_CI_SIGNATURE_OUTPUT = ")
@@ -887,8 +888,8 @@ class ValidationTests(unittest.TestCase):
             self.assertFalse((directory / targets[0]).exists())
             with patch.object(ci.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run:
                 status = RUN_PTEST_BATCH(repo, setup, selected, directory)
-            self.assertEqual(run.call_args.args[0][-6:], [
-                "bitbake", "-k", "-R", str(directory / "results.conf"), *targets,
+            self.assertEqual(run.call_args.args[0][-7:], [
+                "bitbake", "-q", "-k", "-R", str(directory / "results.conf"), *targets,
             ])
             self.assertFalse(run.call_args.kwargs["check"])
             self.assertNotIn("stdout", run.call_args.kwargs)

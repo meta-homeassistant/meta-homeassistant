@@ -268,7 +268,7 @@ python ha_ci_ptest_result() {
 }
 """
     )
-    arguments = ["bitbake"]
+    arguments = ["bitbake", "-q"]
     if keep_going:
         arguments.append("-k")
     arguments.extend(["-R", str(configuration), *targets])
@@ -386,7 +386,7 @@ def image_signatures(repo: Path, setup: Path, targets: list[str]) -> dict[str, s
         )
         subprocess.run(
             build_command(setup, [
-                "bitbake", "-R", str(configuration), "-S", "none", "-c", "testimage", *targets,
+                "bitbake", "-q", "-R", str(configuration), "-S", "none", "-c", "testimage", *targets,
             ]),
             cwd=repo, check=True,
         )
@@ -411,7 +411,7 @@ def image_signatures(repo: Path, setup: Path, targets: list[str]) -> dict[str, s
         }
     print(
         f"Calculated BitBake signatures for {len(targets)} images "
-        f"in {time.monotonic() - started:.1f}s (no build tasks executed)",
+        f"in {time.monotonic() - started:.1f}s",
         flush=True,
     )
     return fingerprints
