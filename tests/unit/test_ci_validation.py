@@ -998,8 +998,7 @@ class ValidationTests(unittest.TestCase):
         summary = ci.validation_summary(report)
 
         self.assertIn(
-            "| `core-image-homeassistant-full` image and runtime tests "
-            "(includes `python3-homeassistant` ptest) | **FAILED** |",
+            "| `core-image-homeassistant-full` image and runtime tests | **FAILED** |",
             summary,
         )
         self.assertIn("| Dependency ptests (`meta-homeassistant-image-ptest-*`) | **FAILED** (1 failed, 1 pending) |", summary)
@@ -1175,10 +1174,7 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(config["sources"]["meta-homeassistant"]["local"]["path"], str(self.repo))
         self.assertEqual(config["bitbake-setup"]["configurations"][0]["oe-fragments"],
                          ["machine/qemux86-64", *ci.TEST_FRAGMENTS])
-        self.assertEqual(ci.TEST_FRAGMENTS, (
-            "homeassistant/enable-testing-base",
-            "homeassistant/add-homeassistant-image-test-deps",
-        ))
+        self.assertEqual(ci.TEST_FRAGMENTS, ("homeassistant/enable-testing-base",))
         self.assertIn('INHERIT += "rm_work"', (setup.parent / "site.conf").read_text())
         self.assertIn('INHERIT:remove = "create-spdx"', (setup.parent / "site.conf").read_text())
         self.assertIn('TEST_LOG_DIR = "${TOPDIR}/ci-test-logs/${PN}"',

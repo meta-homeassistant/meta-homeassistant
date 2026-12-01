@@ -22,7 +22,6 @@ PTEST_VALIDATION_CACHE_VERSION = 3
 IMAGE_VALIDATION_CACHE_VERSION = 2
 TEST_FRAGMENTS = (
     "homeassistant/enable-testing-base",
-    "homeassistant/add-homeassistant-image-test-deps",
 )
 
 
@@ -651,8 +650,7 @@ def validation_summary(report: dict) -> str:
         "|---|---|",
         f"| Preparation | {results.get('prepare', 'not run').upper()} |",
         (
-            "| `core-image-homeassistant-full` image and runtime tests "
-            "(includes `python3-homeassistant` ptest) | "
+            "| `core-image-homeassistant-full` image and runtime tests | "
             f"{image_status} |"
         ),
         (

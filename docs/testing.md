@@ -32,7 +32,7 @@ In VS Code, run **Tasks: Run Task** and choose one of these tasks from
 | `Bitbake Setup - Init HomeAssistant` | Creates the `homeassistant-x86` BitBake setup. |
 | `Build HomeAssistant Target` | Builds `core-image-homeassistant-full`. |
 | `Run HomeAssistant QEMU Image` | Boots that image with `runqemu`. |
-| `Test HomeAssistant Basic Tests` | Builds the full image with the base runtime checks and Core ptest package enabled. |
+| `Test HomeAssistant Image Runtime Tests` | Builds the full image and runs its base runtime checks. |
 | `Test HomeAssistant Layer - Single Package` | Builds and tests one dependency ptest image; prompts for the recipe name. |
 | `Test HomeAssistant Layer - All Packages` | Builds and tests all dependency images in the fast and slow lists. |
 | `Test Plain Pytest Tests` | Runs a selected package's ptest over SSH in the already-built image. |
@@ -49,10 +49,11 @@ from the layer root are:
 | `tests/image/test-all-layer-packages.sh` | `bash tests/image/test-all-layer-packages.sh --source` | Builds and tests every fast/slow dependency ptest image; this can take a long time. |
 | `tests/image/test-pytest-plain.sh` | See [Run Home Assistant Core's ptest](#run-home-assistant-cores-ptest). | Boots an existing image and runs an installed ptest over SSH. |
 
-The first three helpers enable the layer's `homeassistant/enable-testing-base`
-fragment. Check the fragment state before running, because a pre-existing
-enabled fragment should not be disabled afterward. If a command fails, inspect
-and restore temporary fragment state before using the wrapper again.
+The image and dependency-package helpers enable the layer's
+`homeassistant/enable-testing-base` fragment. Check the fragment state before
+running, because a pre-existing enabled fragment should not be disabled
+afterward. If a command fails, inspect and restore temporary fragment state
+before using the wrapper again.
 
 The lint task requires `oelint-adv` on `PATH`. It also runs from the command
 line with `bash scripts/lint-oelint.sh`, using the layer's `.oelint.cfg`.
@@ -173,10 +174,12 @@ HA_CI_BITBAKE=/path/to/bitbake/bin/bitbake \
 ## Run image runtime tests
 
 The `homeassistant/enable-testing-base` build fragment enables Yocto's
-`testimage` class and this runtime test suite: date, disk-space, ping, ptest,
-SCP, and SSH checks. It adds `ptest-runner` to tested images. With the
-fragment enabled, building an image automatically boots it in QEMU and runs
-the configured checks.
+`testimage` class and the date, disk-space, ping, ptest, SCP, and SSH checks.
+It adds `ptest-runner` to tested images. The ptest check is disabled
+specifically for `core-image-homeassistant-full`; Core's ptest has dedicated
+paths described below, while dependency ptest images still run their package
+tests. With the fragment enabled, building an image automatically boots it in
+QEMU and runs the configured checks.
 
 From the layer checkout, enable the fragment, build an image, and then
 disable the fragment when the test run is complete:
@@ -238,17 +241,22 @@ when diagnosing a failure.
 ## Run Home Assistant Core's ptest
 
 The Core ptest is a different test subject from dependency ptests. The
-provided `tests/image/test-pytest-plain.sh` helper connects to a running QEMU
-image over SSH and runs the ptest files installed for `python3-homeassistant`.
-The image must already be built, include the Core ptest files, and provide
-SSH access.
+`python3-homeassistant` package is also in the fast dependency-ptest list, so
+CI can run it in its dedicated
+`meta-homeassistant-image-ptest-python3-homeassistant` image. To run it against
+the full image instead, the
+`tests/image/test-pytest-plain.sh` helper connects to a running QEMU image over
+SSH and runs the ptest files installed for `python3-homeassistant`. The image
+must include the Core ptest files and provide SSH access.
 
-To run Core's ptest under testimage, enable the base testing fragment and the
-Core test-dependencies fragment, then rebuild the full image. The base
-fragment adds `ptest-runner`; the Core fragment adds the ptest package only
-to the full Home Assistant image. Check both fragments in
+The full image's `testimage` run intentionally excludes the `ptest` suite to
+avoid repeating the dedicated Core ptest. To build the full image with Core's
+ptest files for the plain-pytest helper, enable both the base testing fragment
+and the Core test-dependencies fragment. The base fragment runs the image's
+runtime smoke checks; the Core fragment adds the ptest package only to the full
+Home Assistant image. Check both fragment states in
 `bitbake-builds/homeassistant-x86/build/conf/toolcfg.conf` first. The example
-assumes both were disabled; if one was already active, leave it enabled and
+assumes both were disabled; if either was already active, leave it enabled and
 omit its enable and cleanup commands.
 
 ```sh
@@ -265,9 +273,10 @@ SETUP_DIR="$LAYER_DIR/bitbake-builds/homeassistant-x86"
 )
 ```
 
-If the build fails before the final commands, disable only the fragments that
-this run enabled. Then run the ptest helper for the supplied x86 wrapper and
-full image:
+The `testimage` step runs the runtime smoke checks but not the Core ptest.
+If the build fails before cleanup, disable only the fragment(s) this run
+enabled. Start the image and run the ptest helper for the supplied x86 wrapper
+and full image:
 
 ```sh
 bash tests/image/test-pytest-plain.sh \
@@ -280,8 +289,8 @@ bash tests/image/test-pytest-plain.sh \
     --runqemu-arg nographic
 ```
 
-The `homeassistant/add-homeassistant-image-test-deps` fragment can also be
-used alone when you only need the Core ptest package and do not want to enable
+The `homeassistant/add-homeassistant-image-test-deps` fragment can be used
+alone when you only need the Core ptest package and do not want to enable
 testimage. The example uses the image's default filesystem rather than forcing
 a WIC disk image. The helper starts QEMU, waits for SSH, runs the tests, and
 writes logs under `test-logs/`. For another project or machine, use its correct

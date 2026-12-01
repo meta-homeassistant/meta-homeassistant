@@ -45,7 +45,7 @@
             "command": "clear && source ${cwd}/bitbake-builds/homeassistant-x86/build/init-build-env && runqemu core-image-homeassistant-full snapshot slirp kvm nographic"
         },
         {
-            "label": "Test HomeAssistant Basic Tests",
+            "label": "Test HomeAssistant Image Runtime Tests",
             "type": "shell",
             "command": "clear && bash ${cwd}/tests/image/test-basic-homeassistant.sh --source",
             "group": "test",
