@@ -206,7 +206,6 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
 PTESTS_SLOW_META_HOMEASSISTANT = "\
 "
 
-
 # python3-mcp: since 2.x the test suite imports logfire, blockbuster
 # and the mcp-example-stories workspace package from its conftest.py, none of
 # which are packaged.
