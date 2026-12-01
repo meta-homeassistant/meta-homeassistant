@@ -146,6 +146,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-py-ccm15 \
     python3-pyatv \
     python3-pyaussiebb \
+    python3-pydaikin \
     python3-pydeconz \
     python3-pydexcom \
     python3-pyegps \
@@ -220,7 +221,6 @@ PTEST_CURRENTLY_FAILS_META_HOMEASSISTANT = "\
     python3-bimmer-connected \
     python3-bring-api \
     python3-mcp \
-    python3-pydaikin \
     python3-pytest-console-scripts \
 "
 
