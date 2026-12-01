@@ -206,35 +206,22 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
 PTESTS_SLOW_META_HOMEASSISTANT = "\
 "
 
-PTESTS_NEEDS_ETHERNET_META_HOMEASSISTANT = "\
-    python3-anthropic \
-    python3-huggingface-hub \
-    python3-uvloop \
-    python3-vcrpy \
-"
 
 # python3-mcp: since 2.x the test suite imports logfire, blockbuster
 # and the mcp-example-stories workspace package from its conftest.py, none of
 # which are packaged.
 PTEST_CURRENTLY_FAILS_META_HOMEASSISTANT = "\
-    python3-aioconsole \
-    python3-asyncstdlib \
-    python3-bimmer-connected \
-    python3-bring-api \
-    python3-mcp \
-    python3-pytest-console-scripts \
-"
-
-#e
-PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-adb-shell \
     python3-aioazuredevops \
+    python3-aioconsole \
     python3-aiohttp-cors  \
     python3-aiohttp-isal \
     python3-aiohttp-sse-client2 \
     python3-aiomcache \
     python3-aiomqtt \
+    python3-anthropic \
     python3-asyncssh \
+    python3-asyncstdlib \
     python3-asynctest \
     python3-azure-core \
     python3-azure-eventhub \
@@ -242,8 +229,10 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-azure-servicebus \
     python3-azure-storage-blob \
     python3-azure-storage-queue \
+    python3-bimmer-connected \
     python3-blebox-uniapi \
     python3-blockchain \
+    python3-bring-api \
     python3-brother \
     python3-brunt \
     python3-buienradar \
@@ -269,6 +258,7 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-google-cloud-texttospeech \
     python3-habluetooth \
     python3-hap-python \
+    python3-huggingface-hub \
     python3-libpass \
     python3-locationsharinglib \
     python3-mcp \
@@ -281,6 +271,7 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-pyaes \
     python3-pydantic-settings \
     python3-pyserial-asyncio-fast \
+    python3-pytest-console-scripts \
     python3-python-gitlab \
     python3-python-jose-cryptography \
     python3-securesystemslib \
@@ -291,6 +282,8 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-steamodd \
     python3-tuf \
     python3-universal-silabs-flasher \
+    python3-uvloop \
+    python3-vcrpy \
     python3-voluptuous-openapi \
     python3-wirelesstagpy \
     python3-xandikos \
