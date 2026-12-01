@@ -9,6 +9,8 @@ SRC_URI[sha256sum] = "bc6bdd5c362c391102bda44469f258474b8f9f8ffcc82118a81af4488f
 
 inherit pypi python_hatchling ptest-python-pytest
 
+RDEPENDS:${PN}-ptest += "python3-aioresponses python3-syrupy"
+
 RDEPENDS:${PN} = "\
     python3-aiohttp \
     python3-mashumaro (>=3.13) \
