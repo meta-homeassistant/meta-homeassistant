@@ -22,5 +22,6 @@ RDEPENDS:${PN} = "\
 "
 
 RDEPENDS:${PN}-ptest += "\
+    python3-freezegun \
     python3-pytest-asyncio \
 "
