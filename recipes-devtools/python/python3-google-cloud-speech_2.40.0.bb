@@ -8,6 +8,8 @@ SRC_URI[sha256sum] = "e89e688e4ce0b926754038bf992d0d0f065c5f1c3503bb20e6c46d08b6
 
 inherit pypi setuptools3 ptest-python-pytest
 
+RDEPENDS:${PN}-ptest += "python3-cryptography"
+
 RDEPENDS:${PN} += "\
     python3-google-api-core (>=2.17.1) \
     python3-google-auth (>=2.14.1 ) \
