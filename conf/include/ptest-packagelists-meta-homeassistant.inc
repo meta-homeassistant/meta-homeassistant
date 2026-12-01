@@ -116,6 +116,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-hassil \
     python3-home-assistant-bluetooth \
     python3-home-assistant-intents \
+    python3-homeassistant \
     python3-homekit-audio-proxy \
     python3-httpbin \
     python3-httpx-sse \
@@ -268,7 +269,6 @@ PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-google-cloud-texttospeech \
     python3-habluetooth \
     python3-hap-python \
-    python3-homeassistant \
     python3-libpass \
     python3-locationsharinglib \
     python3-mcp \
