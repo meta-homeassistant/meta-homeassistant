@@ -4,10 +4,13 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=3926fb84508447a7bc95790bfaf0a38d"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "6aa8ebbbbf6d36421425f03ef99528b725e6a7079e4cbd4d9c0131a1aca06bee"
+SRC_URI = "git://github.com/rappenze/pyfibaro.git;protocol=https;tag=${PV};nobranch=1"
+SRCREV = "8ce789d231c0721dc21190d72f6eaa05fa8b8e65"
 
-inherit pypi python_setuptools_build_meta ptest-python-pytest
+inherit python_setuptools_build_meta ptest-python-pytest
 
 RDEPENDS:${PN} = "\
     python3-requests (>=2.32) \
 "
+
+RDEPENDS:${PN}-ptest += "python3-requests-mock"

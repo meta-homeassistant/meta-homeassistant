@@ -4,10 +4,13 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE.md;md5=ba62b0459ce9816c2c8c3f06154aa726"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "56a888ca2ef7fdea2316aa7fad3636d2fcf5f4450f3a0db58caa7c10a614b254"
-
-inherit pypi python_setuptools_build_meta ptest-python-pytest
-
 DEPENDS += "\
     python3-pybind11-native \
 "
+
+SRC_URI = "git://github.com/rhasspy/pyspeex-noise.git;protocol=https;tag=${PV};nobranch=1"
+SRCREV = "f8dfc837d34d61fdeb6115e2c27d09aa72f682c9"
+
+inherit python_setuptools_build_meta ptest-python-pytest
+
+RDEPENDS:${PN}-ptest += "python3-audio python3-statistics"

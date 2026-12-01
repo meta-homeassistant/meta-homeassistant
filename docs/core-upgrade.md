@@ -69,8 +69,9 @@ The Core ptest needs the test files installed in the image. For the supplied
 image, enable both `homeassistant/enable-testing-base` and
 `homeassistant/add-homeassistant-image-test-deps` before running the workflow.
 The base fragment adds `ptest-runner`; the Core fragment adds the Core ptest
-package to the full image. Leave either fragment enabled if it was already
-active:
+package to the full image. The base testimage run excludes the ptest suite for
+this image; the upgrade workflow runs Core's ptest separately. Leave either
+fragment enabled if it was already active:
 
 ```sh
 LAYER_DIR="$PWD"

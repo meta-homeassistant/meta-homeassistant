@@ -22,7 +22,6 @@ PTEST_VALIDATION_CACHE_VERSION = 3
 IMAGE_VALIDATION_CACHE_VERSION = 2
 TEST_FRAGMENTS = (
     "homeassistant/enable-testing-base",
-    "homeassistant/add-homeassistant-image-test-deps",
 )
 
 
@@ -268,8 +267,7 @@ python ha_ci_ptest_result() {
 }
 """
     )
-    print(f"Building and testing images: {', '.join(targets)}", flush=True)
-    arguments = ["bitbake"]
+    arguments = ["bitbake", "-q"]
     if keep_going:
         arguments.append("-k")
     arguments.extend(["-R", str(configuration), *targets])
@@ -387,7 +385,7 @@ def image_signatures(repo: Path, setup: Path, targets: list[str]) -> dict[str, s
         )
         subprocess.run(
             build_command(setup, [
-                "bitbake", "-R", str(configuration), "-S", "none", "-c", "testimage", *targets,
+                "bitbake", "-q", "-R", str(configuration), "-S", "none", "-c", "testimage", *targets,
             ]),
             cwd=repo, check=True,
         )
@@ -412,7 +410,7 @@ def image_signatures(repo: Path, setup: Path, targets: list[str]) -> dict[str, s
         }
     print(
         f"Calculated BitBake signatures for {len(targets)} images "
-        f"in {time.monotonic() - started:.1f}s (no build tasks executed)",
+        f"in {time.monotonic() - started:.1f}s",
         flush=True,
     )
     return fingerprints
@@ -652,8 +650,7 @@ def validation_summary(report: dict) -> str:
         "|---|---|",
         f"| Preparation | {results.get('prepare', 'not run').upper()} |",
         (
-            "| `core-image-homeassistant-full` image and runtime tests "
-            "(includes `python3-homeassistant` ptest) | "
+            "| `core-image-homeassistant-full` image and runtime tests | "
             f"{image_status} |"
         ),
         (

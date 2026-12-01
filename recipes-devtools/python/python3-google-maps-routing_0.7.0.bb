@@ -9,6 +9,7 @@ SRC_URI[sha256sum] = "ab70c7508104ab0a6cedc011aa8446ec05f1c580b960e8f8c285adf992
 inherit pypi setuptools3 ptest-python-pytest
 
 RDEPENDS:${PN} += "\
+    python3-cryptography \
     python3-google-api-core (>=1.34.1) \
     python3-google-auth (>=2.14.1) \
     python3-google-geo-type (>=0.1.0) \
@@ -16,3 +17,5 @@ RDEPENDS:${PN} += "\
     python3-proto-plus (>=1.25.0) \
     python3-protobuf (>=3.20.2) \
 "
+
+RDEPENDS:${PN}-ptest += "python3-pytest-asyncio"

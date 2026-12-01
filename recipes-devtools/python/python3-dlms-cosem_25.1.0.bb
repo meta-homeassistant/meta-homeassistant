@@ -4,10 +4,10 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=25a7af7c07d944197cd741d316b9f38f"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI += "file://0001-Fix-compilation-by-removing-ref-to-non-packaged-item.patch"
-SRC_URI[sha256sum] = "6f5b746a4ba0163c319eaa67a59a1076a5a8196d5b674e64e647782ecc79e81d"
+SRC_URI = "git://github.com/u9n/dlms-cosem.git;protocol=https;tag=${PV};nobranch=1"
+SRCREV = "73eae8a0a0ec28b455181ffeda7f90293662cdb7"
 
-inherit pypi setuptools3 ptest-python-pytest
+inherit setuptools3 ptest-python-pytest
 
 RDEPENDS:${PN} += "\
     python3-asn1crypto (>=1.4.0) \
@@ -21,4 +21,7 @@ RDEPENDS:${PN} += "\
 
 RDEPENDS:${PN}-ptest += "python3-pytest python3-pytest-cov python3-pytest-sugar"
 
-PYPI_PACKAGE_SDIST = "dlms-cosem"
+do_configure:prepend() {
+    # The 25.1.0 tag still reports 24.1.0 in setup.py.
+    sed -i 's/^VERSION = ".*"/VERSION = "${PV}"/' ${S}/setup.py
+}

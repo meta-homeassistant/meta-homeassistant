@@ -1,5 +1,5 @@
 SUMMARY = "Offers a Python API for the EHEIM Digital smart aquarium devices."
-HOMEPAGE = "https://codeberg.org/autinerd/eheimdigital"
+HOMEPAGE = "https://pypi.org/project/eheimdigital/"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=8addaa1c6ef4e78a2c320750041e629b"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"

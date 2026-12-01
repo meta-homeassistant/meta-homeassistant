@@ -10,3 +10,5 @@ SRCREV = "0890e0ee3d39a2a3a2396d934c32bc9ed5f4c974"
 inherit setuptools3 ptest-python-pytest
 
 RDEPENDS:${PN} += "python3-requests (>=2.10.0)"
+
+RDEPENDS:${PN}-ptest += "python3-responses"

@@ -12,6 +12,7 @@ PACKAGECONFIG ?= "libcst"
 PACKAGECONFIG[libcst] = ",,,python3-libcst"
 
 RDEPENDS:${PN} += "\
+    python3-cryptography \
     python3-google-api-core (>=2.25.0) \
     python3-google-auth (>=2.14.1) \
     python3-grpc-google-iam-v1 (>=0.14.2) \
@@ -22,3 +23,5 @@ RDEPENDS:${PN} += "\
     python3-proto-plus (>=1.26.1) \
     python3-protobuf (>=6.33.5) \
 "
+
+RDEPENDS:${PN}-ptest += "python3-flaky python3-pytest-asyncio"

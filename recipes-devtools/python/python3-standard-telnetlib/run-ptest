@@ -1,0 +1,8 @@
+#!/bin/sh
+cd "$(dirname "$0")" || exit 1
+if python3 -m unittest discover -s tests; then
+    echo "PASS: standard-telnetlib"
+else
+    echo "FAIL: standard-telnetlib"
+    exit 1
+fi

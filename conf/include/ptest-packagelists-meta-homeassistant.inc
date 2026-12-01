@@ -8,14 +8,19 @@
 PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-accuweather \
     python3-adext \
+    python3-aioairq \
     python3-aioapcaccess \
+    python3-aioasuswrt \
     python3-aiodiscover \
     python3-aioecowitt \
     python3-aioesphomeapi \
     python3-aiohasupervisor \
+    python3-aiohttp-asyncmdnsresolver \
     python3-aiohttp-retry \
+    python3-aiohttp-sse \
     python3-aiointercept \
     python3-aioipp \
+    python3-aioapcaccess \
     python3-aiorun \
     python3-aioruuvigateway \
     python3-aioshelly \
@@ -25,6 +30,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-aiounittest \
     python3-aiousbwatcher \
     python3-airos \
+    python3-airthings-ble \
     python3-alarmdecoder \
     python3-amcrest \
     python3-androidtv \
@@ -36,11 +42,13 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-ast-serialize \
     python3-asusrouter \
     python3-async-upnp-client \
+    python3-asyncio-dgram \
     python3-atpublic \
     python3-audioop-lts \
     python3-aurorapy \
     python3-automower-ble \
     python3-axis \
+    python3-atomicwrites-homeassistant \
     python3-bellows \
     python3-blinkpy \
     python3-bluecurrent-api \
@@ -48,246 +56,236 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-bluetooth-auto-recovery \
     python3-broadlink-async \
     python3-btsocket \
+    python3-ciso8601 \
+    python3-ciscomobilityexpress \
+    python3-click-log \
     python3-cookidoo-api \
     python3-crccheck \
+    python3-cronsim \
+    python3-dacite \
     python3-ddt \
     python3-deepdiff \
     python3-denonavr \
+    python3-devolo-home-control-api \
+    python3-dio-chacon-wifi-api \
+    python3-dlms-cosem \
+    python3-docstring-parser \
     python3-doorbirdpy \
     python3-dsmr-parser \
+    python3-dynalite-devices \
     python3-eheimdigital \
     python3-elkm1-lib \
+    python3-elvia \
     python3-emoji \
     python3-enocean-async \
+    python3-enturclient \
+    python3-eq3btsmart \
     python3-evohome-async \
+    python3-evolutionhttp \
+    python3-fake-useragent \
     python3-fastuuid \
+    python3-feedparser \
+    python3-file-read-backwards \
+    python3-fints \
     python3-fjaraskupan \
     python3-flexit-modbus \
+    python3-flux-led \
+    python3-foobot-async \
     python3-fronius-modbus \
     python3-fronius-solarapi \
+    python3-frozendict \
+    python3-ftfy \
+    python3-gassist-text \
     python3-gazetteer-matcher \
+    python3-gcal-sync \
+    python3-geopy \
+    python3-getmac \
     python3-gios \
+    python3-goodwe \
+    python3-google-auth-httplib2 \
+    python3-google-cloud-pubsub \
+    python3-google-geo-type \
+    python3-google-maps-routing \
+    python3-google-photos-library-api \
     python3-googlewifiapi \
     python3-gql \
+    python3-graphql-core \
     python3-greeclimate \
+    python3-ha-silabs-firmware-client \
     python3-hass-nabucasa \
+    python3-hassil \
+    python3-home-assistant-bluetooth \
     python3-home-assistant-intents \
+    python3-homeassistant \
     python3-homekit-audio-proxy \
     python3-httpbin \
+    python3-httpx-sse \
     python3-ical \
     python3-icalendar-searcher \
+    python3-ijson \
+    python3-inflect \
     python3-infrared-protocols \
+    python3-isal \
+    python3-isodate \
+    python3-josepy \
     python3-jsonpath-python \
+    python3-jsonpickle \
     python3-looptime \
+    python3-mashumaro \
     python3-matter-ble-proxy \
     python3-matter-python-client \
     python3-mcp-types \
     python3-mistune \
     python3-modbus-connection \
+    python3-mutagen \
     python3-openapi-schema-validator \
+    python3-openwebifpy \
+    python3-pizzapi \
     python3-probatio \
+    python3-psutil-home-assistant \
+    python3-py-canary \
+    python3-py-ccm15 \
     python3-pyatv \
+    python3-pyaussiebb \
+    python3-pydaikin \
+    python3-pydeconz \
     python3-pydexcom \
     python3-pyegps \
+    python3-pyemoncms \
+    python3-pyfibaro \
+    python3-pyflume \
+    python3-pyfronius \
     python3-pyfritzhome \
     python3-pygbl \
     python3-pygithub \
     python3-pylint-per-file-ignores \
     python3-pylondonair \
+    python3-pyspeex-noise \
     python3-pyswitchbot \
+    python3-pytest-click \
     python3-pytest-datadir \
     python3-pytest-fixture-classes \
     python3-pytest-httpbin \
+    python3-pytest-rerunfailures \
     python3-python-bsblan \
+    python3-python-didl-lite \
+    python3-python-google-drive-api \
     python3-python-google-maps-routing-api \
+    python3-python-memcached \
     python3-python-swisscom-internet-box \
     python3-pytibber \
+    python3-pyyaml-ft \
     python3-requirements-parser \
+    python3-restructuredtext-lint \
     python3-rf-protocols \
     python3-securetar \
+    python3-sentence-stream \
     python3-serialx \
+    python3-siobrultech-protocols \
+    python3-soundfile \
+    python3-standard-aifc \
+    python3-standard-telnetlib \
+    python3-structlog \
     python3-tmodbus \
     python3-uart-devices \
+    python3-unicode-rbnf \
+    python3-usb-devices \
     python3-uuid7 \
+    python3-voluptuous-serialize \
     python3-wassima \
+    python3-x-wr-timezone \
+    python3-zha-quirks \
     python3-zigpy-deconz \
     python3-zigpy-xbee \
     python3-zigpy-zigate \
     python3-zigpy-ziggurat \
     python3-zigpy-znp \
+    python3-zm-py \
 "
 
 PTESTS_SLOW_META_HOMEASSISTANT = "\
-"
-
-PTESTS_NEEDS_ETHERNET_META_HOMEASSISTANT = "\
-    python3-aioairq \
-    python3-anthropic \
-    python3-huggingface-hub \
-    python3-uvloop \
-    python3-vcrpy \
 "
 
 # python3-mcp: since 2.x the test suite imports logfire, blockbuster
 # and the mcp-example-stories workspace package from its conftest.py, none of
 # which are packaged.
 PTEST_CURRENTLY_FAILS_META_HOMEASSISTANT = "\
-    python3-aioconsole \
-    python3-aiohttp-asyncmdnsresolver \
-    python3-asyncstdlib \
-    python3-bimmer-connected \
-    python3-bring-api \
-    python3-mcp \
-    python3-pydaikin \
-    python3-pytest-console-scripts \
-"
-
-#e
-PTEST_NEEDS_TO_BE_VERIFIED_META_HOMEASSISTANT = "\
     python3-adb-shell \
-    python3-aioasuswrt \
     python3-aioazuredevops \
+    python3-aioconsole \
     python3-aiohttp-cors  \
     python3-aiohttp-isal \
-    python3-aiohttp-sse  \
     python3-aiohttp-sse-client2 \
     python3-aiomcache \
     python3-aiomqtt \
-    python3-airthings-ble \
-    python3-asyncio-dgram \
+    python3-anthropic \
     python3-asyncssh \
+    python3-asyncstdlib \
     python3-asynctest \
-    python3-atomicwrites-homeassistant \
     python3-azure-core \
     python3-azure-eventhub \
     python3-azure-identity \
     python3-azure-servicebus \
     python3-azure-storage-blob \
     python3-azure-storage-queue \
+    python3-bimmer-connected \
     python3-blebox-uniapi \
     python3-blockchain \
+    python3-bring-api \
     python3-brother \
     python3-brunt \
     python3-buienradar \
     python3-caldav \
-    python3-ciscomobilityexpress \
-    python3-ciso8601 \
-    python3-click-log \
     python3-coinbase \
     python3-coinbase-advanced-py \
     python3-construct-typing \
-    python3-cronsim \
     python3-crownstone-cloud \
     python3-crownstone-sse \
-    python3-dacite \
     python3-datadog \
     python3-deptry \
-    python3-devolo-home-control-api \
     python3-devolo-plc-api \
-    python3-dio-chacon-wifi-api \
-    python3-dlms-cosem \
     python3-docker-py \
     python3-dulwich \
-    python3-dynalite-devices \
     python3-elmax-api \
-    python3-elvia \
-    python3-enturclient \
-    python3-eq3btsmart \
-    python3-evolutionhttp \
     python3-face-recognition \
-    python3-fake-useragent \
-    python3-feedparser \
-    python3-file-read-backwards \
-    python3-fints \
     python3-fixerio \
     python3-flasgger \
-    python3-flux-led \
     python3-fortiosapi \
-    python3-frozendict \
-    python3-ftfy \
     python3-fyta-cli \
-    python3-gassist-text \
-    python3-gcal-sync \
     python3-geocachingapi \
-    python3-geopy \
-    python3-getmac \
-    python3-goodwe \
-    python3-google-auth-httplib2 \
-    python3-google-cloud-pubsub \
     python3-google-cloud-speech \
     python3-google-cloud-texttospeech \
-    python3-google-geo-type \
-    python3-google-maps-routing \
-    python3-google-photos-library-api \
-    python3-graphql-core \
-    python3-ha-silabs-firmware-client \
     python3-habluetooth \
     python3-hap-python \
-    python3-hassil \
-    python3-home-assistant-bluetooth \
-    python3-homeassistant \
-    python3-httpx-sse \
-    python3-ijson \
-    python3-inflect \
-    python3-isal \
-    python3-isodate \
-    python3-josepy \
-    python3-jsonpickle \
+    python3-huggingface-hub \
     python3-libpass \
     python3-locationsharinglib \
-    python3-mashumaro \
     python3-mcp \
     python3-msal \
-    python3-mutagen \
     python3-niquests \
     python3-oauth2client \
-    python3-openwebifpy \
     python3-peblar \
-    python3-pizzapi \
-    python3-psutil-home-assistant \
     python3-pure-pcapy3 \
     python3-pure-python-adb \
-    python3-py-canary \
-    python3-py-ccm15 \
     python3-pyaes \
-    python3-pyaussiebb \
     python3-pydantic-settings \
-    python3-pydeconz \
-    python3-pyemoncms \
-    python3-pyfibaro \
-    python3-pyflume \
-    python3-pyfronius \
     python3-pyserial-asyncio-fast \
-    python3-pyspeex-noise \
-    python3-pytest-rerunfailures \
+    python3-pytest-console-scripts \
     python3-python-gitlab \
-    python3-python-google-drive-api \
     python3-python-jose-cryptography \
-    python3-python-memcached \
-    python3-pyyaml-ft \
     python3-securesystemslib \
     python3-segno \
-    python3-sentence-stream \
     python3-simple-websocket \
-    python3-siobrultech-protocols \
     python3-sleekxmppfs \
-    python3-soundfile \
     python3-sse-starlette \
-    python3-standard-aifc \
-    python3-standard-telnetlib \
     python3-steamodd \
-    python3-structlog \
     python3-tuf \
-    python3-unicode-rbnf \
     python3-universal-silabs-flasher \
-    python3-usb-devices \
+    python3-uvloop \
+    python3-vcrpy \
     python3-voluptuous-openapi \
-    python3-voluptuous-serialize \
     python3-wirelesstagpy \
-    python3-x-wr-timezone \
     python3-xandikos \
     python3-zha \
-    python3-zha-quirks \
     python3-zigpy \
-    python3-zm-py \
 "

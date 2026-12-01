@@ -1,0 +1,4 @@
+#!/bin/sh
+PYTHONPATH="$(dirname "$0")${PYTHONPATH:+:$PYTHONPATH}" \
+PYTEST_PLUGINS="${PYTEST_PLUGINS:+$PYTEST_PLUGINS,}pytest_automake_state" \
+pytest --automake

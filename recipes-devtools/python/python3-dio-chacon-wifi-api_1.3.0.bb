@@ -12,3 +12,8 @@ inherit python_poetry_core ptest-python-pytest
 RDEPENDS:${PN} += "\
     python3-aiohttp (>=3.9.3) \
 "
+
+RDEPENDS:${PN}-ptest += "\
+    python3-pytest-aiohttp \
+    python3-pytest-asyncio \
+"

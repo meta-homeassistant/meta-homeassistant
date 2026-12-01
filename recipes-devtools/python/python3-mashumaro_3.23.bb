@@ -19,7 +19,14 @@ RDEPENDS:${PN}-ptest += "\
     python3-msgpack \
     python3-orjson \
     python3-pendulum \
+    python3-pytest-mock \
     python3-pyyaml \
     python3-tomli-w \
     python3-tzdata \
 "
+
+do_install_ptest:append() {
+    install -d ${D}${PTEST_PATH}/web/docs
+    install -m 0644 ${S}/web/build.py ${D}${PTEST_PATH}/web/
+    install -m 0644 ${S}/web/docs/*.md ${D}${PTEST_PATH}/web/docs/
+}

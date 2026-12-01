@@ -1,0 +1,7 @@
+#!/bin/sh
+if python3 tests/runtests.py; then
+    echo "PASS: feedparser"
+else
+    echo "FAIL: feedparser"
+    exit 1
+fi
