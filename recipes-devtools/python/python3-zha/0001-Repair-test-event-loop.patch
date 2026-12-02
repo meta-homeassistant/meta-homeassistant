@@ -1,4 +1,4 @@
-From c01d9b18dd610947518589a5875158827ab3c790 Mon Sep 17 00:00:00 2001
+From 1943435b4e43d8ebc16511b15589b2d1d4a84a50 Mon Sep 17 00:00:00 2001
 From: Tom Geelen <t.f.g.geelen@gmail.com>
 Date: Mon, 6 Apr 2026 19:55:55 +0200
 Subject: [PATCH] Repair test event loop
