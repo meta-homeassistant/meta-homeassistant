@@ -604,6 +604,124 @@ def _remove_removed_integrations(
     return sorted(removed)
 
 
+def _add_resolvable_integrations(
+    integrations_path: Path,
+    source_dir: Path,
+    upstream: dict[str, dict[str, str]],
+    supported: set[str],
+    active_recipes: dict[str, str],
+    output_package_error: Callable[[str], str | None],
+    source_errors: dict[str, list[str]] | None = None,
+) -> tuple[set[str], dict[str, list[str]]]:
+    """Stage new dependency bundles only when their requirements are understood."""
+    additions: set[str] = set()
+    skipped: dict[str, list[str]] = {}
+    existing_packages = {domain.replace("_", "-") for domain in supported}
+    reserved_packages = {"dbg", "dev", "doc", "locale", "ptest", "src", "staticdev"}
+    for domain in sorted(upstream.keys() - supported):
+        reasons = list((source_errors or {}).get(domain, []))
+        package = domain.replace("_", "-")
+        if not re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)*", domain):
+            reasons.append("domain cannot be safely mapped to a package name")
+        if package in existing_packages or package in reserved_packages:
+            reasons.append(f"package name {package} is already in use or reserved")
+        if reasons:
+            skipped[domain] = reasons
+            continue
+        manifest_path = source_dir / "homeassistant/components" / domain / "manifest.json"
+        if not manifest_path.is_file():
+            skipped[domain] = ["manifest is not in the expected domain directory"]
+            continue
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest.get("domain") != domain:
+            reasons.append("manifest domain does not match its directory")
+        dependencies = manifest.get("dependencies", [])
+        if not isinstance(dependencies, list) or not all(
+            isinstance(dependency, str) for dependency in dependencies
+        ):
+            reasons.append("invalid integration dependencies")
+        elif dependencies:
+            reasons.append("integration dependencies require review: " + ", ".join(sorted(dependencies)))
+        for requirement in manifest.get("requirements", []):
+            try:
+                parsed_requirement = Requirement(requirement)
+            except (InvalidRequirement, TypeError) as error:
+                reasons.append(f"invalid requirement {requirement!r}: {error}")
+                continue
+            if parsed_requirement.extras:
+                reasons.append(f"requirement extras need review: {requirement}")
+        for recipe, required in sorted(upstream[domain].items()):
+            current = active_recipes.get(recipe)
+            if current is None:
+                reasons.append(f"no exact active provider for {recipe} (requires {required})")
+                continue
+            try:
+                if Version(current) < Version(required):
+                    reasons.append(f"{recipe} provider {current} is below required {required}")
+            except InvalidVersion:
+                reasons.append(f"cannot compare {recipe} provider {current!r} with {required!r}")
+        if not reasons:
+            for recipe in sorted(upstream[domain]):
+                error = output_package_error(recipe)
+                if error:
+                    reasons.append(error)
+        if reasons:
+            skipped[domain] = reasons
+            continue
+        additions.add(domain)
+        existing_packages.add(package)
+
+    if not additions:
+        return additions, skipped
+
+    text = integrations_path.read_text(encoding="utf-8")
+    match = re.search(r'(?m)^INTEGRATIONS\s*=\s*"\\\n(.*?)^"', text, re.DOTALL)
+    if not match:
+        raise ValueError("Could not locate the INTEGRATIONS package list")
+    lines = match.group(1).splitlines(keepends=True)
+    package_line = re.compile(r"^    \$\{PN\}-[a-z0-9-]+ \\\n$")
+    if not all(package_line.fullmatch(line) for line in lines):
+        raise ValueError("Cannot safely update the INTEGRATIONS package list")
+    lines.extend(f"    ${{PN}}-{domain.replace('_', '-')} \\\n" for domain in additions)
+    text = text[:match.start(1)] + "".join(sorted(lines)) + text[match.end(1):]
+    for domain in sorted(additions):
+        package = domain.replace("_", "-")
+        dependencies = "".join(
+            f"    {recipe} (>={version}) \\\n"
+            for recipe, version in sorted(upstream[domain].items())
+        )
+        text += (
+            f'\nALLOW_EMPTY:${{PN}}-{package} = "1"\n'
+            f'RDEPENDS:${{PN}}-{package} = "\\\n{dependencies}"\n'
+        )
+    integrations_path.write_text(text, encoding="utf-8")
+    return additions, skipped
+
+
+def _check_recipe_output_package(
+    recipe: str,
+    setup_dir: Path,
+    runner: CommandRunner,
+    log: RunLog,
+) -> str | None:
+    def get_variable(variable: str) -> str:
+        command = shlex.join(
+            ["bitbake-getvar", "-r", recipe, "--value", "--ignore-undefined", variable]
+        )
+        result = _run_in_setup(setup_dir, command, runner)
+        log.record(f"Inspect {recipe} {variable}", [command], result)
+        if result.returncode:
+            raise RuntimeError(f"Could not inspect {variable} for {recipe}: {result.stdout or ''}".strip())
+        return (result.stdout or "").strip()
+
+    if recipe not in get_variable("PACKAGES").split():
+        return f"{recipe} recipe does not declare the matching output package"
+    package_name = get_variable(f"PKG:{recipe}")
+    if package_name and package_name != recipe:
+        return f"{recipe} output package is renamed to {package_name}"
+    return None
+
+
 def _replace_integration_dependencies(
     integrations_path: Path,
     upstream: dict[str, dict[str, str]],
@@ -1577,11 +1695,19 @@ def run_upgrade(
         upstream_integrations, upstream_test_domains, source_errors = read_upstream_integrations(
             source_dir
         )
-        _stop_if_blocked(source_errors, "Read upstream integration metadata")
         supported, current_dependencies, listed_tests = parse_layer_metadata(
             integrations_file.read_text(encoding="utf-8"),
             tests_file.read_text(encoding="utf-8"),
         )
+        new_integration_errors: dict[str, list[str]] = {}
+        blocking_source_errors = []
+        for error in source_errors:
+            domain, separator, detail = error.partition(": ")
+            if separator and domain in upstream_integrations and domain not in supported:
+                new_integration_errors.setdefault(domain, []).append(detail)
+            else:
+                blocking_source_errors.append(error)
+        _stop_if_blocked(blocking_source_errors, "Read upstream integration metadata")
         print("[phase] Query providers and reconcile Core/integration metadata", flush=True)
         recipe_catalog = _run_in_setup(setup_dir, "bitbake -s", runner)
         log.record("Query active recipe catalog", ["bitbake", "-s"], recipe_catalog)
@@ -1620,9 +1746,38 @@ def run_upgrade(
             set(upstream_integrations),
         )
         reconciled_supported = supported - set(removed_integrations)
+        checked_output_packages: dict[str, str | None] = {}
+
+        def output_package_error(recipe: str) -> str | None:
+            if recipe not in checked_output_packages:
+                checked_output_packages[recipe] = _check_recipe_output_package(
+                    recipe, setup_dir, runner, log
+                )
+            return checked_output_packages[recipe]
+
+        added_integrations, skipped_integrations = _add_resolvable_integrations(
+            integrations_file,
+            source_dir,
+            upstream_integrations,
+            reconciled_supported,
+            active_recipes,
+            output_package_error,
+            new_integration_errors,
+        )
+        reconciled_supported |= added_integrations
+        if added_integrations:
+            log.outcomes.append(
+                "Staged new integration dependency packages (not added to the image): "
+                + ", ".join(sorted(added_integrations))
+                + "."
+            )
+        for domain, reasons in skipped_integrations.items():
+            log.open_tasks.append(
+                f"Integration {domain} was not packaged: " + "; ".join(reasons)
+            )
         removed_dependencies = sum(
             len(set(current_dependencies.get(domain, {})) - set(upstream_integrations[domain]))
-            for domain in reconciled_supported & upstream_integrations.keys()
+            for domain in (reconciled_supported - added_integrations) & upstream_integrations.keys()
         )
         reconciliation_blockers = _replace_integration_dependencies(
             integrations_file,
@@ -1633,7 +1788,7 @@ def run_upgrade(
         _stop_if_blocked(reconciliation_blockers, "Reconcile integration dependencies")
         required_versions = _required_recipe_versions(
             upstream_integrations,
-            supported,
+            reconciled_supported,
             staged_recipe,
         )
         log.planned_actions.extend(_provider_plan_actions(required_versions, active_recipes))

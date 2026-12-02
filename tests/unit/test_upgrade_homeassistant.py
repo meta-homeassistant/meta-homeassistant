@@ -1,5 +1,6 @@
 """Offline unit tests for the Home Assistant Core upgrade workflow."""
 
+import json
 import tempfile
 import subprocess
 import shlex
@@ -11,8 +12,10 @@ from pathlib import Path
 
 from scripts.upgrade_homeassistant import (
     _add_new_regular_tests,
+    _add_resolvable_integrations,
     _active_layer_paths,
     _check_provider_versions,
+    _check_recipe_output_package,
     _load_upgrade_state,
     _parse_active_recipe_versions,
     _parse_devtool_workspace_recipes,
@@ -38,7 +41,130 @@ from scripts.upgrade_homeassistant import (
 )
 
 
+class NewIntegrationPackageTests(unittest.TestCase):
+    def test_only_stages_resolvable_packages_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            metadata = root / "integrations.inc"
+            metadata.write_text(
+                'INTEGRATIONS = "\\\n    ${PN}-existing \\\n"\n'
+                'PACKAGES += "${INTEGRATIONS}"\n'
+                'ALLOW_EMPTY:${PN}-existing = "1"\n',
+                encoding="utf-8",
+            )
+            manifests = {
+                "simple": {},
+                "with_library": {"requirements": ["example-lib==2.0"]},
+                "missing": {"requirements": ["missing-lib==1.0"]},
+                "old": {"requirements": ["old-lib==2.0"]},
+                "extra": {"requirements": ["example-lib[feature]==2.0"]},
+                "split": {"requirements": ["split-lib==1.0"]},
+                "dependent": {"dependencies": ["existing"]},
+            }
+            for domain, data in manifests.items():
+                directory = root / "homeassistant/components" / domain
+                directory.mkdir(parents=True)
+                (directory / "manifest.json").write_text(
+                    json.dumps({"domain": domain, **data}), encoding="utf-8"
+                )
+            upstream = {
+                "existing": {},
+                "simple": {},
+                "with_library": {"python3-example-lib": "2.0"},
+                "missing": {"python3-missing-lib": "1.0"},
+                "old": {"python3-old-lib": "2.0"},
+                "extra": {"python3-example-lib": "2.0"},
+                "split": {"python3-split-lib": "1.0"},
+                "dependent": {},
+            }
+            active = {
+                "python3-example-lib": "2.1",
+                "python3-old-lib": "1.0",
+                "python3-split-lib": "1.0",
+            }
+
+            def output_package_error(recipe):
+                if recipe == "python3-split-lib":
+                    return "python3-split-lib recipe does not declare the matching output package"
+                return None
+
+            added, skipped = _add_resolvable_integrations(
+                metadata, root, upstream, {"existing"}, active, output_package_error
+            )
+            updated = metadata.read_text(encoding="utf-8")
+            added_again, skipped_again = _add_resolvable_integrations(
+                metadata, root, upstream, {"existing"} | added, active, output_package_error
+            )
+
+            self.assertEqual(added, {"simple", "with_library"})
+            self.assertEqual(added_again, set())
+            self.assertEqual(skipped_again, skipped)
+            self.assertEqual(metadata.read_text(encoding="utf-8"), updated)
+            self.assertIn('ALLOW_EMPTY:${PN}-simple = "1"', updated)
+            self.assertIn('ALLOW_EMPTY:${PN}-with-library = "1"', updated)
+            self.assertIn("python3-example-lib (>=2.0)", updated)
+            self.assertIn("no exact active provider", skipped["missing"][0])
+            self.assertIn("below required", skipped["old"][0])
+            self.assertIn("extras need review", skipped["extra"][0])
+            self.assertIn("does not declare", skipped["split"][0])
+            self.assertIn("integration dependencies require review", skipped["dependent"][0])
+            for domain in skipped:
+                self.assertNotIn(f"${{PN}}-{domain}", updated)
+            self.assertEqual(
+                _replace_integration_dependencies(
+                    metadata, upstream, {"existing"} | added, active
+                ),
+                [],
+            )
+            reconciled = metadata.read_text(encoding="utf-8")
+            self.assertIn("python3-example-lib (>=2.0)", reconciled)
+            self.assertIn('ALLOW_EMPTY:${PN}-simple = "1"', reconciled)
+
+    def test_skips_unsafe_and_conflicting_package_names(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            metadata = root / "integrations.inc"
+            metadata.write_text('INTEGRATIONS = "\\\n    ${PN}-existing \\\n"\n')
+            added, skipped = _add_resolvable_integrations(
+                metadata,
+                root,
+                {"existing": {}, "../invalid": {}, "ptest": {}, "missing_manifest": {}},
+                {"existing"},
+                {},
+                lambda recipe: None,
+            )
+        self.assertEqual(added, set())
+        self.assertIn("cannot be safely mapped", skipped["../invalid"][0])
+        self.assertIn("reserved", skipped["ptest"][0])
+        self.assertIn("manifest is not", skipped["missing_manifest"][0])
+
+
 class ProviderCatalogTests(unittest.TestCase):
+    def test_checks_declared_and_renamed_recipe_output_packages(self):
+        log = RunLog("2026.1")
+        for outputs, expected in (
+            (["python3-test python3-test-dev", ""], None),
+            (["python3-test-dev"], "does not declare the matching output package"),
+            (["python3-test", "python3-other"], "renamed to python3-other"),
+        ):
+            with self.subTest(outputs=outputs):
+                results = [subprocess.CompletedProcess([], 0, output) for output in outputs]
+                with patch("scripts.upgrade_homeassistant._run_in_setup", side_effect=results):
+                    error = _check_recipe_output_package(
+                        "python3-test", Path("/setup"), _run, log
+                    )
+                if expected is None:
+                    self.assertIsNone(error)
+                else:
+                    self.assertIn(expected, error)
+
+    def test_failed_recipe_output_query_stops_workflow(self):
+        with patch(
+            "scripts.upgrade_homeassistant._run_in_setup",
+            return_value=subprocess.CompletedProcess([], 1, "query failed"),
+        ), self.assertRaisesRegex(RuntimeError, "query failed"):
+            _check_recipe_output_package("python3-test", Path("/setup"), _run, RunLog("2026.1"))
+
     def test_parses_bitbake_layer_path_column(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             layer = Path(temp_dir) / "layer"
@@ -1339,6 +1465,9 @@ class UpgradeWorkflowTests(unittest.TestCase):
             ]
             self.devtool_status_calls += 1
             return subprocess.CompletedProcess([], 0, output)
+        if command.startswith("bitbake-getvar -r python3-provider"):
+            output = "python3-provider python3-provider-dev" if command.endswith("PACKAGES") else ""
+            return subprocess.CompletedProcess([], 0, output)
         return subprocess.CompletedProcess(
             [], int(command == self.failed_command), "python3-provider :1.0\n"
         )
@@ -1411,6 +1540,58 @@ class UpgradeWorkflowTests(unittest.TestCase):
         self.assertTrue(self.recipe.is_file())
         log = (self.layer / "upgrade-logs/2026.3.1.md").read_text()
         self.assertIn("upgrade is ready for manual review", log)
+
+    def test_stages_resolvable_integrations_and_reports_unresolved_without_installing_them(self):
+        source = self.setup / "build/workspace/sources/python3-homeassistant"
+        for domain, requirements in (
+            ("new_integration", []),
+            ("with_library", ["provider==1.0"]),
+            ("unavailable", ["missing-lib==1.0"]),
+            ("conditional", ['some-lib==1.0; python_version < "3.14"']),
+        ):
+            directory = source / "homeassistant/components" / domain
+            directory.mkdir(parents=True)
+            (directory / "manifest.json").write_text(
+                json.dumps({"domain": domain, "requirements": requirements}),
+                encoding="utf-8",
+            )
+        self.upstream.return_value = (
+            {
+                "sensor": {},
+                "new_integration": {},
+                "with_library": {"python3-provider": "1.0"},
+                "unavailable": {"python3-missing-lib": "1.0"},
+                "conditional": {},
+            },
+            set(),
+            ["conditional: unsupported conditional requirement"],
+        )
+
+        self.assertEqual(self.run_workflow(), 0)
+
+        metadata = self.recipe.parent / "python3-homeassistant/integrations.inc"
+        self.assertIn('${PN}-new-integration', metadata.read_text())
+        self.assertIn('${PN}-with-library', metadata.read_text())
+        self.assertIn('python3-provider (>=1.0)', metadata.read_text())
+        self.assertNotIn('${PN}-unavailable', metadata.read_text())
+        image = self.layer / "recipes-homeassistant/images/homeassistant-integrations.inc"
+        self.assertNotIn('python3-homeassistant-new-integration', image.read_text())
+        log = (self.layer / "upgrade-logs/2026.3.1.md").read_text()
+        self.assertIn("Staged new integration dependency packages", log)
+        self.assertIn("Integration unavailable was not packaged", log)
+        self.assertIn("no exact active provider for python3-missing-lib", log)
+        self.assertIn("Integration conditional was not packaged: unsupported conditional requirement", log)
+
+    def test_existing_integration_with_unresolved_source_metadata_blocks(self):
+        self.upstream.return_value = (
+            {"sensor": {}},
+            set(),
+            ["sensor: unsupported conditional requirement"],
+        )
+
+        self.assertEqual(self.run_workflow(), 1)
+        log = (self.layer / "upgrade-logs/2026.3.1.md").read_text()
+        self.assertIn("sensor: unsupported conditional requirement", log)
 
     def test_external_image_helper_runs_selected_image_in_base_mode(self):
         helper = self.root / "external project/tests/run-testimage.sh"

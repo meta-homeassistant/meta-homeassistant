@@ -186,6 +186,23 @@ The workflow runs these gates in order and stops at the first failure:
 6. Compile `python3-homeassistant`, build and runtime-test the selected
    image, then run the Core ptest.
 
+For integrations not yet in the layer's package list, the workflow stages
+empty dependency packages when every manifest requirement has an exact-name
+active recipe at or above the required version that declares the matching,
+unrenamed output package. Integrations with missing or older providers,
+requirement extras or unsupported requirement syntax, or hard dependencies on
+other integrations are left for manual review and listed in the run log. Hard
+integration dependencies are not automatically packaged because the existing
+integration packages do not consistently model their transitive dependencies.
+Metadata checks do not prove that the package builds or the integration works.
+
+The new packages are not automatically added to the image. Select and review
+them explicitly in `homeassistant-integrations.inc` or your own image.
+The existing test-list reconciliation may add their upstream component tests;
+install the corresponding packages before running those opt-in tests. The
+integration inventory describes differences before reconciliation, so its
+unsupported list may include packages subsequently staged by the workflow.
+
 Not every dependency has a ptest in the configured fast or slow groups. The
 report records these coverage gaps; they are not treated as passing tests.
 The Core ptest is the recipe's packaged test suite, not a test of every
