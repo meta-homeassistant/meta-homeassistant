@@ -202,6 +202,11 @@ The existing test-list reconciliation may add their upstream component tests;
 install the corresponding packages before running those opt-in tests. The
 integration inventory describes differences before reconciliation, so its
 unsupported list may include packages subsequently staged by the workflow.
+The separate "Integrations not yet supported" section in the upgrade report
+and run log reflects the staged result and lists each integration's Python
+requirements, required integrations, optional ordering dependencies, and
+reasons it was not packaged. If the run stops before reconciliation, the
+section is not available.
 
 Not every dependency has a ptest in the configured fast or slow groups. The
 report records these coverage gaps; they are not treated as passing tests.

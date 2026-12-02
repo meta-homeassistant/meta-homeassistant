@@ -31,17 +31,53 @@ from scripts.upgrade_homeassistant import (
     _run_dependency_ptests,
     _run,
     _run_in_setup,
+    _render_unsupported_integrations,
+    _unsupported_integration_details,
     _staged_integration_metadata_paths,
     _staged_source_matches_release,
     _save_upgrade_state,
     _verify_wrapper,
     _verify_local_source_mapping,
     RunLog,
+    UnsupportedIntegration,
     run_upgrade,
 )
 
 
 class NewIntegrationPackageTests(unittest.TestCase):
+    def test_unsupported_report_handles_missing_and_invalid_manifest_data(self):
+        rendered = "\n".join(
+            _render_unsupported_integrations(
+                {
+                    "missing": UnsupportedIntegration(["missing manifest"], None),
+                    "invalid": UnsupportedIntegration(
+                        ["invalid metadata"], {"dependencies": "sensor"}
+                    ),
+                }
+            )
+        )
+        self.assertIn("Manifest dependency details unavailable", rendered)
+        self.assertIn('Required integrations: Invalid manifest value: `"sensor"`', rendered)
+        self.assertIn("Python requirements: None", rendered)
+        self.assertEqual(_render_unsupported_integrations({})[-1], "- None")
+
+    def test_reads_dependencies_from_manifest_with_different_directory_name(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            source = Path(temp_dir)
+            directory = source / "homeassistant/components/other_name"
+            directory.mkdir(parents=True)
+            (directory / "manifest.json").write_text(
+                json.dumps({"domain": "example", "requirements": ["example==1.0"]}),
+                encoding="utf-8",
+            )
+            details = _unsupported_integration_details(
+                source, {"example": ["manifest is not in the expected domain directory"]}
+            )
+
+        report = "\n".join(_render_unsupported_integrations(details))
+        self.assertIn("Python requirements: `example==1.0`", report)
+        self.assertIn("manifest is not in the expected domain directory", report)
+
     def test_only_stages_resolvable_packages_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
@@ -1537,6 +1573,7 @@ class UpgradeWorkflowTests(unittest.TestCase):
         report = (self.layer / "integration-summary-2026.3.1.md").read_text()
         self.assertIn("devtool finish python3-provider", report)
         self.assertIn("devtool finish python3-homeassistant", report)
+        self.assertIn("## Integrations not yet supported\n\n- None", report)
         self.assertTrue(self.recipe.is_file())
         log = (self.layer / "upgrade-logs/2026.3.1.md").read_text()
         self.assertIn("upgrade is ready for manual review", log)
@@ -1548,11 +1585,16 @@ class UpgradeWorkflowTests(unittest.TestCase):
             ("with_library", ["provider==1.0"]),
             ("unavailable", ["missing-lib==1.0"]),
             ("conditional", ['some-lib==1.0; python_version < "3.14"']),
+            ("dependent", ["some-lib[extra]==2.0"]),
         ):
             directory = source / "homeassistant/components" / domain
             directory.mkdir(parents=True)
+            manifest = {"domain": domain, "requirements": requirements}
+            if domain == "dependent":
+                manifest["dependencies"] = ["sensor"]
+                manifest["after_dependencies"] = ["other"]
             (directory / "manifest.json").write_text(
-                json.dumps({"domain": domain, "requirements": requirements}),
+                json.dumps(manifest),
                 encoding="utf-8",
             )
         self.upstream.return_value = (
@@ -1562,6 +1604,7 @@ class UpgradeWorkflowTests(unittest.TestCase):
                 "with_library": {"python3-provider": "1.0"},
                 "unavailable": {"python3-missing-lib": "1.0"},
                 "conditional": {},
+                "dependent": {"python3-some-lib": "2.0"},
             },
             set(),
             ["conditional: unsupported conditional requirement"],
@@ -1581,6 +1624,43 @@ class UpgradeWorkflowTests(unittest.TestCase):
         self.assertIn("Integration unavailable was not packaged", log)
         self.assertIn("no exact active provider for python3-missing-lib", log)
         self.assertIn("Integration conditional was not packaged: unsupported conditional requirement", log)
+        report = (self.layer / "integration-summary-2026.3.1.md").read_text()
+        section = report.split("## Integrations not yet supported", 1)[1].split(
+            "## Upgrade workflow results", 1
+        )[0]
+        self.assertIn("`unavailable`", section)
+        self.assertIn("Python requirements: `missing-lib==1.0`", section)
+        self.assertIn('`some-lib==1.0; python_version < "3.14"`', section)
+        self.assertIn("Python requirements: `some-lib[extra]==2.0`", section)
+        self.assertIn("Required integrations: `sensor`", section)
+        self.assertIn("Optional ordering dependencies: `other`", section)
+        self.assertIn("integration dependencies require review", section)
+        self.assertNotIn("`new_integration`", section)
+        self.assertNotIn("`with_library`", section)
+        self.assertIn("## Integrations not yet supported", log)
+        self.assertIn("Python requirements: `missing-lib==1.0`", log)
+
+    def test_failed_upgrade_log_retains_unsupported_integration_details(self):
+        source = self.setup / "build/workspace/sources/python3-homeassistant"
+        directory = source / "homeassistant/components/unavailable"
+        directory.mkdir(parents=True)
+        (directory / "manifest.json").write_text(
+            json.dumps({"domain": "unavailable", "requirements": ["missing-lib==1.0"]}),
+            encoding="utf-8",
+        )
+        self.upstream.return_value = (
+            {"sensor": {}, "unavailable": {"python3-missing-lib": "1.0"}},
+            set(),
+            [],
+        )
+        self.failed_command = "bitbake python3-provider"
+
+        self.assertEqual(self.run_workflow(), 1)
+
+        log = (self.layer / "upgrade-logs/2026.3.1.md").read_text()
+        self.assertIn("## Integrations not yet supported", log)
+        self.assertIn("Python requirements: `missing-lib==1.0`", log)
+        self.assertIn("no exact active provider for python3-missing-lib", log)
 
     def test_existing_integration_with_unresolved_source_metadata_blocks(self):
         self.upstream.return_value = (

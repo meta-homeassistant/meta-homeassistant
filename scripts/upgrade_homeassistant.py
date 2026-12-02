@@ -74,6 +74,54 @@ class RecipeStatus:
 
 
 @dataclass
+class UnsupportedIntegration:
+    reasons: list[str]
+    manifest: dict[str, object] | None
+
+
+def _render_unsupported_integrations(
+    integrations: dict[str, UnsupportedIntegration],
+) -> list[str]:
+    lines = ["## Integrations not yet supported", ""]
+    if not integrations:
+        return [*lines, "- None"]
+    for domain, integration in sorted(integrations.items()):
+        lines.append(f"- `{domain}`")
+        if integration.manifest is None:
+            lines.append("  - Manifest dependency details unavailable.")
+        else:
+            for key, label in (
+                ("requirements", "Python requirements"),
+                ("dependencies", "Required integrations"),
+                ("after_dependencies", "Optional ordering dependencies"),
+            ):
+                value = integration.manifest.get(key, [])
+                if isinstance(value, list) and all(isinstance(item, str) for item in value):
+                    rendered = ", ".join(f"`{item}`" for item in value) or "None"
+                else:
+                    rendered = f"Invalid manifest value: `{json.dumps(value)}`"
+                lines.append(f"  - {label}: {rendered}")
+        lines.append("  - Reason: " + "; ".join(integration.reasons))
+    return lines
+
+
+def _unsupported_integration_details(
+    source_dir: Path, skipped: dict[str, list[str]]
+) -> dict[str, UnsupportedIntegration]:
+    details = {
+        domain: UnsupportedIntegration(reasons, None) for domain, reasons in skipped.items()
+    }
+    if not details:
+        return details
+    for path in sorted((source_dir / "homeassistant/components").glob("*/manifest.json")):
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        domain = manifest.get("domain")
+        if isinstance(domain, str) and domain in details:
+            details[domain].manifest = manifest
+    return details
+
+
+@dataclass
 class RunLog:
     release: str
     revision: str = ""
@@ -83,6 +131,7 @@ class RunLog:
     open_tasks: list[str] = field(default_factory=list)
     manual_actions: list[str] = field(default_factory=list)
     recipe_status: dict[str, RecipeStatus] = field(default_factory=dict)
+    unsupported_integrations: dict[str, UnsupportedIntegration] | None = None
 
     def recipe(self, name: str) -> RecipeStatus:
         if name not in self.recipe_status:
@@ -129,6 +178,8 @@ class RunLog:
             lines.extend(f"- {task}" for task in sorted(set(self.open_tasks)))
         else:
             lines.append("- None")
+        if self.unsupported_integrations is not None:
+            lines.extend(["", *_render_unsupported_integrations(self.unsupported_integrations)])
         lines.extend(
             [
                 "",
@@ -1528,7 +1579,10 @@ def _append_report_results(
     metadata_changes: Sequence[str] = (),
     review_actions: Sequence[str] = (),
 ) -> str:
-    lines = [report.rstrip(), "", "## Upgrade workflow results", ""]
+    lines = [report.rstrip()]
+    if log.unsupported_integrations is not None:
+        lines.extend(["", *_render_unsupported_integrations(log.unsupported_integrations)])
+    lines.extend(["", "## Upgrade workflow results", ""])
     lines.extend(f"- {outcome}" for outcome in log.outcomes)
     lines.extend(f"- BLOCKED: {blocker}" for blocker in blockers)
     if review_actions:
@@ -1763,6 +1817,9 @@ def run_upgrade(
             active_recipes,
             output_package_error,
             new_integration_errors,
+        )
+        log.unsupported_integrations = _unsupported_integration_details(
+            source_dir, skipped_integrations
         )
         reconciled_supported |= added_integrations
         if added_integrations:
