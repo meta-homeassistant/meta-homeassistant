@@ -11,8 +11,4 @@ PYPI_SRC_URI = "https://github.com/home-assistant/frontend/releases/download/${P
 inherit pypi python_setuptools_build_meta
 
 SRC_URI += "file://0001-relax-build-deps.patch"
-SRC_URI[sha256sum] = "ec4763fb0064f5f58b0c4f7d6127b93ead5367df3e858053b9ed4e76e4e8a0ad"
-
-RDEPENDS:${PN} += "\
-    python3-core (>=3.11) \
-"
+SRC_URI[sha256sum] = "81d79cca6fd715f7bb7548a19ed875148699cbc1d4825cb97903b417201ddc22"
