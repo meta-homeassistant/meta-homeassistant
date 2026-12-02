@@ -1214,7 +1214,7 @@ class CoreRecipeReconciliationTests(unittest.TestCase):
                 '    python3-old-dependency (>=1.0) \\\n'
                 '    python3-statistics \\\n'
                 '"\n'
-                'RDEPENDS:${PN}-ptest = "\\\n'
+                'RDEPENDS:${PN}-ptest += "\\\n'
                 '    python3-old-test (>=1.0) \\\n'
                 '    python3-go2rtc-client (>=0.4.0) \\\n'
                 '    bash \\\n'
@@ -1246,6 +1246,8 @@ class CoreRecipeReconciliationTests(unittest.TestCase):
         self.assertNotIn("python3-types-example", updated)
         self.assertNotIn("python3-ruff", updated)
         self.assertIn("python3-pytest-rerunfailures", updated)
+        self.assertIn('RDEPENDS:${PN}-ptest += "\\\n', updated)
+        self.assertNotIn("python3-old-test", updated)
         ptest = updated.split("RDEPENDS:${PN}-ptest", 1)[1]
         self.assertLess(ptest.index("    bash"), ptest.index("python3-go2rtc-client"))
         self.assertLess(

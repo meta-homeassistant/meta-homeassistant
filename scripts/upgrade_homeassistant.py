@@ -490,7 +490,7 @@ def _reconcile_core_recipe(
     replace_block(r'RDEPENDS:\$\{PN\}\s*\+=\s*"\\\n(.*?)^"', list(runtime.items()), "runtime")
     preserved_ptest_lines = []
     ptest_match = re.search(
-        r'RDEPENDS:\$\{PN\}-ptest\s*=\s*"\\\n(.*?)^"',
+        r'RDEPENDS:\$\{PN\}-ptest\s*\+?=\s*"\\\n(.*?)^"',
         recipe_text,
         re.DOTALL | re.MULTILINE,
     )
