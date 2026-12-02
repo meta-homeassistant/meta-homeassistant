@@ -131,6 +131,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-jsonpath-python \
     python3-jsonpickle \
     python3-looptime \
+    python3-lorawan-connection \
     python3-mashumaro \
     python3-matter-ble-proxy \
     python3-matter-python-client \
