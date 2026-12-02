@@ -92,6 +92,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-azure-storage \
     ${PN}-baf \
     ${PN}-balboa \
+    ${PN}-battery \
     ${PN}-bayesian \
     ${PN}-binary-sensor \
     ${PN}-bitcoin \
@@ -137,6 +138,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-cloudflare-r2 \
     ${PN}-co2signal \
     ${PN}-coinbase \
+    ${PN}-collection-image \
     ${PN}-color-extractor \
     ${PN}-comelit \
     ${PN}-comfoconnect \
@@ -183,6 +185,8 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-dlna-dmr \
     ${PN}-dlna-dms \
     ${PN}-dnsip \
+    ${PN}-door \
+    ${PN}-doorbell \
     ${PN}-doorbird \
     ${PN}-dormakaba-dkey \
     ${PN}-downloader \
@@ -282,8 +286,10 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-fujitsu-fglair \
     ${PN}-fully-kiosk \
     ${PN}-fyta \
+    ${PN}-garage-door \
     ${PN}-garages-amsterdam \
     ${PN}-gardena-bluetooth \
+    ${PN}-gate \
     ${PN}-gdacs \
     ${PN}-generic \
     ${PN}-generic-hygrostat \
@@ -338,17 +344,21 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-homeassistant-alerts \
     ${PN}-homeassistant-connect-zbt2 \
     ${PN}-homeassistant-green \
+    ${PN}-homeassistant-hardware \
     ${PN}-homeassistant-sky-connect \
     ${PN}-homeassistant-yellow \
     ${PN}-homekit \
     ${PN}-http \
     ${PN}-hue \
     ${PN}-humidifier \
+    ${PN}-humidity \
     ${PN}-husqvarna-automower-ble \
     ${PN}-ibeacon \
+    ${PN}-illuminance \
     ${PN}-image \
     ${PN}-image-processing \
     ${PN}-image-upload \
+    ${PN}-infrared \
     ${PN}-input-boolean \
     ${PN}-input-button \
     ${PN}-input-datetime \
@@ -364,12 +374,14 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-juicenet \
     ${PN}-keyboard-remote \
     ${PN}-kitchen-sink \
+    ${PN}-konnected \
     ${PN}-labs \
     ${PN}-lawn-mower \
     ${PN}-letpot \
     ${PN}-life360 \
     ${PN}-lifx-cloud \
     ${PN}-light \
+    ${PN}-llm \
     ${PN}-local-calendar \
     ${PN}-local-file \
     ${PN}-local-ip \
@@ -395,8 +407,10 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-mjpeg \
     ${PN}-mobile-app \
     ${PN}-modbus \
+    ${PN}-moisture \
     ${PN}-mold-indicator \
     ${PN}-moon \
+    ${PN}-motion \
     ${PN}-mqtt \
     ${PN}-mqtt-eventstream \
     ${PN}-mqtt-json \
@@ -410,6 +424,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-no-ip \
     ${PN}-notify \
     ${PN}-number \
+    ${PN}-occupancy \
     ${PN}-octoprint \
     ${PN}-onboarding \
     ${PN}-oncue \
@@ -421,12 +436,14 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-panel-custom \
     ${PN}-peblar \
     ${PN}-peco \
+    ${PN}-permobil \
     ${PN}-persistent-notification \
     ${PN}-person \
     ${PN}-picotts \
     ${PN}-ping \
     ${PN}-plant \
     ${PN}-plum-lightpad \
+    ${PN}-power \
     ${PN}-private-ble-device \
     ${PN}-proximity \
     ${PN}-proxy \
@@ -434,6 +451,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-pushsafer \
     ${PN}-qwikswitch \
     ${PN}-radio-browser \
+    ${PN}-radio-frequency \
     ${PN}-random \
     ${PN}-raspberry-pi \
     ${PN}-recorder \
@@ -488,6 +506,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-tag \
     ${PN}-tcp \
     ${PN}-telegram \
+    ${PN}-temperature \
     ${PN}-template \
     ${PN}-text \
     ${PN}-threshold \
@@ -498,6 +517,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-tod \
     ${PN}-todo \
     ${PN}-tomato \
+    ${PN}-tplink-lte \
     ${PN}-trace \
     ${PN}-trafikverket-camera \
     ${PN}-trafikverket-ferry \
@@ -515,13 +535,16 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-utility-meter \
     ${PN}-vacuum \
     ${PN}-valve \
+    ${PN}-vibration \
     ${PN}-voicerss \
+    ${PN}-wake-on-lan \
     ${PN}-wake-word \
     ${PN}-water-heater \
     ${PN}-weather \
     ${PN}-web-rtc \
     ${PN}-webhook \
     ${PN}-websocket-api \
+    ${PN}-window \
     ${PN}-wirelesstag \
     ${PN}-worldclock \
     ${PN}-worldtidesinfo \

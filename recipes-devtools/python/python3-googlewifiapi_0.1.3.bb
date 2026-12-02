@@ -10,7 +10,7 @@ RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
 # The PyPI sdist lacks tests/conftest.py, which the tests import.
 SRC_URI = "git://github.com/EReaso/GoogleWifiApi.git;protocol=https;branch=main;tag=v${PV}"
-SRCREV = "c3456fdf63670e679cc88c4a8224006c06760736"
+SRCREV = "4cef4496979b39cd27cee4428269883e40ca6bdd"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 

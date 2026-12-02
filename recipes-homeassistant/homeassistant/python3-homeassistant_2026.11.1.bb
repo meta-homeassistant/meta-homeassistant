@@ -25,7 +25,7 @@ SRC_URI = "git://github.com/home-assistant/core.git;protocol=https;branch=master
            file://0005-Stabilize-corrupt-storage-JSON-assertion.patch \
            file://0001-disable-flaky-test.patch \
            "
-SRCREV = "74cf5a49c63ed8d4d87717844bf14f79c28c9cea"
+SRCREV = "d8a0dc698c8946b44e455d904000db563cfbf1ba"
 
 inherit python_setuptools_build_meta useradd systemd ptest-python-pytest
 
@@ -139,7 +139,7 @@ RDEPENDS:${PN}-ptest += "\
     python3-go2rtc-client \
     python3-license-expression (>=30.4.4) \
     python3-mock-open (>=1.4.0) \
-    python3-mypy \
+    python3-mypy (>=2.4.0) \
     python3-pydantic (>=2.14.1) \
     python3-pygithub (>=2.10.0) \
     python3-pylint (>=4.1.3) \
@@ -159,11 +159,10 @@ RDEPENDS:${PN}-ptest += "\
     python3-requests (>=2.34.2) \
     python3-requests-mock (>=1.12.1) \
     python3-respx (>=0.23.1) \
-    python3-ruff \
+    python3-ruff (>=0.17.3) \
     python3-syrupy (>=6.1.1) \
     python3-tqdm (>=4.70.1) \
     python3-unidiff (>=1.0.1) \
-    python3-wakeonlan (>=3.3.0) \
     tzdata \
 "
 

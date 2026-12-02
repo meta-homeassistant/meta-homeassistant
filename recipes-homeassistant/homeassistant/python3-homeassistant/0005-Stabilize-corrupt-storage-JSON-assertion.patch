@@ -1,4 +1,4 @@
-From 53e169c1d06222ba79af159271f5195a1eda86bc Mon Sep 17 00:00:00 2001
+From fc0c0e52832bf8a2c9003f670225c3f2e6b5ea0b Mon Sep 17 00:00:00 2001
 From: Tom Geelen <t.f.g.geelen@gmail.com>
 Date: Mon, 26 Oct 2026 19:07:22 +0100
 Subject: [PATCH] Stabilize corrupt storage JSON assertion
