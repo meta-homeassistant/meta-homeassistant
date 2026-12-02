@@ -118,15 +118,6 @@ class UpgradeWorkflow:
                 [
                     f"Resolve Home Assistant Core release {self.release} to an exact upstream commit.",
                     f"Verify wrapper {self.wrapper} at {self.setup_dir} and image target {self.target}.",
-                    "Reuse a matching staged Core workspace or stage Core with devtool, then reconcile requirements and integration metadata.",
-                    "Inspect required dependency providers and stage or resume only providers that need work.",
-                    "Include all active non-Core devtool workspace recipes in dependency validation, including pre-existing recipes.",
-                    "Compile every changed or accepted provider before dependency ptests.",
-                    "Run available ptests for staged providers in the configured fast/slow ptest groups.",
-                    "After dependency validation passes, compile python3-homeassistant.",
-                    "Run python3-homeassistant's dedicated ptest image after dependency validation and before full-image runtime checks.",
-                    "Build and runtime-test the selected application image without repeating Core ptests.",
-                    "After successful validation and review, provide devtool finish commands; do not execute them automatically.",
                 ]
             )
             if report_path.exists():

@@ -757,7 +757,7 @@ class UpgradeStateTests(unittest.TestCase):
         )
         self.assertIn("--srcbranch main", run_logged.call_args.args[1])
 
-    def test_run_log_lists_attention_tasks_and_completed_steps(self):
+    def test_run_log_lists_attention_tasks_without_duplicate_completed_steps(self):
         log = RunLog("2026.3.1")
         log.outcomes.append("Completed: inspect providers (exit 0)")
         log.open_tasks.append("Add a provider for python3-missing")
@@ -775,8 +775,8 @@ class UpgradeStateTests(unittest.TestCase):
         self.assertIn("## Manual Finish After Review", rendered)
         self.assertIn("The workflow did not execute these commands", rendered)
         self.assertIn("devtool finish python3-homeassistant layer", rendered)
-        self.assertIn("## Completed steps", rendered)
-        self.assertIn("inspect providers (exit 0)", rendered)
+        self.assertNotIn("## Completed steps", rendered)
+        self.assertIn("- Completed: inspect providers (exit 0)", rendered)
         self.assertIn("## Recipe Validation Summary", rendered)
         self.assertIn(
             "| python3-homeassistant | passed (to 2026.3.1) | passed | yes | yes |", rendered
@@ -1893,7 +1893,7 @@ class DependencyPtestTests(unittest.TestCase):
         self.assertEqual(run_log.recipe("python3-fast-package").ptest_present, "yes")
         self.assertEqual(
             run_log.recipe("python3-fast-package").ptest_passed,
-            "not passed (image validation exit 1)",
+            "not passed (image validation)",
         )
         self.assertEqual(run_log.recipe("python3-second-package").ptest_passed, "not run")
 

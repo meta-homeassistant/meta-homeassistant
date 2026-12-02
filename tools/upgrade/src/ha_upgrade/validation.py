@@ -154,7 +154,7 @@ class ImageValidator:
                         self.log,
                     )
                     self.log.recipe(target).compilation = (
-                        "passed" if result.returncode == 0 else f"failed (exit {result.returncode})"
+                        "passed" if result.returncode == 0 else "failed"
                     )
                     if result.returncode:
                         blockers.append(f"Image build or runtime validation failed for {target}")
@@ -268,9 +268,7 @@ class ImageValidator:
                 )
                 if result.returncode:
                     blockers.append(f"Ptest image validation failed for {recipe}")
-                    self.log.recipe(
-                        recipe
-                    ).ptest_passed = f"not passed (image validation exit {result.returncode})"
+                    self.log.recipe(recipe).ptest_passed = "not passed (image validation)"
                     break
                 else:
                     self.log.recipe(recipe).ptest_passed = "yes"

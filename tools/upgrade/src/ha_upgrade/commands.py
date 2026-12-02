@@ -126,5 +126,5 @@ class BuildEnvironment:
         log.outcomes.append(f"Started: {label}")
         result = _run_in_setup(self.setup_dir, command, self.runner)
         log.record(label, ["bash", "-lc", command], result)
-        log.outcomes.append(f"Completed: {label} (exit {result.returncode})")
+        log.outcomes.append(f"Completed: {label}")
         return result

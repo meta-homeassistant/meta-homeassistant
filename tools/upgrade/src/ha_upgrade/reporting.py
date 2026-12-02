@@ -155,11 +155,6 @@ class RunLog:
             lines.extend(f"- `{action}`" for action in self.manual_actions)
         else:
             lines.append("- Not ready; validation has not completed successfully.")
-        lines.extend(["", "## Completed steps", ""])
-        completed = [outcome for outcome in self.outcomes if outcome.startswith("Completed:")]
-        lines.extend(f"- {step.removeprefix('Completed: ').strip()}" for step in completed)
-        if not completed:
-            lines.append("- None")
         for entry in self.commands:
             lines.extend(
                 [

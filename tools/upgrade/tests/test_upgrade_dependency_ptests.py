@@ -98,7 +98,7 @@ class DependencyPtestHarnessTests(unittest.TestCase):
         self.run_logged.assert_called_once()
         self.assertEqual(
             self.log.recipe("python3-aiohasupervisor").ptest_passed,
-            "not passed (image validation exit 1)",
+            "not passed (image validation)",
         )
         self.assertEqual(self.log.recipe("python3-second").ptest_passed, "not run")
 
@@ -202,7 +202,7 @@ class DependencyPtestHarnessTests(unittest.TestCase):
         )
         self.assertEqual(
             self.log.recipe("python3-homeassistant").ptest_passed,
-            "not passed (image validation exit 1)",
+            "not passed (image validation)",
         )
 
     def test_core_cannot_be_silently_skipped(self):
