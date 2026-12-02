@@ -1,5 +1,5 @@
 SUMMARY = "AsyncSSH: Asynchronous SSHv2 client and server library"
-HOMEPAGE = "http://asyncssh.timeheart.net"
+HOMEPAGE = "https://pypi.org/project/asyncssh/"
 LICENSE = "EPL-2.0 AND GPL-2.0-or-later"
 LIC_FILES_CHKSUM = "file://COPYRIGHT;md5=a3d68919d4bc3d853512d45cbd1cc345 \
                     file://LICENSE;md5=d9fc0efef5228704e7f5b37f27192723"
