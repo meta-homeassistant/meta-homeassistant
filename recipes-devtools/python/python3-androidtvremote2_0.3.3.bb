@@ -6,8 +6,8 @@ RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
 # The PyPI sdist omits tests/conftest.py and tests/__init__.py, which the
 # tests import from; build from the release tag so the ptest is complete.
-SRC_URI = "git://github.com/tronikos/androidtvremote2.git;protocol=https;tag=v${PV};nobranch=1"
-SRCREV = "3f30c275615fc5eb11b4a2da4fe33a02cbb4fd66"
+SRC_URI = "git://github.com/tronikos/androidtvremote2.git;protocol=https;tag=v${PV};nobranch=1;branch=main"
+SRCREV = "f95bfb4046668dcd770e569479f645ded4530c28"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 
