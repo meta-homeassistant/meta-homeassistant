@@ -2,7 +2,7 @@
 
 import unittest
 
-from scripts.integration_inventory import parse_requirement
+from ha_inventory.inventory import parse_requirement
 
 
 class RequirementParsingTests(unittest.TestCase):
@@ -30,6 +30,7 @@ class RequirementParsingTests(unittest.TestCase):
     def test_reports_invalid_requirement(self):
         with self.assertRaisesRegex(ValueError, "Unsupported Home Assistant requirement"):
             parse_requirement("not a valid requirement")
+
 
 if __name__ == "__main__":
     unittest.main()

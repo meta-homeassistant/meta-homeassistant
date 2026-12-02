@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.integration_inventory import (
+from ha_inventory.inventory import (
     build_report,
     compare_integrations,
     parse_layer_metadata,
@@ -16,7 +16,7 @@ from scripts.integration_inventory import (
 
 class ParseLayerMetadataTests(unittest.TestCase):
     def test_reads_supported_domains_dependencies_and_both_test_lists(self):
-        integrations = '''INTEGRATIONS = "\\
+        integrations = """INTEGRATIONS = "\\
     ${PN}-living-room \\
     ${PN}-no-dependency \\
 "
@@ -24,16 +24,18 @@ PACKAGES += "${INTEGRATIONS}"
 RDEPENDS:${PN}-living-room = "\\
     python3-sensor-lib (>=1.2.0) \\
 "
-'''
-        integration_tests = '''COMPONENT_TEST_PACKAGES_FLAKY:append = "\\
+"""
+        integration_tests = """COMPONENT_TEST_PACKAGES_FLAKY:append = "\\
     ${PN}-living-room \\
     ${@bb.utils.contains('PACKAGECONFIG', 'integration-tests', '', '', d)}"
 COMPONENT_TEST_PACKAGES:append = "\\
     ${PN}-no-dependency \\
     ${@bb.utils.contains('PACKAGECONFIG', 'integration-tests', '', '', d)}"
-'''
+"""
 
-        supported, dependencies, test_domains = parse_layer_metadata(integrations, integration_tests)
+        supported, dependencies, test_domains = parse_layer_metadata(
+            integrations, integration_tests
+        )
 
         self.assertEqual(supported, {"living_room", "no_dependency"})
         self.assertEqual(dependencies["living_room"], {"python3-sensor-lib": ">=1.2.0"})
@@ -60,7 +62,9 @@ class ReadUpstreamIntegrationsTests(unittest.TestCase):
 
             integrations, tested, errors = read_upstream_integrations(source_dir)
 
-        self.assertEqual(integrations, {"living_room": {"python3-sensor-lib": "2.0"}, "new_domain": {}})
+        self.assertEqual(
+            integrations, {"living_room": {"python3-sensor-lib": "2.0"}, "new_domain": {}}
+        )
         self.assertEqual(tested, {"living_room"})
         self.assertEqual(errors, [])
 

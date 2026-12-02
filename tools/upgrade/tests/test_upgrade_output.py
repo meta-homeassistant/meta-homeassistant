@@ -8,7 +8,7 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from scripts.upgrade_homeassistant import _run
+from ha_upgrade.commands import _run
 
 
 class UpgradeOutputTests(unittest.TestCase):
@@ -32,8 +32,11 @@ class UpgradeOutputTests(unittest.TestCase):
             with redirect_stdout(capture):
                 result = _run(
                     sys.executable,
-                    ["-c", "import os; os.write(1, b'progress\\r'); "
-                     "os.write(2, b'error\\r\\n'); raise SystemExit(7)"],
+                    [
+                        "-c",
+                        "import os; os.write(1, b'progress\\r'); "
+                        "os.write(2, b'error\\r\\n'); raise SystemExit(7)",
+                    ],
                     Path(temp_dir),
                 )
         self.assertEqual(result.returncode, 7)
@@ -46,8 +49,8 @@ class UpgradeOutputTests(unittest.TestCase):
         process.wait.return_value = 0
         capture = StringIO()
         with (
-            patch("scripts.upgrade_homeassistant.subprocess.Popen", return_value=process),
-            patch("scripts.upgrade_homeassistant.locale.getencoding", return_value="utf-8"),
+            patch("ha_upgrade.commands.subprocess.Popen", return_value=process),
+            patch("ha_upgrade.commands.locale.getencoding", return_value="utf-8"),
             redirect_stdout(capture),
         ):
             result = _run("example", [], Path.cwd())

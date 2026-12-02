@@ -34,13 +34,20 @@ jobs:
           sha: ${{ gitea.sha }}
           state: pending
 
-      - name: Test CI scripts
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install Python tools
+        shell: bash
+        run: uv sync --locked
+
+      - name: Check Python tools
         shell: bash
         run: |
-          python3 -m unittest \
-            tests.unit.test_ci_validation \
-            tests.unit.test_github_status \
-            tests.unit.test_lint_oelint
+          set -euo pipefail
+          uv run --locked pytest
+          uv run --locked ruff check
+          uv run --locked ruff format --check
+          uv run --locked pyright
 
       - name: Lint layer metadata
         shell: bash
@@ -54,35 +61,35 @@ jobs:
       - name: Acquire shared build
         id: acquire
         shell: bash
-        run: python3 scripts/ci-validate.py acquire --state-root "$CI_STATE_ROOT"
+        run: uv run --locked ha-ci-validate acquire --state-root "$CI_STATE_ROOT"
 
       - name: Detect changed recipes
         id: plan
         shell: bash
-        run: python3 scripts/ci-validate.py plan --state-root "$CI_STATE_ROOT"
+        run: uv run --locked ha-ci-validate plan --state-root "$CI_STATE_ROOT"
 
       - name: Prepare build environment
         id: prepare
         shell: bash
-        run: python3 scripts/ci-validate.py prepare --state-root "$CI_STATE_ROOT"
+        run: uv run --locked ha-ci-validate prepare --state-root "$CI_STATE_ROOT"
 
       - name: Build and test changed dependency ptest images
         id: ptests
         shell: bash
-        run: python3 scripts/ci-validate.py ptests --state-root "$CI_STATE_ROOT"
+        run: uv run --locked ha-ci-validate ptests --state-root "$CI_STATE_ROOT"
 
       - name: Build and test full Home Assistant image
         id: image
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         shell: bash
-        run: python3 scripts/ci-validate.py image --state-root "$CI_STATE_ROOT"
+        run: uv run --locked ha-ci-validate image --state-root "$CI_STATE_ROOT"
 
       # Future advisory integration stages belong here as separate steps
       # with continue-on-error: true. They must not gate baseline promotion.
       - name: Record required validation result
         if: ${{ always() && steps.plan.outcome == 'success' }}
         shell: bash
-        run: python3 scripts/ci-validate.py finish --state-root "$CI_STATE_ROOT"
+        run: uv run --locked ha-ci-validate finish --state-root "$CI_STATE_ROOT"
 
       - name: Upload validation report
         if: ${{ always() && steps.plan.outcome == 'success' }}
@@ -96,7 +103,7 @@ jobs:
       - name: Release shared build
         if: always()
         shell: bash
-        run: python3 scripts/ci-validate.py release --state-root "$CI_STATE_ROOT"
+        run: uv run --locked ha-ci-validate release --state-root "$CI_STATE_ROOT"
 
       - name: Validation succeeded
         if: success()

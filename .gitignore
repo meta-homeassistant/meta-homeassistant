@@ -1,5 +1,7 @@
 build*/
 .venv
+.pytest_cache/
+.ruff_cache/
 *.csv
 HA/
 upgrade-logs/

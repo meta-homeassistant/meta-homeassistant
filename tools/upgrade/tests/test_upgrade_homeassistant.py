@@ -1,46 +1,50 @@
 """Offline unit tests for the Home Assistant Core upgrade workflow."""
 
 import json
-import tempfile
-import subprocess
 import shlex
+import subprocess
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
 
-from scripts.upgrade_homeassistant import (
+from ha_upgrade.commands import _run, _run_in_setup
+from ha_upgrade.constants import _verify_local_source_mapping
+from ha_upgrade.metadata import (
     _add_new_regular_tests,
     _add_resolvable_integrations,
+    _reconcile_core_recipe,
+    _remove_removed_integrations,
+    _replace_integration_dependencies,
+)
+from ha_upgrade.providers import (
     _active_layer_paths,
     _check_provider_versions,
     _check_recipe_output_package,
-    _load_upgrade_state,
     _parse_active_recipe_versions,
     _parse_devtool_workspace_recipes,
     _provider_plan_actions,
-    _ensure_fresh_artifacts,
-    _prepare_run_log,
-    _reconcile_core_recipe,
-    _redirect_staged_integration_requires,
     _resolve_provider_srcrev,
-    _replace_integration_dependencies,
-    _remove_removed_integrations,
     _stage_insufficient_providers,
-    _run_dependency_ptests,
-    _run,
-    _run_in_setup,
-    _render_unsupported_integrations,
-    _unsupported_integration_details,
-    _staged_integration_metadata_paths,
-    _staged_source_matches_release,
-    _save_upgrade_state,
-    _verify_wrapper,
-    _verify_local_source_mapping,
+)
+from ha_upgrade.reporting import (
     RunLog,
     UnsupportedIntegration,
-    run_upgrade,
+    _ensure_fresh_artifacts,
+    _prepare_run_log,
+    _render_unsupported_integrations,
+    _unsupported_integration_details,
+)
+from ha_upgrade.validation import _run_dependency_ptests, _verify_wrapper
+from ha_upgrade.workflow import run_upgrade
+from ha_upgrade.workspace import (
+    _load_upgrade_state,
+    _redirect_staged_integration_requires,
+    _save_upgrade_state,
+    _staged_integration_metadata_paths,
+    _staged_source_matches_release,
 )
 
 
@@ -147,9 +151,7 @@ class NewIntegrationPackageTests(unittest.TestCase):
             for domain in skipped:
                 self.assertNotIn(f"${{PN}}-{domain}", updated)
             self.assertEqual(
-                _replace_integration_dependencies(
-                    metadata, upstream, {"existing"} | added, active
-                ),
+                _replace_integration_dependencies(metadata, upstream, {"existing"} | added, active),
                 [],
             )
             reconciled = metadata.read_text(encoding="utf-8")
@@ -185,20 +187,21 @@ class ProviderCatalogTests(unittest.TestCase):
         ):
             with self.subTest(outputs=outputs):
                 results = [subprocess.CompletedProcess([], 0, output) for output in outputs]
-                with patch("scripts.upgrade_homeassistant._run_in_setup", side_effect=results):
-                    error = _check_recipe_output_package(
-                        "python3-test", Path("/setup"), _run, log
-                    )
+                with patch("ha_upgrade.providers._run_in_setup", side_effect=results):
+                    error = _check_recipe_output_package("python3-test", Path("/setup"), _run, log)
                 if expected is None:
                     self.assertIsNone(error)
                 else:
                     self.assertIn(expected, error)
 
     def test_failed_recipe_output_query_stops_workflow(self):
-        with patch(
-            "scripts.upgrade_homeassistant._run_in_setup",
-            return_value=subprocess.CompletedProcess([], 1, "query failed"),
-        ), self.assertRaisesRegex(RuntimeError, "query failed"):
+        with (
+            patch(
+                "ha_upgrade.providers._run_in_setup",
+                return_value=subprocess.CompletedProcess([], 1, "query failed"),
+            ),
+            self.assertRaisesRegex(RuntimeError, "query failed"),
+        ):
             _check_recipe_output_package("python3-test", Path("/setup"), _run, RunLog("2026.1"))
 
     def test_parses_bitbake_layer_path_column(self):
@@ -269,25 +272,28 @@ class ProviderCatalogTests(unittest.TestCase):
         self.assertNotIn("Reuse python3-ready", "\n".join(actions))
 
     def test_resolves_requested_git_tag_to_commit_without_mutating_remote(self):
-        with patch(
-            "scripts.upgrade_homeassistant._run_in_setup",
-            side_effect=[
-                subprocess.CompletedProcess([], 0, "old-commit\n"),
-                subprocess.CompletedProcess(
+        with (
+            patch(
+                "ha_upgrade.providers._run_in_setup",
+                side_effect=[
+                    subprocess.CompletedProcess([], 0, "old-commit\n"),
+                    subprocess.CompletedProcess(
+                        [],
+                        0,
+                        "git://github.com/example/provider.git;protocol=https;tag=0.46.0;branch=main\n",
+                    ),
+                    subprocess.CompletedProcess([], 0, "0.46.0\n"),
+                ],
+            ),
+            patch(
+                "ha_upgrade.commands._run",
+                return_value=subprocess.CompletedProcess(
                     [],
                     0,
-                    "git://github.com/example/provider.git;protocol=https;tag=0.46.0;branch=main\n",
+                    "0123456789abcdef0123456789abcdef01234567\trefs/tags/0.46.2\n",
                 ),
-                subprocess.CompletedProcess([], 0, "0.46.0\n"),
-            ],
-        ), patch(
-            "scripts.upgrade_homeassistant._run",
-            return_value=subprocess.CompletedProcess(
-                [],
-                0,
-                "0123456789abcdef0123456789abcdef01234567\trefs/tags/0.46.2\n",
-            ),
-        ) as run_git:
+            ) as run_git,
+        ):
             revision, branch, blocker = _resolve_provider_srcrev(
                 "python3-provider",
                 "0.46.2",
@@ -304,7 +310,7 @@ class ProviderCatalogTests(unittest.TestCase):
 
     def test_blocks_git_source_without_versioned_tag(self):
         with patch(
-            "scripts.upgrade_homeassistant._run_in_setup",
+            "ha_upgrade.providers._run_in_setup",
             side_effect=[
                 subprocess.CompletedProcess([], 0, "old-commit\n"),
                 subprocess.CompletedProcess(
@@ -381,7 +387,7 @@ class UpgradeArtifactTests(unittest.TestCase):
                 subprocess.CompletedProcess([], 0, f"homeassistant {layer}\n"),
                 subprocess.CompletedProcess([], 1, "missing dependency"),
             ]
-            with patch("scripts.upgrade_homeassistant._run_in_setup", side_effect=calls):
+            with patch("ha_upgrade.validation._run_in_setup", side_effect=calls):
                 active_layers, blockers = _verify_wrapper(
                     layer,
                     setup,
@@ -548,9 +554,7 @@ class UpgradeStateTests(unittest.TestCase):
             recipe_file.write_text("", encoding="utf-8")
             subprocess.run(["git", "init", "-q"], cwd=source_dir, check=True)
             (source_dir / "source.txt").write_text("upstream source", encoding="utf-8")
-            subprocess.run(
-                ["git", "add", "source.txt"], cwd=source_dir, check=True
-            )
+            subprocess.run(["git", "add", "source.txt"], cwd=source_dir, check=True)
             subprocess.run(
                 [
                     "git",
@@ -565,9 +569,7 @@ class UpgradeStateTests(unittest.TestCase):
                 cwd=source_dir,
                 check=True,
             )
-            subprocess.run(
-                ["git", "tag", "devtool-base-2.0.0"], cwd=source_dir, check=True
-            )
+            subprocess.run(["git", "tag", "devtool-base-2.0.0"], cwd=source_dir, check=True)
             state = _load_upgrade_state(setup, "2026.3.1")
             state["staged_dependencies"] = {
                 "python3-provider": {
@@ -601,11 +603,11 @@ class UpgradeStateTests(unittest.TestCase):
 
             with (
                 patch(
-                    "scripts.upgrade_homeassistant._resolve_provider_srcrev",
+                    "ha_upgrade.providers._resolve_provider_srcrev",
                     return_value=(None, None, None),
                 ),
                 patch(
-                    "scripts.upgrade_homeassistant._run_logged",
+                    "ha_upgrade.providers._run_logged",
                     side_effect=retry_upgrade,
                 ) as run_logged,
             ):
@@ -620,7 +622,9 @@ class UpgradeStateTests(unittest.TestCase):
                     log,
                 )
 
-            original_source_discarded = not (source_dir.parent / "python3-provider.failed-2026.3.1").exists()
+            original_source_discarded = not (
+                source_dir.parent / "python3-provider.failed-2026.3.1"
+            ).exists()
             retry_source_created = (source_dir / "fresh-retry.txt").is_file()
 
         self.assertEqual(blockers, [], blockers)
@@ -653,15 +657,13 @@ class UpgradeStateTests(unittest.TestCase):
             def runner(command, args, cwd):
                 if command != "git":
                     self.fail(f"Unexpected command: {command} {args}")
-                result = subprocess.run(
-                    [command, *args], cwd=cwd, capture_output=True, text=True
-                )
+                result = subprocess.run([command, *args], cwd=cwd, capture_output=True, text=True)
                 return subprocess.CompletedProcess(
                     [command, *args], result.returncode, result.stdout + result.stderr
                 )
 
             with patch(
-                "scripts.upgrade_homeassistant._run_logged",
+                "ha_upgrade.providers._run_logged",
                 side_effect=AssertionError("dirty workspace must not be retried"),
             ):
                 staged, blockers = _stage_insufficient_providers(
@@ -720,20 +722,18 @@ class UpgradeStateTests(unittest.TestCase):
             recipe_file.parent.mkdir(parents=True)
             recipe_file.write_text("", encoding="utf-8")
             failed = subprocess.CompletedProcess([], 1, "devtool failure")
-            provider_info = subprocess.CompletedProcess(
-                [], 0, f"{recipe_file}\n"
-            )
+            provider_info = subprocess.CompletedProcess([], 0, f"{recipe_file}\n")
             with (
                 patch(
-                    "scripts.upgrade_homeassistant._run_in_setup",
+                    "ha_upgrade.providers._run_in_setup",
                     return_value=provider_info,
                 ) as run_setup,
                 patch(
-                    "scripts.upgrade_homeassistant._resolve_provider_srcrev",
+                    "ha_upgrade.providers._resolve_provider_srcrev",
                     return_value=("0123456789abcdef0123456789abcdef01234567", "main", None),
                 ),
                 patch(
-                    "scripts.upgrade_homeassistant._run_logged",
+                    "ha_upgrade.providers._run_logged",
                     return_value=failed,
                 ) as run_logged,
             ):
@@ -752,14 +752,18 @@ class UpgradeStateTests(unittest.TestCase):
         self.assertIn("could not upgrade python3-a", blockers[0])
         self.assertEqual(run_setup.call_count, 1)
         self.assertEqual(run_logged.call_count, 1)
-        self.assertIn("--srcrev 0123456789abcdef0123456789abcdef01234567", run_logged.call_args.args[1])
+        self.assertIn(
+            "--srcrev 0123456789abcdef0123456789abcdef01234567", run_logged.call_args.args[1]
+        )
         self.assertIn("--srcbranch main", run_logged.call_args.args[1])
 
     def test_run_log_lists_attention_tasks_and_completed_steps(self):
         log = RunLog("2026.3.1")
         log.outcomes.append("Completed: inspect providers (exit 0)")
         log.open_tasks.append("Add a provider for python3-missing")
-        log.manual_actions.append("source setup/build/init-build-env && devtool finish python3-homeassistant layer")
+        log.manual_actions.append(
+            "source setup/build/init-build-env && devtool finish python3-homeassistant layer"
+        )
         log.recipe("python3-homeassistant").devtool_upgrade = "passed (to 2026.3.1)"
         log.recipe("python3-homeassistant").compilation = "passed"
         log.recipe("python3-homeassistant").ptest_present = "yes"
@@ -774,7 +778,9 @@ class UpgradeStateTests(unittest.TestCase):
         self.assertIn("## Completed steps", rendered)
         self.assertIn("inspect providers (exit 0)", rendered)
         self.assertIn("## Recipe Validation Summary", rendered)
-        self.assertIn("| python3-homeassistant | passed (to 2026.3.1) | passed | yes | yes |", rendered)
+        self.assertIn(
+            "| python3-homeassistant | passed (to 2026.3.1) | passed | yes | yes |", rendered
+        )
 
 
 class StagedSourceRevisionTests(unittest.TestCase):
@@ -798,10 +804,10 @@ class StagedSourceRevisionTests(unittest.TestCase):
             git("config", "user.email", "test@example.invalid")
             git("config", "user.name", "Test")
             (source_dir / "pyproject.toml").write_text(
-                '[build-system]\n'
+                "[build-system]\n"
                 'requires = ["setuptools==84.0.0"]\n'
                 'build-backend = "setuptools.build_meta"\n\n'
-                '[project]\ndependencies = []\n',
+                "[project]\ndependencies = []\n",
                 encoding="utf-8",
             )
             component = source_dir / "homeassistant/components/example"
@@ -809,7 +815,9 @@ class StagedSourceRevisionTests(unittest.TestCase):
             (component / "manifest.json").write_text('{"domain":"example"}\n', encoding="utf-8")
             test_dir = source_dir / "tests/components/example"
             test_dir.mkdir(parents=True)
-            (test_dir / "test_example.py").write_text("def test_example(): pass\n", encoding="utf-8")
+            (test_dir / "test_example.py").write_text(
+                "def test_example(): pass\n", encoding="utf-8"
+            )
             (source_dir / "requirements_test.txt").write_text("pytest==9.0\n", encoding="utf-8")
             self.assertEqual(git("add", ".").returncode, 0)
             self.assertEqual(git("commit", "-qm", "release").returncode, 0)
@@ -820,7 +828,7 @@ class StagedSourceRevisionTests(unittest.TestCase):
             patch_dir.mkdir(parents=True)
             patch_path = patch_dir / "0001-relax-setuptools.patch"
             actual_patch = (
-                Path(__file__).resolve().parents[2]
+                Path(__file__).resolve().parents[3]
                 / "recipes-homeassistant/homeassistant/python3-homeassistant/0001-Relax-setuptools.patch"
             )
             patch_path.write_text(actual_patch.read_text(encoding="utf-8"), encoding="utf-8")
@@ -830,10 +838,10 @@ class StagedSourceRevisionTests(unittest.TestCase):
                 encoding="utf-8",
             )
             (source_dir / "pyproject.toml").write_text(
-                '[build-system]\n'
+                "[build-system]\n"
                 'requires = ["setuptools>=84.0.0"]\n'
                 'build-backend = "setuptools.build_meta"\n\n'
-                '[project]\ndependencies = []\n',
+                "[project]\ndependencies = []\n",
                 encoding="utf-8",
             )
             self.assertEqual(git("add", ".").returncode, 0)
@@ -879,7 +887,6 @@ class StagedSourceRevisionTests(unittest.TestCase):
                     ),
                 )
             )
-
 
     def test_accepts_declared_patches_that_touch_adjacent_lines(self):
         # Each patch alone does not reverse-apply against HEAD here, because
@@ -973,9 +980,7 @@ class IntegrationReconciliationTests(unittest.TestCase):
                 root / "layer/recipes-homeassistant/homeassistant/python3-homeassistant"
             )
             layer_metadata_dir.mkdir(parents=True)
-            staged_recipe_dir = (
-                setup / "build/workspace/recipes/python3-homeassistant"
-            )
+            staged_recipe_dir = setup / "build/workspace/recipes/python3-homeassistant"
             staged_recipe_dir.mkdir(parents=True)
             staged_metadata_dir = staged_recipe_dir / "python3-homeassistant"
             staged_metadata_dir.mkdir()
@@ -993,7 +998,7 @@ class IntegrationReconciliationTests(unittest.TestCase):
             staged_tests = staged_metadata_dir / "integrations-tests.inc"
             staged_tests.write_text(
                 'COMPONENT_TEST_PACKAGES:append = "\\\n'
-                '    ${PN}-sensor \\\n'
+                "    ${PN}-sensor \\\n"
                 "    ${@bb.utils.contains('PACKAGECONFIG', 'integration-tests', '', '', d)}\"\n",
                 encoding="utf-8",
             )
@@ -1032,7 +1037,7 @@ class IntegrationReconciliationTests(unittest.TestCase):
         self.assertEqual(original_layer_tests, "original layer tests\n")
 
     def test_reconciles_each_integration_to_only_its_manifest_dependencies(self):
-        metadata = '''INTEGRATIONS = "\\
+        metadata = """INTEGRATIONS = "\\
     ${PN}-blue-current \\
     ${PN}-blockchain \\
 "
@@ -1042,7 +1047,7 @@ RDEPENDS:${PN}-blue-current = "\\
 RDEPENDS:${PN}-blockchain = "\\
     python3-bluecurrent-api (>=1.3.1) \\
 "
-'''
+"""
         with tempfile.TemporaryDirectory() as temp_dir:
             integrations_path = Path(temp_dir) / "integrations.inc"
             integrations_path.write_text(metadata, encoding="utf-8")
@@ -1061,7 +1066,9 @@ RDEPENDS:${PN}-blockchain = "\\
             updated = integrations_path.read_text(encoding="utf-8")
 
         self.assertEqual(blockers, [])
-        self.assertIn('RDEPENDS:${PN}-blue-current = "\\\n    python3-bluecurrent-api (>=1.3.2)', updated)
+        self.assertIn(
+            'RDEPENDS:${PN}-blue-current = "\\\n    python3-bluecurrent-api (>=1.3.2)', updated
+        )
         self.assertNotIn("python3-python-blockchain-api (>=0.0.1)", updated)
         self.assertIn(
             'RDEPENDS:${PN}-blockchain = "\\\n    python3-python-blockchain-api (>=0.0.2)',
@@ -1072,13 +1079,13 @@ RDEPENDS:${PN}-blockchain = "\\
         self.assertNotIn("python3-bluecurrent-api (>=1.3.1)", updated)
 
     def test_preserves_sorted_local_integration_dependencies(self):
-        metadata = '''INTEGRATIONS = "\\
+        metadata = """INTEGRATIONS = "\\
     ${PN}-zha \\
 "
 RDEPENDS:${PN}-zha = "\\
     python3-zha (>=2.4.2) \\
 "
-'''
+"""
         with tempfile.TemporaryDirectory() as temp_dir:
             integrations_path = Path(temp_dir) / "integrations.inc"
             integrations_path.write_text(metadata, encoding="utf-8")
@@ -1093,14 +1100,14 @@ RDEPENDS:${PN}-zha = "\\
         self.assertEqual(blockers, [])
         self.assertIn(
             'RDEPENDS:${PN}-zha = "\\\n'
-            '    ${PN}-homeassistant-hardware \\\n'
-            '    ${PN}-infrared \\\n'
-            '    python3-zha (>=2.4.2) \\\n',
+            "    ${PN}-homeassistant-hardware \\\n"
+            "    ${PN}-infrared \\\n"
+            "    python3-zha (>=2.4.2) \\\n",
             updated,
         )
 
     def test_removes_manifest_obsolete_packages_from_existing_integration(self):
-        metadata = '''INTEGRATIONS = "\\
+        metadata = """INTEGRATIONS = "\\
     ${PN}-matter \\
 "
 ALLOW_EMPTY:${PN}-matter = "1"
@@ -1108,7 +1115,7 @@ RDEPENDS:${PN}-matter = "\\
     python3-obsolete-matter-client (>=1.0) \\
     python3-python-matter-server (>=8.1.0) \\
 "
-'''
+"""
         with tempfile.TemporaryDirectory() as temp_dir:
             integrations_path = Path(temp_dir) / "integrations.inc"
             integrations_path.write_text(metadata, encoding="utf-8")
@@ -1125,7 +1132,7 @@ RDEPENDS:${PN}-matter = "\\
         self.assertNotIn("python3-obsolete-matter-client", updated)
 
     def test_removes_integrations_missing_upstream_and_their_tests(self):
-        integrations = '''INTEGRATIONS = "\\
+        integrations = """INTEGRATIONS = "\\
     ${PN}-matter \\
     ${PN}-sensor \\
 "
@@ -1134,8 +1141,8 @@ RDEPENDS:${PN}-matter = "\\
     python3-python-matter-server (>=8.1.0) \\
 "
 ALLOW_EMPTY:${PN}-sensor = "1"
-'''
-        tests = '''COMPONENT_TEST_PACKAGES_FLAKY:append = "\\
+"""
+        tests = """COMPONENT_TEST_PACKAGES_FLAKY:append = "\\
     ${PN}-matter \\
     ${PN}-sensor \\
 "
@@ -1143,12 +1150,12 @@ COMPONENT_TEST_PACKAGES:append = "\\
     ${PN}-matter \\
     ${PN}-sensor \\
 "
-'''
-        image_integrations = '''IMAGE_INSTALL:append = "\\
+"""
+        image_integrations = """IMAGE_INSTALL:append = "\\
     python3-homeassistant-matter \\
     python3-homeassistant-sensor \\
 "
-'''
+"""
         with tempfile.TemporaryDirectory() as temp_dir:
             integrations_path = Path(temp_dir) / "integrations.inc"
             tests_path = Path(temp_dir) / "integrations-tests.inc"
@@ -1175,20 +1182,20 @@ COMPONENT_TEST_PACKAGES:append = "\\
         self.assertIn("python3-homeassistant-sensor", updated_image_integrations)
 
     def test_removes_stale_image_entry_after_core_metadata_is_already_reconciled(self):
-        integrations = '''INTEGRATIONS = "\\
+        integrations = """INTEGRATIONS = "\\
     ${PN}-sensor \\
 "
 ALLOW_EMPTY:${PN}-sensor = "1"
-'''
-        tests = '''COMPONENT_TEST_PACKAGES:append = "\\
+"""
+        tests = """COMPONENT_TEST_PACKAGES:append = "\\
     ${PN}-sensor \\
 "
-'''
-        image_integrations = '''IMAGE_INSTALL:append = "\\
+"""
+        image_integrations = """IMAGE_INSTALL:append = "\\
     python3-homeassistant-matter \\
     python3-homeassistant-sensor \\
 "
-'''
+"""
         with tempfile.TemporaryDirectory() as temp_dir:
             integrations_path = Path(temp_dir) / "integrations.inc"
             tests_path = Path(temp_dir) / "integrations-tests.inc"
@@ -1207,7 +1214,7 @@ ALLOW_EMPTY:${PN}-sensor = "1"
         self.assertIn("python3-homeassistant-sensor", updated_image_integrations)
 
     def test_shared_dependency_is_added_without_owner_blocker(self):
-        metadata = '''INTEGRATIONS = "\\
+        metadata = """INTEGRATIONS = "\\
     ${PN}-acer-projector \\
     ${PN}-crownstone \\
     ${PN}-zwave-js \\
@@ -1220,7 +1227,7 @@ RDEPENDS:${PN}-crownstone = "\\
 RDEPENDS:${PN}-zwave-js = "\\
     python3-pyserial (>=3.5) \\
 "
-'''
+"""
         with tempfile.TemporaryDirectory() as temp_dir:
             integrations_path = Path(temp_dir) / "integrations.inc"
             integrations_path.write_text(metadata, encoding="utf-8")
@@ -1241,13 +1248,13 @@ RDEPENDS:${PN}-zwave-js = "\\
         self.assertIn('RDEPENDS:${PN}-zwave-js = "\\\n    python3-pyserial (>=3.5)', updated)
 
     def test_preserves_a_stronger_existing_floor(self):
-        metadata = '''INTEGRATIONS = "\\
+        metadata = """INTEGRATIONS = "\\
     ${PN}-sensor \\
 "
 RDEPENDS:${PN}-sensor = "\\
     python3-sensor (>=3.0) \\
 "
-'''
+"""
         with tempfile.TemporaryDirectory() as temp_dir:
             integrations_path = Path(temp_dir) / "integrations.inc"
             integrations_path.write_text(metadata, encoding="utf-8")
@@ -1263,24 +1270,25 @@ RDEPENDS:${PN}-sensor = "\\
         self.assertIn("python3-sensor (>=3.0)", updated)
 
     def test_adds_new_tests_only_to_regular_list(self):
-        tests = '''COMPONENT_TEST_PACKAGES_FLAKY:append = "\\
+        tests = """COMPONENT_TEST_PACKAGES_FLAKY:append = "\\
     ${PN}-flaky \\
     ${@bb.utils.contains('PACKAGECONFIG', 'integration-tests', '', '', d)}"
 COMPONENT_TEST_PACKAGES:append = "\\
     ${PN}-existing \\
     ${@bb.utils.contains('PACKAGECONFIG', 'integration-tests', '', '', d)}"
-'''
+"""
         with tempfile.TemporaryDirectory() as temp_dir:
             tests_path = Path(temp_dir) / "integrations-tests.inc"
             tests_path.write_text(tests, encoding="utf-8")
-            _add_new_regular_tests(tests_path, {"flaky", "existing", "new_domain"}, {"flaky", "existing"})
+            _add_new_regular_tests(
+                tests_path, {"flaky", "existing", "new_domain"}, {"flaky", "existing"}
+            )
             updated = tests_path.read_text(encoding="utf-8")
 
         self.assertIn("${PN}-flaky", updated)
         self.assertIn("${PN}-new-domain", updated)
         self.assertEqual(updated.count("${PN}-new-domain"), 1)
         self.assertEqual(updated.count("${PN}-flaky"), 1)
-
 
     def test_adds_tests_inside_the_packageconfig_conditional_in_order(self):
         # The current integrations-tests.inc keeps the list inside the
@@ -1334,8 +1342,7 @@ class CoreRecipeReconciliationTests(unittest.TestCase):
             )
             recipe_path = root / "python3-homeassistant_2026.3.1.bb"
             recipe_path.write_text(
-                'RDEPENDS:${PN} += "\\\n"\n'
-                'RDEPENDS:${PN}-ptest = "\\\n    bash \\\n"\n',
+                'RDEPENDS:${PN} += "\\\n"\nRDEPENDS:${PN}-ptest = "\\\n    bash \\\n"\n',
                 encoding="utf-8",
             )
 
@@ -1353,8 +1360,7 @@ class CoreRecipeReconciliationTests(unittest.TestCase):
             source_dir = root / "source"
             source_dir.mkdir()
             (source_dir / "pyproject.toml").write_text(
-                '[project]\nrequires-python = ">=3.14.2"\n'
-                'dependencies = ["core-dep==2.0"]\n',
+                '[project]\nrequires-python = ">=3.14.2"\ndependencies = ["core-dep==2.0"]\n',
                 encoding="utf-8",
             )
             (source_dir / "requirements_test_pre_commit.txt").write_text(
@@ -1373,15 +1379,15 @@ class CoreRecipeReconciliationTests(unittest.TestCase):
             recipe_path = root / "python3-homeassistant_2026.3.1.bb"
             recipe_path.write_text(
                 'RDEPENDS:${PN} += "\\\n'
-                '    python3-old-dependency (>=1.0) \\\n'
-                '    python3-statistics \\\n'
+                "    python3-old-dependency (>=1.0) \\\n"
+                "    python3-statistics \\\n"
                 '"\n'
                 'RDEPENDS:${PN}-ptest += "\\\n'
-                '    python3-old-test (>=1.0) \\\n'
-                '    python3-go2rtc-client (>=0.4.0) \\\n'
-                '    bash \\\n'
-                '    tzdata \\\n'
-                '    ${@bb.utils.contains(\'PACKAGECONFIG\', \'integration-tests\', \'python3-pytest-rerunfailures\', \'\', d)} \\\n'
+                "    python3-old-test (>=1.0) \\\n"
+                "    python3-go2rtc-client (>=0.4.0) \\\n"
+                "    bash \\\n"
+                "    tzdata \\\n"
+                "    ${@bb.utils.contains('PACKAGECONFIG', 'integration-tests', 'python3-pytest-rerunfailures', '', d)} \\\n"
                 '"\n',
                 encoding="utf-8",
             )
@@ -1424,11 +1430,13 @@ class UpgradeWorkflowTests(unittest.TestCase):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.layer = self.root / "layer with spaces"
         self.setup = self.root / "setup with spaces"
-        metadata = self.setup / "build/workspace/recipes/python3-homeassistant/python3-homeassistant"
+        metadata = (
+            self.setup / "build/workspace/recipes/python3-homeassistant/python3-homeassistant"
+        )
         metadata.mkdir(parents=True)
         self.recipe = metadata.parent / "python3-homeassistant_2026.3.1.bb"
         self.recipe.write_text(
-            'require original/integrations.inc\nrequire original/integrations-tests.inc\n',
+            "require original/integrations.inc\nrequire original/integrations-tests.inc\n",
             encoding="utf-8",
         )
         (metadata / "integrations.inc").write_text(
@@ -1446,7 +1454,6 @@ class UpgradeWorkflowTests(unittest.TestCase):
         self.failed_command = None
         self.dependency_blockers = []
         self.core_returncode = 0
-        self.expected_core_ptest_runqemu_args = ["slirp", "snapshot", "nographic"]
         self.devtool_status_outputs = ["", ""]
         self.devtool_status_calls = 0
         self.dependency_ptest_dependencies = []
@@ -1465,26 +1472,32 @@ class UpgradeWorkflowTests(unittest.TestCase):
             "build_report": "# Integration inventory\n",
         }
         for name, result in mocks.items():
-            self.enterContext(patch(f"scripts.upgrade_homeassistant.{name}", return_value=result))
+            self.enterContext(patch(f"ha_upgrade.workflow.{name}", return_value=result))
         self.upstream = self.enterContext(
             patch(
-                "scripts.upgrade_homeassistant.read_upstream_integrations",
+                "ha_upgrade.workflow.read_upstream_integrations",
                 return_value=({"sensor": {}}, set(), []),
             )
         )
-        self.enterContext(
-            patch("scripts.upgrade_homeassistant._run_in_setup", side_effect=self.run_setup)
-        )
+        self.enterContext(patch("ha_upgrade.workflow._run_in_setup", side_effect=self.run_setup))
+        self.enterContext(patch("ha_upgrade.commands._run_in_setup", side_effect=self.run_setup))
+        self.enterContext(patch("ha_upgrade.providers._run_in_setup", side_effect=self.run_setup))
         self.enterContext(
             patch(
-                "scripts.upgrade_homeassistant._stage_insufficient_providers",
+                "ha_upgrade.workflow._stage_insufficient_providers",
                 side_effect=self.stage_providers,
             )
         )
         self.enterContext(
             patch(
-                "scripts.upgrade_homeassistant._run_dependency_ptests",
+                "ha_upgrade.workflow._run_dependency_ptests",
                 side_effect=self.dependency_ptests,
+            )
+        )
+        self.enterContext(
+            patch(
+                "ha_upgrade.workflow._run_image_runtime_tests",
+                side_effect=self.image_runtime_tests,
             )
         )
 
@@ -1508,50 +1521,37 @@ class UpgradeWorkflowTests(unittest.TestCase):
             [], int(command == self.failed_command), "python3-provider :1.0\n"
         )
 
-    def dependency_ptests(self, *args):
+    def dependency_ptests(self, *args, **kwargs):
+        if kwargs.get("required"):
+            self.events.append("Core ptest")
+            self.assertEqual(args[0], [("python3-homeassistant", self.layer)])
+            self.assertTrue(args[5]["python3-homeassistant"])
+            self.assertEqual(args[6], ["python3-homeassistant"])
+            if self.core_returncode:
+                return [f"Core ptest image failed (exit {self.core_returncode})"]
+            return []
         self.events.append("dependency ptests")
         self.dependency_ptest_dependencies = args[0]
         self.dependency_ptest_tracked_recipes = args[6]
         return self.dependency_blockers
 
-    def run_core_ptest(self, command, args, cwd):
-        self.events.append("Core ptest")
-        self.assertEqual(command, "bash")
-        self.assertEqual(cwd, self.layer)
-        self.assertEqual(
-            list(args),
-            [
-                str(self.layer / "tests/image/test-pytest-plain.sh"),
-                "--wrapper", "selected-wrapper",
-                "--target", "selected-ptest-image",
-                "--package", "python3-homeassistant",
-                "--setup-dir", str(self.setup),
-                "--no-default-runqemu-args",
-                *[
-                    item
-                    for arg in self.expected_core_ptest_runqemu_args
-                    for item in ("--runqemu-arg", arg)
-                ],
-            ],
-        )
-        return subprocess.CompletedProcess([], self.core_returncode, "Core ptest output")
+    def image_runtime_tests(self, target, setup_dir, runner, log):
+        self.assertEqual(target, "selected-image")
+        self.assertEqual(setup_dir, self.setup)
+        command = f"bitbake {target}"
+        self.events.append(command)
+        if self.failed_command == command:
+            return ["Image runtime validation failed"]
+        return []
 
-    def run_workflow(self, image_test_helper=None, core_ptest_runqemu_args=None):
-        self.expected_core_ptest_runqemu_args = (
-            core_ptest_runqemu_args
-            if core_ptest_runqemu_args is not None
-            else ["slirp", "snapshot", "nographic"]
-        )
+    def run_workflow(self, image_test_helper=None):
         return run_upgrade(
             release="2026.3.1",
             layer_dir=self.layer,
             setup_dir=self.setup,
             wrapper="selected-wrapper",
             target="selected-image",
-            core_ptest_target="selected-ptest-image",
-            core_ptest_runqemu_args=core_ptest_runqemu_args,
             image_test_helper=image_test_helper,
-            runner=self.run_core_ptest,
         )
 
     def test_success_preserves_gate_order_and_only_suggests_finish(self):
@@ -1565,8 +1565,8 @@ class UpgradeWorkflowTests(unittest.TestCase):
                 "bitbake python3-provider",
                 "dependency ptests",
                 "bitbake python3-homeassistant",
-                "bitbake selected-image",
                 "Core ptest",
+                "bitbake selected-image",
             ],
         )
         self.upstream.assert_called_once()
@@ -1577,6 +1577,7 @@ class UpgradeWorkflowTests(unittest.TestCase):
         self.assertTrue(self.recipe.is_file())
         log = (self.layer / "upgrade-logs/2026.3.1.md").read_text()
         self.assertIn("upgrade is ready for manual review", log)
+        self.assertEqual(self.events.count("Core ptest"), 1)
 
     def test_stages_resolvable_integrations_and_reports_unresolved_without_installing_them(self):
         source = self.setup / "build/workspace/sources/python3-homeassistant"
@@ -1613,17 +1614,19 @@ class UpgradeWorkflowTests(unittest.TestCase):
         self.assertEqual(self.run_workflow(), 0)
 
         metadata = self.recipe.parent / "python3-homeassistant/integrations.inc"
-        self.assertIn('${PN}-new-integration', metadata.read_text())
-        self.assertIn('${PN}-with-library', metadata.read_text())
-        self.assertIn('python3-provider (>=1.0)', metadata.read_text())
-        self.assertNotIn('${PN}-unavailable', metadata.read_text())
+        self.assertIn("${PN}-new-integration", metadata.read_text())
+        self.assertIn("${PN}-with-library", metadata.read_text())
+        self.assertIn("python3-provider (>=1.0)", metadata.read_text())
+        self.assertNotIn("${PN}-unavailable", metadata.read_text())
         image = self.layer / "recipes-homeassistant/images/homeassistant-integrations.inc"
-        self.assertNotIn('python3-homeassistant-new-integration', image.read_text())
+        self.assertNotIn("python3-homeassistant-new-integration", image.read_text())
         log = (self.layer / "upgrade-logs/2026.3.1.md").read_text()
         self.assertIn("Staged new integration dependency packages", log)
         self.assertIn("Integration unavailable was not packaged", log)
         self.assertIn("no exact active provider for python3-missing-lib", log)
-        self.assertIn("Integration conditional was not packaged: unsupported conditional requirement", log)
+        self.assertIn(
+            "Integration conditional was not packaged: unsupported conditional requirement", log
+        )
         report = (self.layer / "integration-summary-2026.3.1.md").read_text()
         section = report.split("## Integrations not yet supported", 1)[1].split(
             "## Upgrade workflow results", 1
@@ -1681,29 +1684,24 @@ class UpgradeWorkflowTests(unittest.TestCase):
         self.assertEqual(self.run_workflow(helper), 0)
 
         self.assertIn(
-            shlex.join([
-                "bash",
-                str(helper),
-                "--wrapper",
-                "selected-wrapper",
-                "--setup-dir",
-                str(self.setup),
-                "--target",
-                "selected-image",
-                "--mode",
-                "base",
-            ]),
+            shlex.join(
+                [
+                    "bash",
+                    str(helper),
+                    "--wrapper",
+                    "selected-wrapper",
+                    "--setup-dir",
+                    str(self.setup),
+                    "--target",
+                    "selected-image",
+                    "--mode",
+                    "base",
+                ]
+            ),
             self.events,
         )
         self.assertNotIn("bitbake selected-image", self.events)
         self.assertIn("Core ptest", self.events)
-
-    def test_core_ptest_accepts_custom_runqemu_arguments(self):
-        custom_args = ["slirp", "snapshot", "wic", "ovmf.code", "ovmf.vars", "kvm"]
-
-        self.assertEqual(self.run_workflow(core_ptest_runqemu_args=custom_args), 0)
-
-        self.assertEqual(self.expected_core_ptest_runqemu_args, custom_args)
 
     def test_new_workspace_recipes_are_planned_built_and_tested_as_dependencies(self):
         self.devtool_status_outputs = [
@@ -1821,14 +1819,15 @@ class UpgradeWorkflowTests(unittest.TestCase):
         self.core_returncode = 7
         self.assertEqual(self.run_workflow(), 1)
         self.assertEqual(self.events[-1], "Core ptest")
+        self.assertNotIn("bitbake selected-image", self.events)
         self.assertFalse((self.layer / "integration-summary-2026.3.1.md").exists())
         log = (self.layer / "upgrade-logs/2026.3.1.md").read_text()
-        self.assertIn("Core ptest failed", log)
+        self.assertIn("Core ptest image failed", log)
         self.assertIn("exit 7", log)
 
     def test_interruption_preserves_workspace_and_writes_log(self):
         with patch(
-            "scripts.upgrade_homeassistant._run_dependency_ptests",
+            "ha_upgrade.workflow._run_dependency_ptests",
             side_effect=KeyboardInterrupt,
         ):
             self.assertEqual(self.run_workflow(), 130)
@@ -1856,8 +1855,8 @@ class DependencyPtestTests(unittest.TestCase):
             include_dir.mkdir(parents=True)
             (include_dir / "ptest-packagelists-meta-homeassistant.inc").write_text(
                 'PTESTS_FAST_META_HOMEASSISTANT = "\\\n'
-                '    python3-fast-package \\\n'
-                '    python3-second-package \\\n'
+                "    python3-fast-package \\\n"
+                "    python3-second-package \\\n"
                 '"\n'
                 'PTESTS_SLOW_META_HOMEASSISTANT = "\\\n"\n',
                 encoding="utf-8",
@@ -1866,8 +1865,10 @@ class DependencyPtestTests(unittest.TestCase):
             successful = subprocess.CompletedProcess([], 0, "")
             failed = subprocess.CompletedProcess([], 1, "ptest failure")
             with (
-                patch("scripts.upgrade_homeassistant._run_in_setup", side_effect=[successful, successful]) as run_setup,
-                patch("scripts.upgrade_homeassistant._run_logged", return_value=failed) as run_logged,
+                patch(
+                    "ha_upgrade.validation._run_in_setup", side_effect=[successful, successful]
+                ) as run_setup,
+                patch("ha_upgrade.validation._run_logged", return_value=failed) as run_logged,
             ):
                 blockers = _run_dependency_ptests(
                     [
@@ -1885,12 +1886,15 @@ class DependencyPtestTests(unittest.TestCase):
                     ["python3-fast-package", "python3-second-package"],
                 )
 
-        self.assertEqual(blockers, ["Dependency ptest failed for python3-fast-package"])
+        self.assertEqual(blockers, ["Ptest image validation failed for python3-fast-package"])
         self.assertEqual(run_setup.call_count, 2)
         self.assertIn("disable-fragment", run_setup.call_args.args[1])
         self.assertEqual(run_logged.call_count, 1)
         self.assertEqual(run_log.recipe("python3-fast-package").ptest_present, "yes")
-        self.assertEqual(run_log.recipe("python3-fast-package").ptest_passed, "no (exit 1)")
+        self.assertEqual(
+            run_log.recipe("python3-fast-package").ptest_passed,
+            "not passed (image validation exit 1)",
+        )
         self.assertEqual(run_log.recipe("python3-second-package").ptest_passed, "not run")
 
     def test_reports_missing_ptest_support_for_staged_dependency(self):

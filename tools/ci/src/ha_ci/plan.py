@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Git-only recipe change detection and branch validation baselines."""
 
-import json
 import hashlib
+import json
 import posixpath
-from pathlib import Path
 import re
 import subprocess
-
+from pathlib import Path
 
 POLICY = 2
 
@@ -53,12 +52,18 @@ def find_baseline(repo: Path, directory: Path, scope: dict, revision: str) -> di
             continue
         available = subprocess.run(
             ["git", "-C", str(repo), "cat-file", "-e", f"{previous}^{{commit}}"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
         )
         if available.returncode:
             continue
         if not is_ancestor(repo, previous, revision):
-            if path.parent == directory and previous_scope == scope and is_ancestor(repo, revision, previous):
+            if (
+                path.parent == directory
+                and previous_scope == scope
+                and is_ancestor(repo, revision, previous)
+            ):
                 tip = git(repo, "ls-remote", "--exit-code", "origin", scope["ref"]).split()[0]
                 if tip != revision:
                     raise RuntimeError("Superseded run: this branch already validated a descendant")
@@ -87,20 +92,33 @@ def recipe_changes(repo: Path, revision: str, changed: list[str]) -> list[str]:
             candidate = Path(recipe)
             # Recipe-local patches, runners, files/, and named .inc files.
             if candidate.parent in path.parents and (
-                path.relative_to(candidate.parent).parts[0] in
-                (recipe_name(recipe), "files")
+                path.relative_to(candidate.parent).parts[0] in (recipe_name(recipe), "files")
                 or path.name == f"{recipe_name(recipe)}.inc"
-                or path.name.startswith(f"{recipe_name(recipe)}-") and path.suffix == ".inc"
+                or path.name.startswith(f"{recipe_name(recipe)}-")
+                and path.suffix == ".inc"
             ):
                 affected.add(recipe_name(recipe))
     # Follow shared require/include chains in checked-in metadata as well.
     includes = []
     if any(name.endswith(".inc") for name in changed):
         result = subprocess.run(
-            ["git", "-C", str(repo), "grep", "-I", "-E",
-             r"^[[:space:]]*(require|include)[[:space:]]+", revision, "--",
-             "*.bb", "*.bbappend", "*.inc"],
-            text=True, stdout=subprocess.PIPE, check=False,
+            [
+                "git",
+                "-C",
+                str(repo),
+                "grep",
+                "-I",
+                "-E",
+                r"^[[:space:]]*(require|include)[[:space:]]+",
+                revision,
+                "--",
+                "*.bb",
+                "*.bbappend",
+                "*.inc",
+            ],
+            text=True,
+            stdout=subprocess.PIPE,
+            check=False,
         )
         if result.returncode not in (0, 1):
             result.check_returncode()
@@ -109,7 +127,9 @@ def recipe_changes(repo: Path, revision: str, changed: list[str]) -> list[str]:
             match = re.match(r"\s*(?:require|include)\s+([^\s#]+)", text)
             if match:
                 include = match.group(1)
-                includes.append((name, include, posixpath.normpath(str(Path(name).parent / include))))
+                includes.append(
+                    (name, include, posixpath.normpath(str(Path(name).parent / include)))
+                )
     while True:
         added = set()
         for name, include, local in includes:
@@ -118,7 +138,9 @@ def recipe_changes(repo: Path, revision: str, changed: list[str]) -> list[str]:
         if not added:
             break
         changed_set.update(added)
-    affected.update(recipe_name(name) for name in changed_set if name.endswith((".bb", ".bbappend")))
+    affected.update(
+        recipe_name(name) for name in changed_set if name.endswith((".bb", ".bbappend"))
+    )
     return sorted(affected)
 
 
@@ -140,13 +162,16 @@ def recipe_fingerprints(repo: Path, revision: str, recipes: list[str]) -> dict[s
     for recipe in recipes:
         paths = [path for path in recipe_paths if recipe_name(str(path)) == recipe]
         inputs[recipe] = {
-            name: blob for name, blob in objects.items()
-            if Path(name) in paths or any(
+            name: blob
+            for name, blob in objects.items()
+            if Path(name) in paths
+            or any(
                 path.parent in Path(name).parents
                 and (
                     Path(name).relative_to(path.parent).parts[0] in (recipe, "files")
                     or Path(name).name == f"{recipe}.inc"
-                    or Path(name).name.startswith(f"{recipe}-") and Path(name).suffix == ".inc"
+                    or Path(name).name.startswith(f"{recipe}-")
+                    and Path(name).suffix == ".inc"
                 )
                 for path in paths
             )
@@ -163,8 +188,12 @@ def plan(repo: Path, baseline: dict | None, revision: str) -> dict:
     changed = []
     if baseline:
         changed = git(
-            repo, "diff", "--no-renames", "--name-only",
-            baseline["revision"], revision,
+            repo,
+            "diff",
+            "--no-renames",
+            "--name-only",
+            baseline["revision"],
+            revision,
         ).splitlines()
     reason = (
         "No validated ancestor; check all enabled ptest inputs"

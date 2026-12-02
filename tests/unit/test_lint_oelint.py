@@ -2,12 +2,11 @@
 
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import unittest
-
+from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/lint-oelint.sh"
 
@@ -40,8 +39,14 @@ class LintOelintTests(unittest.TestCase):
         fake_linter.chmod(0o755)
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)
         subprocess.run(
-            ["git", "-C", str(self.root), "add",
-             "recipes/tracked recipe.bb", "sources/excluded.bb"],
+            [
+                "git",
+                "-C",
+                str(self.root),
+                "add",
+                "recipes/tracked recipe.bb",
+                "sources/excluded.bb",
+            ],
             check=True,
         )
         self.env = os.environ.copy()

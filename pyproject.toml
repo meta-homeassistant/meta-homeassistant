@@ -1,0 +1,41 @@
+[project]
+name = "meta-homeassistant-tools"
+version = "0.1.0"
+description = "Maintenance, upgrade, and validation tools for meta-homeassistant"
+requires-python = ">=3.11"
+dependencies = ["ha-upgrade", "ha-inventory", "ha-ci"]
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10", "ruff>=0.9", "pyright>=1.1.400"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["tools/*"]
+
+[tool.uv.sources]
+ha-upgrade = { workspace = true }
+ha-inventory = { workspace = true }
+ha-ci = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit", "tools"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+include = ["pyproject.toml", "tools/**/pyproject.toml", "tools/**/*.py", "scripts/*.py", "tests/unit/*.py"]
+extend-exclude = ["sources"]
+force-exclude = true
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.pyright]
+include = ["tools/upgrade/src", "tools/inventory/src", "tools/ci/src", "scripts"]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"

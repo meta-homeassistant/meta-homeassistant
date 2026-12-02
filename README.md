@@ -56,16 +56,12 @@ Choose the task set for the checkout that owns the build:
 | Test all listed dependency ptests | `bash tests/image/test-all-layer-packages.sh --source` |
 | Run the Core upgrade workflow | VS Code task `Upgrade Home Assistant Release`; see [Core upgrade workflow](docs/core-upgrade.md) for the command-line form. |
 
-The layer's `Test Plain Pytest Tests` task and
-[`tests/image/test-pytest-plain.sh`](tests/image/test-pytest-plain.sh) run a
-package ptest over SSH in an existing image. See
-[testing](docs/testing.md#run-home-assistant-cores-ptest) for image setup and
-the invocation.
-
-[`scripts/upgrade_homeassistant.py`](docs/core-upgrade.md) is the supported
-release-upgrade workflow. It compares a selected Core release with layer
-metadata and writes a report for review. `scripts/integration_inventory.py`
-provides the comparison used by the workflow.
+- `Test Plain Pytest Tests` runs a package's already-built dedicated ptest image over SSH; use `--target` for another image. See [testing](docs/testing.md#run-home-assistant-cores-ptest).
+- The [Core upgrade workflow](docs/core-upgrade.md) stages changes, validates dependency ptest images, validates Core's dedicated ptest image, then runs full-image runtime checks without repeating Core ptests.
+- Upgrades preserve existing fragment state and devtool workspaces, write review reports, and suggest finish commands without executing them.
+- Python tools are separate uv workspace members under `tools/upgrade`, `tools/inventory`, and `tools/ci`, each with `src/` and `tests/`.
+- Setup: `uv sync --locked`. Commands: `uv run ha-upgrade`, `uv run ha-inventory`, and `uv run ha-ci-validate`.
+- Checks: `uv run pytest`, `uv run ruff check`, `uv run ruff format --check`, and `uv run pyright`.
 
 Automated validation reuses and updates its persistent wrapper from the current
 configuration (creating it on the first run), runs selected dependency ptests,
@@ -75,11 +71,7 @@ updates invalidate all results. Matching successful dependency ptests and
 full-image validations may be reused. See the
 [testing guide](docs/testing.md#automated-validation) for an overview.
 
-`scripts/` contains maintenance and CI tools, `tests/image/` contains
-image/QEMU test helpers, and `tests/unit/` contains all offline Python unit
-tests. The [testing guide](docs/testing.md) maps these files to their purpose
-and explains which helpers are suitable when this layer is embedded in
-another project.
+- `scripts/` contains metadata linting; `tests/image/` contains QEMU helpers, and `tests/unit/` contains shared helper tests. See [testing](docs/testing.md).
 
 ## Layer structure
 
@@ -92,9 +84,10 @@ another project.
 - `configurations/`: `bitbake-setup` build configurations.
 - `kas/`: deprecated build configurations retained for existing users.
 - `docs/`: build setup, testing, and Core upgrade guides.
-- `scripts/`: Core upgrade, component-metadata, and CI tools.
+- `scripts/`: metadata linting.
+- `tools/`: uv-managed Python tools with colocated source and tests.
 - `tests/image/`: image runtime and package-ptest helpers.
-- `tests/unit/`: offline Python unit tests for layer tools and CI helpers.
+- `tests/unit/`: shared helper and CI-action tests; tool tests live beside their source.
 - `.vscode/tasks.json`: standalone-layer build and test task shortcuts.
 
 ## Contributing

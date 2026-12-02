@@ -2,23 +2,21 @@
 """Offline tests for CI planning, shared builds, and independent stages."""
 
 import contextlib
-import importlib
 import io
 import json
 import os
-from pathlib import Path
 import shlex
 import subprocess
 import sys
 import tempfile
 import textwrap
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
+from ha_ci import plan as planner
+from ha_ci import validate as ci
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-ci = importlib.import_module("ci-validate")
-planner = importlib.import_module("ci-plan")
 RUN_PTEST_BATCH = ci.run_ptest_batch
 PTEST_ENVIRONMENT = ci.ptest_environment
 IMAGE_SIGNATURES = ci.image_signatures
@@ -39,10 +37,16 @@ class ValidationTests(unittest.TestCase):
         self.initial = self.commit("README.md", "initial")
         self.state = self.root / "state"
         self.state.mkdir()
-        self.environment = patch.dict(os.environ, {
-            "CI_REPOSITORY": "test/ha", "CI_REF": "refs/heads/main",
-            "CI_RUN_ID": "1", "CI_RUN_ATTEMPT": "1", "GITHUB_STEP_SUMMARY": "",
-        })
+        self.environment = patch.dict(
+            os.environ,
+            {
+                "CI_REPOSITORY": "test/ha",
+                "CI_REF": "refs/heads/main",
+                "CI_RUN_ID": "1",
+                "CI_RUN_ATTEMPT": "1",
+                "GITHUB_STEP_SUMMARY": "",
+            },
+        )
         self.environment.start()
         self.addCleanup(self.environment.stop)
         cleanup = patch.object(ci, "clean_image")
@@ -53,12 +57,15 @@ class ValidationTests(unittest.TestCase):
         self.batch = batch.start()
         self.addCleanup(batch.stop)
         self.environment_inputs = {"version": 1, "layers": {"dependency": {"revision": "a" * 40}}}
-        environment = patch.object(ci, "ptest_environment", side_effect=lambda *args: self.environment_inputs)
+        environment = patch.object(
+            ci, "ptest_environment", side_effect=lambda *args: self.environment_inputs
+        )
         self.environment_query = environment.start()
         self.addCleanup(environment.stop)
         self.signature_inputs = {}
         signatures = patch.object(
-            ci, "image_signatures",
+            ci,
+            "image_signatures",
             side_effect=lambda repo, setup, targets: {
                 target: self.signature_inputs.get(target, "signature") for target in targets
             },
@@ -68,12 +75,20 @@ class ValidationTests(unittest.TestCase):
 
     def fingerprints(self, revision, recipes):
         return {
-            recipe: ci.hashlib.sha256(json.dumps([
-                fingerprint,
-                self.signature_inputs.get(f"meta-homeassistant-image-ptest-{recipe}", "signature"),
-            ]).encode()).hexdigest()
+            recipe: ci.hashlib.sha256(
+                json.dumps(
+                    [
+                        fingerprint,
+                        self.signature_inputs.get(
+                            f"meta-homeassistant-image-ptest-{recipe}", "signature"
+                        ),
+                    ]
+                ).encode()
+            ).hexdigest()
             for recipe, fingerprint in planner.recipe_fingerprints(
-                self.repo, revision, recipes,
+                self.repo,
+                revision,
+                recipes,
             ).items()
         }
 
@@ -98,15 +113,15 @@ class ValidationTests(unittest.TestCase):
 
     def bitbake_testimage_stub(self, commands):
         return (
-            'bitbake() {\n'
+            "bitbake() {\n"
             '    test "$#" -eq 4 && test "$1" = -q && test "$2" = -R && '
             'test "$4" = core-image-homeassistant-full || return 1\n'
             '    local directory="${3%/*}"\n'
-            '    printf "%s\\n" "$4" >> ' + shlex.quote(str(commands)) + '\n'
+            '    printf "%s\\n" "$4" >> ' + shlex.quote(str(commands)) + "\n"
             '    printf "%s - OK - All required tests passed\\n" "$4" > "$directory/testimage.log"\n'
             '    printf \'{"status":"passed","logfile":"%s/testimage.log"}\\n\' '
             '"$directory" > "$directory/$4.passed.json"\n'
-            '}\n'
+            "}\n"
         )
 
     def baseline(self, revision=None, ref=None):
@@ -120,7 +135,8 @@ class ValidationTests(unittest.TestCase):
             "enabled_ptests": recipes,
             "ptest_results": {
                 recipe: {
-                    "fingerprint": fingerprints.get(recipe, "unavailable"), "status": "passed",
+                    "fingerprint": fingerprints.get(recipe, "unavailable"),
+                    "status": "passed",
                     "environment": ci.hashlib.sha256(
                         json.dumps(self.environment_inputs, sort_keys=True).encode()
                     ).hexdigest(),
@@ -143,7 +159,8 @@ class ValidationTests(unittest.TestCase):
             json.dumps(self.environment_inputs, sort_keys=True).encode()
         ).hexdigest()
         fingerprints = self.fingerprints(
-            report["revision"], list(report["ptest_results"]),
+            report["revision"],
+            list(report["ptest_results"]),
         )
         cache = ci.ptest_cache_path(self.state, report["scope"], environment_key)
         for recipe, result in report["ptest_results"].items():
@@ -193,18 +210,23 @@ class ValidationTests(unittest.TestCase):
     def test_rename_and_deleted_recipe_are_detected(self):
         self.commit("recipes-devtools/python/python3-one_1.bb", "recipe")
         previous = self.baseline(self.git("rev-parse", "HEAD"))
-        self.git("mv", "recipes-devtools/python/python3-one_1.bb",
-                 "recipes-devtools/python/python3-one_2.bb")
+        self.git(
+            "mv",
+            "recipes-devtools/python/python3-one_1.bb",
+            "recipes-devtools/python/python3-one_2.bb",
+        )
         self.git("commit", "-qm", "upgrade")
-        self.assertEqual(planner.plan(
-            self.repo, previous, self.git("rev-parse", "HEAD")
-        )["recipes"], ["python3-one"])
+        self.assertEqual(
+            planner.plan(self.repo, previous, self.git("rev-parse", "HEAD"))["recipes"],
+            ["python3-one"],
+        )
         previous = self.baseline(self.git("rev-parse", "HEAD"))
         self.git("rm", "recipes-devtools/python/python3-one_2.bb")
         self.git("commit", "-qm", "delete")
-        self.assertEqual(planner.plan(
-            self.repo, previous, self.git("rev-parse", "HEAD")
-        )["recipes"], ["python3-one"])
+        self.assertEqual(
+            planner.plan(self.repo, previous, self.git("rev-parse", "HEAD"))["recipes"],
+            ["python3-one"],
+        )
 
     def test_first_run_has_no_validated_ancestor(self):
         report = planner.plan(self.repo, None, self.initial)
@@ -243,7 +265,10 @@ class ValidationTests(unittest.TestCase):
         feature = self.commit("README.md", "feature diverged")
         with patch.dict(os.environ, {"CI_REF": "refs/heads/feature"}):
             result = planner.find_baseline(
-                self.repo, self.state / "baselines", ci.scope(), feature,
+                self.repo,
+                self.state / "baselines",
+                ci.scope(),
+                feature,
             )
         self.assertEqual(result["revision"], self.initial)
 
@@ -253,9 +278,14 @@ class ValidationTests(unittest.TestCase):
         self.git("switch", "-qc", "rollback", self.initial)
         with patch.dict(os.environ, {"CI_REF": "refs/heads/rollback"}):
             self.save_baseline(self.baseline(newer), "rollback")
-            self.assertIsNone(planner.find_baseline(
-                self.repo, self.state / "baselines", ci.scope(), self.initial,
-            ))
+            self.assertIsNone(
+                planner.find_baseline(
+                    self.repo,
+                    self.state / "baselines",
+                    ci.scope(),
+                    self.initial,
+                )
+            )
 
     def test_diverged_unavailable_invalid_and_foreign_baselines_are_not_reused(self):
         other = self.commit("README.md", "other branch")
@@ -267,9 +297,11 @@ class ValidationTests(unittest.TestCase):
         self.save_baseline({"policy": 0}, "old")
         (self.state / "baselines/broken.json").write_text("{")
         with contextlib.redirect_stdout(io.StringIO()):
-            self.assertIsNone(planner.find_baseline(
-                self.repo, self.state / "baselines", ci.scope(), self.git("rev-parse", "HEAD")
-            ))
+            self.assertIsNone(
+                planner.find_baseline(
+                    self.repo, self.state / "baselines", ci.scope(), self.git("rev-parse", "HEAD")
+                )
+            )
 
     def test_lock_excludes_other_runs_and_only_owner_can_release(self):
         (self.state / "validation.lock").touch()
@@ -294,10 +326,13 @@ class ValidationTests(unittest.TestCase):
         ):
             ci.ptests(self.repo, self.root, self.state, report)
         self.assertEqual(report["selected_ptests"], ["python3-new", "python3-one"])
-        self.assertEqual(self.batch.call_args.args[2], [
-            "meta-homeassistant-image-ptest-python3-new",
-            "meta-homeassistant-image-ptest-python3-one",
-        ])
+        self.assertEqual(
+            self.batch.call_args.args[2],
+            [
+                "meta-homeassistant-image-ptest-python3-new",
+                "meta-homeassistant-image-ptest-python3-one",
+            ],
+        )
         self.batch.assert_called_once()
         build.assert_not_called()
 
@@ -311,28 +346,39 @@ class ValidationTests(unittest.TestCase):
         self.batch.assert_not_called()
 
     def test_legacy_results_without_provenance_are_revalidated(self):
-        report = self.report(ptest_results={
-            recipe: {"fingerprint": "previous", "status": "passed"}
-            for recipe in ("python3-one", "python3-two")
-        })
+        report = self.report(
+            ptest_results={
+                recipe: {"fingerprint": "previous", "status": "passed"}
+                for recipe in ("python3-one", "python3-two")
+            }
+        )
         with patch.object(ci, "get_variable", return_value="python3-one python3-two"):
             ci.ptests(self.repo, self.root, self.state, report)
         self.assertEqual(report["selected_ptests"], ["python3-one", "python3-two"])
         environments = list((self.state / "ptest-cache").glob("*/*/environment.json"))
         self.assertEqual(len(environments), 1)
         self.assertEqual(json.loads(environments[0].read_text()), self.environment_inputs)
-        saved = json.loads(next(environments[0].parent.glob(
-            report["ptest_results"]["python3-one"]["fingerprint"] + ".json"
-        )).read_text())
+        saved = json.loads(
+            next(
+                environments[0].parent.glob(
+                    report["ptest_results"]["python3-one"]["fingerprint"] + ".json"
+                )
+            ).read_text()
+        )
         self.assertEqual(saved, report["ptest_results"]["python3-one"])
         self.assertEqual(saved["run"], ["test/ha", "1", "1"])
 
     def test_cache_provenance_mismatch_is_reported_instead_of_reused(self):
         cache = self.state / "ptest-cache"
         cache.mkdir()
-        ci.write_json(cache / "fingerprint.json", {
-            "status": "passed", "fingerprint": "fingerprint", "environment": "wrong",
-        })
+        ci.write_json(
+            cache / "fingerprint.json",
+            {
+                "status": "passed",
+                "fingerprint": "fingerprint",
+                "environment": "wrong",
+            },
+        )
         with self.assertRaisesRegex(RuntimeError, "provenance does not match"):
             ci.reusable_ptest_results(cache, "expected", {"python3-one": "fingerprint"})
 
@@ -341,14 +387,16 @@ class ValidationTests(unittest.TestCase):
         with patch.object(ci, "get_variable", return_value="python3-one python3-two"):
             ci.ptests(self.repo, self.root, self.state, first)
             self.environment_inputs = {
-                **self.environment_inputs, "layers": {"dependency": {"revision": "b" * 40}},
+                **self.environment_inputs,
+                "layers": {"dependency": {"revision": "b" * 40}},
             }
             second = self.report(ptest_results=first["ptest_results"])
             ci.ptests(self.repo, self.root, self.state, second)
             self.assertEqual(second["selected_ptests"], ["python3-one", "python3-two"])
             self.assertNotEqual(first["ptest_environment"], second["ptest_environment"])
             self.environment_inputs = {
-                **self.environment_inputs, "layers": {"dependency": {"revision": "a" * 40}},
+                **self.environment_inputs,
+                "layers": {"dependency": {"revision": "a" * 40}},
             }
             self.commit("README.md", "unrelated documentation")
             with patch.dict(os.environ, {"CI_REF": "refs/heads/returning", "CI_RUN_ID": "2"}):
@@ -408,7 +456,9 @@ class ValidationTests(unittest.TestCase):
             following = self.report(ptest_results=first["ptest_results"])
             ci.ptests(self.repo, self.root, self.state, following)
         self.assertEqual(following["selected_ptests"], ["python3-one"])
-        self.assertEqual(following["ptest_results"]["python3-two"], first["ptest_results"]["python3-two"])
+        self.assertEqual(
+            following["ptest_results"]["python3-two"], first["ptest_results"]["python3-two"]
+        )
 
     def test_environment_change_during_tests_does_not_archive_results(self):
         def change_environment(*args):
@@ -419,8 +469,10 @@ class ValidationTests(unittest.TestCase):
         with patch.object(ci, "get_variable", return_value="python3-one"):
             with self.assertRaisesRegex(RuntimeError, "environment changed"):
                 ci.ptests(self.repo, self.root, self.state, self.report(ptest_results={}))
-        self.assertEqual(list((self.state / "ptest-cache").glob("*/*/*.json")),
-                         list((self.state / "ptest-cache").glob("*/*/environment.json")))
+        self.assertEqual(
+            list((self.state / "ptest-cache").glob("*/*/*.json")),
+            list((self.state / "ptest-cache").glob("*/*/environment.json")),
+        )
 
     def environment_setup(self):
         setup = self.state / "bitbake-builds" / ci.CONFIGURATION
@@ -428,12 +480,20 @@ class ValidationTests(unittest.TestCase):
         (setup / "config").mkdir()
         (setup / "layers").mkdir()
         (setup / "layers/meta-homeassistant").symlink_to(self.repo)
-        ci.write_json(self.state / "configuration.conf.json", {
-            "sources": {"meta-homeassistant": {"local": {"path": str(self.repo)}}},
-            "bitbake-setup": {"configurations": [{
-                "name": ci.CONFIGURATION, "oe-fragments": [],
-            }]},
-        })
+        ci.write_json(
+            self.state / "configuration.conf.json",
+            {
+                "sources": {"meta-homeassistant": {"local": {"path": str(self.repo)}}},
+                "bitbake-setup": {
+                    "configurations": [
+                        {
+                            "name": ci.CONFIGURATION,
+                            "oe-fragments": [],
+                        }
+                    ]
+                },
+            },
+        )
         ci.write_json(setup / "config/sources-fixed-revisions.json", {"sources": {}})
         (setup / "build/conf/local.conf").write_text("require conf/toolcfg.conf\n")
         (setup / "build/conf/bblayers.conf").write_text(f'BBLAYERS = "{setup}/layers"\n')
@@ -442,11 +502,12 @@ class ValidationTests(unittest.TestCase):
 
     def test_validation_policy_invalidates_cached_ptests(self):
         setup = self.environment_setup()
-        self.commit("recipes-devtools/python/python3-consumer_1.bb",
-                    'RDEPENDS:${PN} = "python3-helper"\n')
+        self.commit(
+            "recipes-devtools/python/python3-consumer_1.bb", 'RDEPENDS:${PN} = "python3-helper"\n'
+        )
         inputs = {
-            "scripts/ci-validate.py": "# validation policy\n",
-            "scripts/ci-plan.py": "# recipe fingerprint policy\n",
+            "tools/ci/src/ha_ci/validate.py": "# validation policy\n",
+            "tools/ci/src/ha_ci/plan.py": "# recipe fingerprint policy\n",
         }
         for path, content in inputs.items():
             revision = self.commit(path, content)
@@ -457,11 +518,18 @@ class ValidationTests(unittest.TestCase):
         legacy_cache = ci.ptest_cache_path(self.state, ci.scope(), legacy_key)
         legacy_cache.mkdir(parents=True)
         fingerprint = planner.recipe_fingerprints(
-            self.repo, revision, ["python3-consumer"],
+            self.repo,
+            revision,
+            ["python3-consumer"],
         )["python3-consumer"]
-        ci.write_json(legacy_cache / f"{fingerprint}.json", {
-            "status": "passed", "environment": legacy_key, "fingerprint": fingerprint,
-        })
+        ci.write_json(
+            legacy_cache / f"{fingerprint}.json",
+            {
+                "status": "passed",
+                "environment": legacy_key,
+                "fingerprint": fingerprint,
+            },
+        )
 
         with (
             patch.object(ci, "ptest_environment", side_effect=PTEST_ENVIRONMENT),
@@ -502,13 +570,17 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(following["selected_ptests"], ["python3-one"])
         self.assertEqual(first["ptest_environment"], following["ptest_environment"])
         self.assertEqual(
-            following["ptest_results"]["python3-two"], first["ptest_results"]["python3-two"],
+            following["ptest_results"]["python3-two"],
+            first["ptest_results"]["python3-two"],
         )
-        self.assertEqual(self.signatures.call_args.args[2], [
-            "meta-homeassistant-image-ptest-python3-one",
-            "meta-homeassistant-image-ptest-python3-two",
-            ci.TARGET,
-        ])
+        self.assertEqual(
+            self.signatures.call_args.args[2],
+            [
+                "meta-homeassistant-image-ptest-python3-one",
+                "meta-homeassistant-image-ptest-python3-two",
+                ci.TARGET,
+            ],
+        )
         self.assertIn("Reused 1 of 2 results; selected 1 images", ci.validation_summary(following))
 
     def test_recipe_inputs_are_not_part_of_global_environment(self):
@@ -525,7 +597,8 @@ class ValidationTests(unittest.TestCase):
             with self.subTest(path=path):
                 revision = self.commit(path, "# changed recipe input\n")
                 self.assertEqual(
-                    PTEST_ENVIRONMENT(self.repo, setup, self.state, revision), initial,
+                    PTEST_ENVIRONMENT(self.repo, setup, self.state, revision),
+                    initial,
                 )
 
     def test_signature_export_uses_one_signature_only_invocation(self):
@@ -545,10 +618,13 @@ class ValidationTests(unittest.TestCase):
             self.assertEqual(arguments[1], "-q")
             self.assertEqual(arguments[4:], ["-S", "none", "-c", "testimage", *targets])
             configuration = Path(arguments[3]).read_text()
-            output = json.loads(next(
-                line.split(" = ", 1)[1] for line in configuration.splitlines()
-                if line.startswith("HA_CI_SIGNATURE_OUTPUT = ")
-            ))
+            output = json.loads(
+                next(
+                    line.split(" = ", 1)[1]
+                    for line in configuration.splitlines()
+                    if line.startswith("HA_CI_SIGNATURE_OUTPUT = ")
+                )
+            )
             ci.write_json(Path(output), inputs)
 
         with patch.object(ci.subprocess, "run", side_effect=export) as run:
@@ -568,10 +644,13 @@ class ValidationTests(unittest.TestCase):
 
         def export(command, **kwargs):
             configuration = Path(command[8]).read_text()
-            output = json.loads(next(
-                line.split(" = ", 1)[1] for line in configuration.splitlines()
-                if line.startswith("HA_CI_SIGNATURE_OUTPUT = ")
-            ))
+            output = json.loads(
+                next(
+                    line.split(" = ", 1)[1]
+                    for line in configuration.splitlines()
+                    if line.startswith("HA_CI_SIGNATURE_OUTPUT = ")
+                )
+            )
             ci.write_json(Path(output), {ci.TARGET: {"basehash": "incomplete"}})
 
         with patch.object(ci.subprocess, "run", side_effect=export):
@@ -598,11 +677,13 @@ class ValidationTests(unittest.TestCase):
                 path = setup / "build/conf" / name
                 path.write_text(content + 'EXTRA_IMAGE_FEATURES = "changed"\n')
                 self.assertNotEqual(
-                    PTEST_ENVIRONMENT(self.repo, setup, self.state, self.initial), original,
+                    PTEST_ENVIRONMENT(self.repo, setup, self.state, self.initial),
+                    original,
                 )
                 path.write_text(content)
                 self.assertEqual(
-                    PTEST_ENVIRONMENT(self.repo, setup, self.state, self.initial), original,
+                    PTEST_ENVIRONMENT(self.repo, setup, self.state, self.initial),
+                    original,
                 )
 
     def test_environment_rejects_missing_required_build_configuration(self):
@@ -628,13 +709,22 @@ class ValidationTests(unittest.TestCase):
         config = {
             "sources": {
                 "meta-homeassistant": {"local": {"path": str(self.repo)}},
-                "dependency": {"git-remote": {
-                    "uri": str(self.repo), "branch": "main", "rev": self.initial,
-                }},
+                "dependency": {
+                    "git-remote": {
+                        "uri": str(self.repo),
+                        "branch": "main",
+                        "rev": self.initial,
+                    }
+                },
             },
-            "bitbake-setup": {"configurations": [{
-                "name": ci.CONFIGURATION, "oe-fragments": ["machine/qemux86-64"],
-            }]},
+            "bitbake-setup": {
+                "configurations": [
+                    {
+                        "name": ci.CONFIGURATION,
+                        "oe-fragments": ["machine/qemux86-64"],
+                    }
+                ]
+            },
         }
         ci.write_json(self.state / "configuration.conf.json", config)
         resolved = {"sources": config["sources"]}
@@ -649,15 +739,21 @@ class ValidationTests(unittest.TestCase):
         self.assertNotIn(str(setup), first["build_config"]["build/conf/bblayers.conf"])
         docs_revision = self.commit("README.md", "new documentation")
         self.assertEqual(PTEST_ENVIRONMENT(self.repo, setup, self.state, docs_revision), first)
-        shared_revision = self.commit("conf/distro/homeassistant.conf", 'DISTRO_FEATURES = "changed"')
+        shared_revision = self.commit(
+            "conf/distro/homeassistant.conf", 'DISTRO_FEATURES = "changed"'
+        )
         shared = PTEST_ENVIRONMENT(self.repo, setup, self.state, shared_revision)
         self.assertNotEqual(shared, first)
         (setup / "build/conf/local.conf").write_text('MACHINE = "qemuarm64"\n')
-        self.assertNotEqual(PTEST_ENVIRONMENT(self.repo, setup, self.state, shared_revision), shared)
+        self.assertNotEqual(
+            PTEST_ENVIRONMENT(self.repo, setup, self.state, shared_revision), shared
+        )
 
         REAL_RUN(["git", "-C", str(dependency), "fetch", "--quiet", "origin"], check=True)
-        REAL_RUN(["git", "-C", str(dependency), "checkout", "--quiet",
-                  "--detach", shared_revision], check=True)
+        REAL_RUN(
+            ["git", "-C", str(dependency), "checkout", "--quiet", "--detach", shared_revision],
+            check=True,
+        )
         with self.assertRaisesRegex(RuntimeError, "expected resolved revision"):
             PTEST_ENVIRONMENT(self.repo, setup, self.state, shared_revision)
         resolved["sources"]["dependency"]["git-remote"]["rev"] = shared_revision
@@ -684,7 +780,10 @@ class ValidationTests(unittest.TestCase):
         environment = {"layers": {"dependency": {"revision": "a" * 40}}}
         with patch.object(ci, "ptest_environment", return_value=environment):
             initial = ci.image_validation_fingerprint(
-                self.repo, setup, self.state, self.initial,
+                self.repo,
+                setup,
+                self.state,
+                self.initial,
             )
             git_index.write_bytes(b"\x00\xff\xfa")
             self.assertEqual(
@@ -712,11 +811,18 @@ class ValidationTests(unittest.TestCase):
             )
         with patch.object(ci, "ptest_environment", return_value=environment):
             unchanged_environment = ci.image_validation_fingerprint(
-                self.repo, setup, self.state, changed,
+                self.repo,
+                setup,
+                self.state,
+                changed,
             )
-        with patch.object(ci, "ptest_environment", return_value={
-            "layers": {"dependency": {"revision": "b" * 40}},
-        }):
+        with patch.object(
+            ci,
+            "ptest_environment",
+            return_value={
+                "layers": {"dependency": {"revision": "b" * 40}},
+            },
+        ):
             self.assertNotEqual(
                 ci.image_validation_fingerprint(self.repo, setup, self.state, changed),
                 unchanged_environment,
@@ -730,10 +836,13 @@ class ValidationTests(unittest.TestCase):
         ):
             ci.ptests(self.repo, self.root, self.state, report)
         self.batch.assert_called_once()
-        self.assertEqual(self.batch.call_args.args[2], [
-            "meta-homeassistant-image-ptest-python3-one",
-            "meta-homeassistant-image-ptest-python3-two",
-        ])
+        self.assertEqual(
+            self.batch.call_args.args[2],
+            [
+                "meta-homeassistant-image-ptest-python3-one",
+                "meta-homeassistant-image-ptest-python3-two",
+            ],
+        )
         build.assert_not_called()
 
     def test_build_configuration_change_retests_all_saved_ptest_results(self):
@@ -762,7 +871,9 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(report["ptest_results"]["python3-one"]["status"], "failed")
         self.assertEqual(report["ptest_results"]["python3-two"]["status"], "passed")
         self.assertEqual(report["ptest_results"]["python3-one"]["revision"], report["revision"])
-        self.assertEqual(report["ptest_results"]["python3-one"]["environment"], report["ptest_environment"])
+        self.assertEqual(
+            report["ptest_results"]["python3-one"]["environment"], report["ptest_environment"]
+        )
         saved = json.loads((self.state / "run.json").read_text())["ptest_results"]
         self.assertEqual(saved, report["ptest_results"])
 
@@ -807,7 +918,9 @@ class ValidationTests(unittest.TestCase):
 
         first["results"] = {"prepare": "passed", "ptests": "failed", "image": "passed"}
         ci.finish(self.repo, self.state, first)
-        self.assertEqual(json.loads(ci.baseline_path(self.state).read_text())["revision"], self.initial)
+        self.assertEqual(
+            json.loads(ci.baseline_path(self.state).read_text())["revision"], self.initial
+        )
 
         self.commit("README.md", "later change")
         ci.make_plan(self.repo, self.state)
@@ -837,9 +950,12 @@ class ValidationTests(unittest.TestCase):
         with patch.object(ci, "get_variable", return_value="python3-one python3-two"):
             ci.ptests(self.repo, self.root, self.state, report)
         self.assertEqual(report["selected_ptests"], ["python3-one"])
-        self.assertEqual(self.batch.call_args.args[2], [
-            "meta-homeassistant-image-ptest-python3-one",
-        ])
+        self.assertEqual(
+            self.batch.call_args.args[2],
+            [
+                "meta-homeassistant-image-ptest-python3-one",
+            ],
+        )
         self.batch.assert_called_once()
 
     def test_empty_enabled_list_is_an_error(self):
@@ -856,7 +972,8 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(report["ptest_results"]["python3-one"]["status"], "pending")
         self.assertEqual(report["ptest_results"]["python3-two"]["status"], "passed")
         self.assertEqual(
-            json.loads((self.state / "run.json").read_text())["ptest_results"], report["ptest_results"],
+            json.loads((self.state / "run.json").read_text())["ptest_results"],
+            report["ptest_results"],
         )
 
     def test_non_test_task_failure_is_not_hidden_by_passing_tests(self):
@@ -872,7 +989,9 @@ class ValidationTests(unittest.TestCase):
         with patch.object(ci, "get_variable", return_value="python3-one"):
             with self.assertRaisesRegex(RuntimeError, "Invalid ptest task result"):
                 ci.ptests(
-                    self.repo, self.root, self.state,
+                    self.repo,
+                    self.root,
+                    self.state,
                     self.report(baseline_ptests=[], ptest_results={}),
                 )
 
@@ -886,11 +1005,21 @@ class ValidationTests(unittest.TestCase):
         def run_batch(repo, setup, selected, directory):
             directories.append(directory)
             self.assertFalse((directory / targets[0]).exists())
-            with patch.object(ci.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run:
+            with patch.object(
+                ci.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)
+            ) as run:
                 status = RUN_PTEST_BATCH(repo, setup, selected, directory)
-            self.assertEqual(run.call_args.args[0][-7:], [
-                "bitbake", "-q", "-k", "-R", str(directory / "results.conf"), *targets,
-            ])
+            self.assertEqual(
+                run.call_args.args[0][-7:],
+                [
+                    "bitbake",
+                    "-q",
+                    "-k",
+                    "-R",
+                    str(directory / "results.conf"),
+                    *targets,
+                ],
+            )
             self.assertFalse(run.call_args.kwargs["check"])
             self.assertNotIn("stdout", run.call_args.kwargs)
             configuration = (directory / "results.conf").read_text()
@@ -908,7 +1037,9 @@ class ValidationTests(unittest.TestCase):
             for _ in range(2):
                 self.environment_inputs = {**self.environment_inputs, "batch": len(directories)}
                 ci.ptests(
-                    self.repo, self.root, self.state,
+                    self.repo,
+                    self.root,
+                    self.state,
                     self.report(baseline_ptests=[], ptest_results={}),
                 )
         self.assertEqual(len(set(directories)), 2)
@@ -941,10 +1072,14 @@ class ValidationTests(unittest.TestCase):
                 f"ERROR: {target}-1.0 do_testimage: {target} - FAILED - also check logs\n"
                 f"NOTE: recipe {target}-1.0: task do_testimage: Succeeded\n"
             )
-            (directory / f"{target}.passed.json").write_text(json.dumps({
-                "status": "passed",
-                "logfile": str(logfile),
-            }))
+            (directory / f"{target}.passed.json").write_text(
+                json.dumps(
+                    {
+                        "status": "passed",
+                        "logfile": str(logfile),
+                    }
+                )
+            )
             return subprocess.CompletedProcess(args[0], 0)
 
         directory = self.root / "ptest-batch"
@@ -956,18 +1091,24 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual((directory / target).read_text(), "failed")
 
     def test_image_baseline_advances_independently_of_pending_ptests(self):
-        report = self.report(enabled_ptests=["python3-one"], ptest_results={
-            "python3-one": {"fingerprint": "current", "status": "failed"},
-        })
+        report = self.report(
+            enabled_ptests=["python3-one"],
+            ptest_results={
+                "python3-one": {"fingerprint": "current", "status": "failed"},
+            },
+        )
         summary_path = self.root / "step-summary.md"
         report_path = self.root / "ci-validation-report.md"
         for results in ({}, {"prepare": "passed", "image": "failed"}):
             report["results"] = results
             summary_path.write_text("")
-            with patch.dict(os.environ, {
-                "GITHUB_STEP_SUMMARY": str(summary_path),
-                "CI_REPORT_PATH": str(report_path),
-            }):
+            with patch.dict(
+                os.environ,
+                {
+                    "GITHUB_STEP_SUMMARY": str(summary_path),
+                    "CI_REPORT_PATH": str(report_path),
+                },
+            ):
                 with self.assertRaisesRegex(RuntimeError, "image baseline unchanged"):
                     ci.finish(self.repo, self.state, report)
             self.assertEqual(report_path.read_text(), summary_path.read_text())
@@ -975,19 +1116,26 @@ class ValidationTests(unittest.TestCase):
             self.assertFalse(ci.baseline_path(self.state).exists())
         report["results"] = {"prepare": "passed", "ptests": "failed", "image": "passed"}
         report["results"]["integrations"] = "failed"
-        with patch.dict(os.environ, {
-            "GITHUB_STEP_SUMMARY": str(summary_path),
-            "CI_REPORT_PATH": str(report_path),
-        }):
+        with patch.dict(
+            os.environ,
+            {
+                "GITHUB_STEP_SUMMARY": str(summary_path),
+                "CI_REPORT_PATH": str(report_path),
+            },
+        ):
             ci.finish(self.repo, self.state, report)
         saved = json.loads(ci.baseline_path(self.state).read_text())
         self.assertEqual(saved["revision"], self.initial)
         self.assertEqual(saved["ptest_results"]["python3-one"]["status"], "failed")
 
     def test_summary_highlights_failed_dependency_and_full_image_ptests(self):
-        report = self.report(results={
-            "prepare": "passed", "ptests": "failed", "image": "failed",
-        })
+        report = self.report(
+            results={
+                "prepare": "passed",
+                "ptests": "failed",
+                "image": "failed",
+            }
+        )
         report["image_validation"] = {"status": "running"}
         report["ptest_results"] = {
             "python3-one": {"status": "passed"},
@@ -1001,7 +1149,10 @@ class ValidationTests(unittest.TestCase):
             "| `core-image-homeassistant-full` image and runtime tests | **FAILED** |",
             summary,
         )
-        self.assertIn("| Dependency ptests (`meta-homeassistant-image-ptest-*`) | **FAILED** (1 failed, 1 pending) |", summary)
+        self.assertIn(
+            "| Dependency ptests (`meta-homeassistant-image-ptest-*`) | **FAILED** (1 failed, 1 pending) |",
+            summary,
+        )
         self.assertIn("> **Failed dependency ptests (1):** `python3-two`", summary)
         self.assertIn("> **Dependency ptests without a result (1):** `python3-three`", summary)
         self.assertIn("| `python3-two` | **FAILED** |", summary)
@@ -1030,7 +1181,9 @@ class ValidationTests(unittest.TestCase):
             ci.execute("image", self.repo, self.state)
         self.assertEqual(build.call_args.args[2], ci.TARGET)
         saved = json.loads((self.state / "run.json").read_text())
-        self.assertEqual(saved["results"], {"prepare": "passed", "ptests": "failed", "image": "passed"})
+        self.assertEqual(
+            saved["results"], {"prepare": "passed", "ptests": "failed", "image": "passed"}
+        )
         ci.release(self.state)
 
     def test_failed_build_is_recorded_before_execution(self):
@@ -1042,7 +1195,9 @@ class ValidationTests(unittest.TestCase):
         ):
             with self.assertRaises(subprocess.CalledProcessError):
                 ci.execute("image", self.repo, self.state)
-        self.assertEqual(json.loads((self.state / "run.json").read_text())["results"]["image"], "failed")
+        self.assertEqual(
+            json.loads((self.state / "run.json").read_text())["results"]["image"], "failed"
+        )
         self.assertFalse((self.state / "image-validation-cache").exists())
         ci.release(self.state)
 
@@ -1056,13 +1211,18 @@ class ValidationTests(unittest.TestCase):
                 directory = Path(command[command.index("-R") + 1]).parent
                 logfile = directory / "log.do_testimage"
                 summary = (
-                    "OK - All required tests passed" if outcome == "passed"
+                    "OK - All required tests passed"
+                    if outcome == "passed"
                     else "FAIL - Required tests failed"
                 )
                 logfile.write_text(f"{ci.TARGET} - {summary}\n")
-                ci.write_json(directory / f"{ci.TARGET}.passed.json", {
-                    "status": "passed", "logfile": str(logfile),
-                })
+                ci.write_json(
+                    directory / f"{ci.TARGET}.passed.json",
+                    {
+                        "status": "passed",
+                        "logfile": str(logfile),
+                    },
+                )
             return subprocess.CompletedProcess(command, 0)
 
         for index, outcome in enumerate(("missing", "failed", "passed")):
@@ -1077,12 +1237,16 @@ class ValidationTests(unittest.TestCase):
                     if outcome == "passed":
                         ci.execute("image", self.repo, self.state)
                     else:
-                        with self.assertRaisesRegex(RuntimeError, "Full-image testimage did not pass"):
+                        with self.assertRaisesRegex(
+                            RuntimeError, "Full-image testimage did not pass"
+                        ):
                             ci.execute("image", self.repo, self.state)
                 cached = ci.image_validation_cache_path(self.state, report["scope"], fingerprint)
                 self.assertEqual(cached.exists(), outcome == "passed")
                 saved = json.loads((self.state / "run.json").read_text())
-                self.assertEqual(saved["results"]["image"], "passed" if outcome == "passed" else "failed")
+                self.assertEqual(
+                    saved["results"]["image"], "passed" if outcome == "passed" else "failed"
+                )
         ci.release(self.state)
 
     def test_successful_full_image_validation_is_reused_for_matching_inputs(self):
@@ -1096,7 +1260,9 @@ class ValidationTests(unittest.TestCase):
         ):
             ci.execute("image", self.repo, self.state)
             build.assert_called_once_with(
-                self.repo, self.state / "bitbake-builds" / ci.CONFIGURATION, ci.TARGET,
+                self.repo,
+                self.state / "bitbake-builds" / ci.CONFIGURATION,
+                ci.TARGET,
             )
             cache = ci.image_validation_cache_path(self.state, report["scope"], fingerprint)
             self.assertEqual(json.loads(cache.read_text())["status"], "passed")
@@ -1125,12 +1291,18 @@ class ValidationTests(unittest.TestCase):
         ci.acquire(self.state, timeout=0)
         directory = self.repo / "configurations"
         directory.mkdir()
-        (directory / "homeassistant.conf.json").write_text(json.dumps({
-            "sources": {},
-            "bitbake-setup": {"configurations": [
-                {"name": ci.CONFIGURATION, "oe-fragments": ["machine/qemux86-64"]},
-            ]},
-        }))
+        (directory / "homeassistant.conf.json").write_text(
+            json.dumps(
+                {
+                    "sources": {},
+                    "bitbake-setup": {
+                        "configurations": [
+                            {"name": ci.CONFIGURATION, "oe-fragments": ["machine/qemux86-64"]},
+                        ]
+                    },
+                }
+            )
+        )
         setup = self.state / "bitbake-builds" / ci.CONFIGURATION
         baseline = self.baseline()
         ci.baseline_path(self.state).parent.mkdir()
@@ -1164,37 +1336,60 @@ class ValidationTests(unittest.TestCase):
             self.assertIn("update", command.call_args.args[0])
             self.assertEqual(
                 command.call_args.args[0][-5:],
-                ["--setup-dir", str(setup), "--update-bb-conf", "yes",
-                 "--rebase-conflicts-strategy=backup"],
+                [
+                    "--setup-dir",
+                    str(setup),
+                    "--update-bb-conf",
+                    "yes",
+                    "--rebase-conflicts-strategy=backup",
+                ],
             )
             (setup / "build/init-build-env").unlink()
             with self.assertRaisesRegex(RuntimeError, "wrapper is incomplete"):
                 ci.prepare(self.repo, self.state, self.root / "bootstrap")
         config = json.loads((self.state / "configuration.conf.json").read_text())
         self.assertEqual(config["sources"]["meta-homeassistant"]["local"]["path"], str(self.repo))
-        self.assertEqual(config["bitbake-setup"]["configurations"][0]["oe-fragments"],
-                         ["machine/qemux86-64", *ci.TEST_FRAGMENTS])
+        self.assertEqual(
+            config["bitbake-setup"]["configurations"][0]["oe-fragments"],
+            ["machine/qemux86-64", *ci.TEST_FRAGMENTS],
+        )
         self.assertEqual(ci.TEST_FRAGMENTS, ("homeassistant/enable-testing-base",))
         self.assertIn('INHERIT += "rm_work"', (setup.parent / "site.conf").read_text())
         self.assertIn('INHERIT:remove = "create-spdx"', (setup.parent / "site.conf").read_text())
-        self.assertIn('TEST_LOG_DIR = "${TOPDIR}/ci-test-logs/${PN}"',
-                      (setup.parent / "site.conf").read_text())
+        self.assertIn(
+            'TEST_LOG_DIR = "${TOPDIR}/ci-test-logs/${PN}"',
+            (setup.parent / "site.conf").read_text(),
+        )
         self.assertEqual(json.loads(ci.baseline_path(self.state).read_text()), baseline)
-        self.assertEqual(json.loads((self.state / "ptest-cache/preserved.json").read_text()), ptest_results)
+        self.assertEqual(
+            json.loads((self.state / "ptest-cache/preserved.json").read_text()), ptest_results
+        )
         self.assertEqual(json.loads((self.state / "run.json").read_text()), report)
 
     def test_prepare_updates_existing_checkout_and_verifies_exact_pin(self):
         ci.acquire(self.state, timeout=0)
         directory = self.repo / "configurations"
         directory.mkdir()
-        (directory / "homeassistant.conf.json").write_text(json.dumps({
-            "sources": {"dependency": {"git-remote": {
-                "uri": str(self.repo), "branch": "main", "rev": self.initial,
-            }}},
-            "bitbake-setup": {"configurations": [
-                {"name": ci.CONFIGURATION, "oe-fragments": []},
-            ]},
-        }))
+        (directory / "homeassistant.conf.json").write_text(
+            json.dumps(
+                {
+                    "sources": {
+                        "dependency": {
+                            "git-remote": {
+                                "uri": str(self.repo),
+                                "branch": "main",
+                                "rev": self.initial,
+                            }
+                        }
+                    },
+                    "bitbake-setup": {
+                        "configurations": [
+                            {"name": ci.CONFIGURATION, "oe-fragments": []},
+                        ]
+                    },
+                }
+            )
+        )
         newer = self.commit("fork-file", "fork changes")
         setup = self.state / "bitbake-builds" / ci.CONFIGURATION
         (setup / "build").mkdir(parents=True, exist_ok=True)
@@ -1210,12 +1405,18 @@ class ValidationTests(unittest.TestCase):
         (setup / "build/conf/local.conf").write_text('MACHINE = "qemux86-64"\n')
         (setup / "build/conf/bblayers.conf").write_text(f'BBLAYERS = "{layer}"\n')
         resolved_path = setup / "config/sources-fixed-revisions.json"
-        resolved = {"sources": {
-            "dependency": {"git-remote": {
-                "uri": str(self.repo), "branch": "main", "rev": newer,
-            }},
-            "rolling-dependency": {"git-remote": {"rev": newer}},
-        }}
+        resolved = {
+            "sources": {
+                "dependency": {
+                    "git-remote": {
+                        "uri": str(self.repo),
+                        "branch": "main",
+                        "rev": newer,
+                    }
+                },
+                "rolling-dependency": {"git-remote": {"rev": newer}},
+            }
+        }
         ci.write_json(resolved_path, resolved)
 
         def update(command, **kwargs):
@@ -1223,8 +1424,10 @@ class ValidationTests(unittest.TestCase):
                 return REAL_RUN(command, **kwargs)
             self.assertIn("update", command)
             self.assertIn(str(setup), command)
-            REAL_RUN(["git", "-C", str(layer), "checkout", "--quiet",
-                      "--detach", self.initial], check=True)
+            REAL_RUN(
+                ["git", "-C", str(layer), "checkout", "--quiet", "--detach", self.initial],
+                check=True,
+            )
             return subprocess.CompletedProcess(command, 0)
 
         with patch.object(ci.subprocess, "run", side_effect=update):
@@ -1236,7 +1439,9 @@ class ValidationTests(unittest.TestCase):
             self.initial,
         )
         self.assertEqual(
-            PTEST_ENVIRONMENT(self.repo, setup, self.state, newer)["layers"]["dependency"]["revision"],
+            PTEST_ENVIRONMENT(self.repo, setup, self.state, newer)["layers"]["dependency"][
+                "revision"
+            ],
             self.initial,
         )
         with patch.object(ci, "ptest_environment", side_effect=PTEST_ENVIRONMENT):
@@ -1294,14 +1499,20 @@ class ValidationTests(unittest.TestCase):
         directory.mkdir()
         config = {
             "sources": {
-                name: {"git-remote": {
-                    "uri": str(self.repo), "branch": "main", "rev": revision,
-                }}
+                name: {
+                    "git-remote": {
+                        "uri": str(self.repo),
+                        "branch": "main",
+                        "rev": revision,
+                    }
+                }
                 for name, revision in (("dependency", self.initial), ("rolling", "main"))
             },
-            "bitbake-setup": {"configurations": [
-                {"name": ci.CONFIGURATION, "oe-fragments": []},
-            ]},
+            "bitbake-setup": {
+                "configurations": [
+                    {"name": ci.CONFIGURATION, "oe-fragments": []},
+                ]
+            },
         }
         setup = self.state / "bitbake-builds" / ci.CONFIGURATION
         (setup / "build/conf").mkdir(parents=True)
@@ -1310,16 +1521,20 @@ class ValidationTests(unittest.TestCase):
         (setup / "build/conf/bblayers.conf").write_text(f'BBLAYERS = "{setup}/layers"\n')
         (setup / "config").mkdir()
         (setup / "config/config-upstream.json").write_text("{}")
-        ci.write_json(setup / "config/sources-fixed-revisions.json", {
-            "sources": {
-                name: {"git-remote": {"rev": self.initial}}
-                for name in config["sources"]
+        ci.write_json(
+            setup / "config/sources-fixed-revisions.json",
+            {
+                "sources": {
+                    name: {"git-remote": {"rev": self.initial}} for name in config["sources"]
+                },
             },
-        })
+        )
         (setup / "layers").mkdir()
         for name in config["sources"]:
-            REAL_RUN(["git", "clone", "--quiet", str(self.repo), str(setup / "layers" / name)],
-                     check=True)
+            REAL_RUN(
+                ["git", "clone", "--quiet", str(self.repo), str(setup / "layers" / name)],
+                check=True,
+            )
         (setup / "layers/meta-homeassistant").symlink_to(self.repo)
         fork = self.root / "fork"
         REAL_RUN(["git", "clone", "--quiet", str(self.repo), str(fork)], check=True)
@@ -1340,7 +1555,9 @@ class ValidationTests(unittest.TestCase):
                 for name, source in config["sources"].items():
                     source["git-remote"]["uri"] = str(remote)
                     if index == 1:
-                        planner.git(setup / "layers" / name, "remote", "set-url", "origin", str(fork))
+                        planner.git(
+                            setup / "layers" / name, "remote", "set-url", "origin", str(fork)
+                        )
                 ci.write_json(directory / "homeassistant.conf.json", config)
                 ci.prepare(self.repo, self.state, self.root / "bootstrap")
                 report = self.report(ptest_results={})
@@ -1361,12 +1578,17 @@ class ValidationTests(unittest.TestCase):
         ci.acquire(self.state, timeout=0)
         directory = self.repo / "configurations"
         directory.mkdir()
-        ci.write_json(directory / "homeassistant.conf.json", {
-            "sources": {},
-            "bitbake-setup": {"configurations": [
-                {"name": ci.CONFIGURATION, "oe-fragments": []},
-            ]},
-        })
+        ci.write_json(
+            directory / "homeassistant.conf.json",
+            {
+                "sources": {},
+                "bitbake-setup": {
+                    "configurations": [
+                        {"name": ci.CONFIGURATION, "oe-fragments": []},
+                    ]
+                },
+            },
+        )
         setup = self.state / "bitbake-builds" / ci.CONFIGURATION
         (setup / "build").mkdir(parents=True)
         (setup / "build/init-build-env").touch()
@@ -1385,8 +1607,7 @@ class ValidationTests(unittest.TestCase):
         setup = self.root / "wrapper with spaces"
         (setup / "build").mkdir(parents=True)
         (setup / "build/init-build-env").write_text(
-            'set -- replaced ignored\n'
-            + self.bitbake_testimage_stub(self.root / "build-commands")
+            "set -- replaced ignored\n" + self.bitbake_testimage_stub(self.root / "build-commands")
         )
         ci.validate(self.repo, setup, ci.TARGET)
         with patch.object(ci.subprocess, "run", wraps=REAL_RUN) as run:
@@ -1400,11 +1621,13 @@ class ValidationTests(unittest.TestCase):
         (setup / "build").mkdir(parents=True)
         (setup / "build/init-build-env").write_text(
             'echo "Build environment ready"\n'
-            'set -- replaced\n'
+            "set -- replaced\n"
             'bitbake-getvar() { printf "python3-one python3-two\\n"; }\n'
         )
         self.assertEqual(
-            ci.get_variable(self.repo, setup, "meta-homeassistant-image-ptest", "PTESTS_META_HOMEASSISTANT"),
+            ci.get_variable(
+                self.repo, setup, "meta-homeassistant-image-ptest", "PTESTS_META_HOMEASSISTANT"
+            ),
             "python3-one python3-two",
         )
 
@@ -1417,13 +1640,17 @@ class ValidationTests(unittest.TestCase):
         stderr = io.StringIO()
 
         def query(*args):
-            ci.get_variable(self.repo, setup, "meta-homeassistant-image-ptest",
-                            "PTESTS_META_HOMEASSISTANT")
+            ci.get_variable(
+                self.repo, setup, "meta-homeassistant-image-ptest", "PTESTS_META_HOMEASSISTANT"
+            )
 
-        with patch.object(ci, "execute", side_effect=query), \
-                patch.object(sys, "argv", ["ci-validate.py", "ptests",
-                                          "--state-root", str(self.state)]), \
-                contextlib.redirect_stderr(stderr):
+        with (
+            patch.object(ci, "execute", side_effect=query),
+            patch.object(
+                sys, "argv", ["ci-validate.py", "ptests", "--state-root", str(self.state)]
+            ),
+            contextlib.redirect_stderr(stderr),
+        ):
             with self.assertRaises(SystemExit) as error:
                 ci.main()
         self.assertEqual(error.exception.code, 1)
@@ -1434,10 +1661,11 @@ class ValidationTests(unittest.TestCase):
         setup = self.state / "bitbake-builds" / ci.CONFIGURATION
         (setup / "build").mkdir(parents=True)
         commands = self.root / "build-commands"
+
         def initialize_wrapper(repo, state, bootstrap):
             (setup / "build").mkdir(parents=True, exist_ok=True)
             (setup / "build/init-build-env").write_text(
-                'set -- changed-by-wrapper\n'
+                "set -- changed-by-wrapper\n"
                 'bitbake-getvar() { printf "python3-one python3-two\\n"; }\n'
                 + self.bitbake_testimage_stub(commands)
             )
@@ -1464,19 +1692,23 @@ class ValidationTests(unittest.TestCase):
                 finally:
                     ci.execute("release", self.repo, self.state)
                 self.assertTrue(ci.baseline_path(self.state).is_file())
-        self.assertEqual(commands.read_text().splitlines(), [
-            ci.TARGET,
-        ])
+        self.assertEqual(
+            commands.read_text().splitlines(),
+            [
+                ci.TARGET,
+            ],
+        )
         self.batch.assert_called_once()
         self.assertEqual(len(list((self.state / "baselines").glob("*.json"))), 2)
         self.assertFalse((self.state / "build.lock").exists())
 
-
     def test_workflow_independent_required_steps_and_unconditional_release(self):
-        workflow = (Path(__file__).resolve().parents[2] / ".gitea/workflows/build-HA.yaml").read_text()
+        workflow = (
+            Path(__file__).resolve().parents[3] / ".gitea/workflows/build-HA.yaml"
+        ).read_text()
         for stage in ("acquire", "plan", "prepare", "ptests", "image", "finish", "release"):
-            self.assertIn(f"ci-validate.py {stage} ", workflow)
-        self.assertNotIn("ci-validate.py cleanup ", workflow)
+            self.assertIn(f"ha-ci-validate {stage} ", workflow)
+        self.assertNotIn("ha-ci-validate cleanup ", workflow)
         self.assertIn("!cancelled() && steps.prepare.outcome == 'success'", workflow)
         self.assertIn("- name: Release shared build\n        if: always()", workflow)
         self.assertIn("uses: actions/upload-artifact@v4", workflow)
@@ -1487,7 +1719,7 @@ class ValidationTests(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("HA_CI_BITBAKE"), "Set HA_CI_BITBAKE to test real signatures")
 class BitBakeSignatureTests(unittest.TestCase):
     def test_dependency_changes_propagate_without_executing_tasks(self):
-        repo = Path(__file__).resolve().parents[2]
+        repo = Path(__file__).resolve().parents[3]
         bitbake = Path(os.environ["HA_CI_BITBAKE"]).resolve()
         with tempfile.TemporaryDirectory(prefix="ha-ci-bitbake-test-") as temporary:
             setup = Path(temporary)
@@ -1497,11 +1729,12 @@ class BitBakeSignatureTests(unittest.TestCase):
             recipes = build / "recipes"
             recipes.mkdir()
             (build / "init-build-env").write_text(
-                f'export BBPATH={shlex.quote(str(build) + ":" + str(repo))}\n'
+                f"export BBPATH={shlex.quote(str(build) + ':' + str(repo))}\n"
                 f'export PATH={shlex.quote(str(bitbake.parent))}:"$PATH"\n'
-                f'cd {shlex.quote(str(build))}\n'
+                f"cd {shlex.quote(str(build))}\n"
             )
-            (build / "conf/bitbake.conf").write_text(textwrap.dedent("""\
+            (build / "conf/bitbake.conf").write_text(
+                textwrap.dedent("""\
                 BBFILES = "${TOPDIR}/recipes/*.bb"
                 CACHE = "${TOPDIR}/cache"
                 TMPDIR = "${TOPDIR}/tmp"
@@ -1517,8 +1750,10 @@ class BitBakeSignatureTests(unittest.TestCase):
                 BB_NUMBER_PARSE_THREADS = "1"
                 BB_BASEHASH_IGNORE_VARS = "TOPDIR TMPDIR FILE BB_CURRENTTASK"
                 export PATH
-                """))
-            (build / "classes/base.bbclass").write_text(textwrap.dedent("""\
+                """)
+            )
+            (build / "classes/base.bbclass").write_text(
+                textwrap.dedent("""\
                 python do_package() {
                     bb.fatal("Signature scans must not execute tasks: " + d.getVar("VALUE"))
                 }
@@ -1535,7 +1770,8 @@ class BitBakeSignatureTests(unittest.TestCase):
                 }
                 do_testimage[nostamp] = "1"
                 addtask testimage after do_image_complete
-                """))
+                """)
+            )
             (recipes / "a.inc").write_text('VALUE = "original"\n')
             (recipes / "source.patch").write_text("original patch\n")
             (recipes / "a.bb").write_text(

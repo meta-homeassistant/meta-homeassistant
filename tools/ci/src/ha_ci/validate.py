@@ -3,26 +3,23 @@
 
 import argparse
 import hashlib
-import importlib
 import json
 import os
 import platform
-from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
 
+from . import plan as planner
 
-planner = importlib.import_module("ci-plan")
 CONFIGURATION = "homeassistant-x86"
 TARGET = "core-image-homeassistant-full"
 PTEST_VALIDATION_CACHE_VERSION = 3
 IMAGE_VALIDATION_CACHE_VERSION = 2
-TEST_FRAGMENTS = (
-    "homeassistant/enable-testing-base",
-)
+TEST_FRAGMENTS = ("homeassistant/enable-testing-base",)
 
 
 def write_json(path: Path, value: dict) -> None:
@@ -40,10 +37,13 @@ def write_json(path: Path, value: dict) -> None:
 
 
 def owner() -> str:
-    return json.dumps([
-        os.environ["CI_REPOSITORY"], os.environ["CI_RUN_ID"],
-        os.environ.get("CI_RUN_ATTEMPT", "1"),
-    ])
+    return json.dumps(
+        [
+            os.environ["CI_REPOSITORY"],
+            os.environ["CI_RUN_ID"],
+            os.environ.get("CI_RUN_ATTEMPT", "1"),
+        ]
+    )
 
 
 def acquire(state: Path, timeout: float = 21600) -> None:
@@ -105,8 +105,7 @@ def prepare(repo: Path, state: Path, bootstrap: Path) -> Path:
     config = json.loads((repo / "configurations/homeassistant.conf.json").read_text())
     config["sources"]["meta-homeassistant"] = {"local": {"path": str(repo)}}
     selected = next(
-        item for item in config["bitbake-setup"]["configurations"]
-        if item["name"] == CONFIGURATION
+        item for item in config["bitbake-setup"]["configurations"] if item["name"] == CONFIGURATION
     )
     for fragment in TEST_FRAGMENTS:
         if fragment not in selected["oe-fragments"]:
@@ -127,32 +126,50 @@ def prepare(repo: Path, state: Path, bootstrap: Path) -> Path:
     pinned_layers = {
         name: source
         for name, source in config["sources"].items()
-        if "git-remote" in source
-        and re.fullmatch(r"[0-9a-fA-F]{40}", source["git-remote"]["rev"])
+        if "git-remote" in source and re.fullmatch(r"[0-9a-fA-F]{40}", source["git-remote"]["rev"])
     }
     command = [
         str(bootstrap / "bin/bitbake-setup"),
-        "--setting", "default", "top-dir-prefix", str(state),
-        "--setting", "default", "dl-dir", "/cache/downloads/",
+        "--setting",
+        "default",
+        "top-dir-prefix",
+        str(state),
+        "--setting",
+        "default",
+        "dl-dir",
+        "/cache/downloads/",
     ]
     if setup.is_symlink():
         raise RuntimeError(f"Refusing to update symlink wrapper {setup}")
     if setup.exists():
         if not setup.is_dir():
             raise RuntimeError(f"Refusing to update non-directory wrapper {setup}")
-        if not (setup / "build/init-build-env").is_file() or not (
-            setup / "config/config-upstream.json"
-        ).is_file():
+        if (
+            not (setup / "build/init-build-env").is_file()
+            or not (setup / "config/config-upstream.json").is_file()
+        ):
             raise RuntimeError(f"Existing build wrapper is incomplete: {setup}")
-        command.extend([
-            "update", "--setup-dir", str(setup), "--update-bb-conf", "yes",
-            "--rebase-conflicts-strategy=backup",
-        ])
+        command.extend(
+            [
+                "update",
+                "--setup-dir",
+                str(setup),
+                "--update-bb-conf",
+                "yes",
+                "--rebase-conflicts-strategy=backup",
+            ]
+        )
     else:
-        command.extend([
-            "init", "--non-interactive", "--setup-dir-name", CONFIGURATION,
-            str(config_path), CONFIGURATION,
-        ])
+        command.extend(
+            [
+                "init",
+                "--non-interactive",
+                "--setup-dir-name",
+                CONFIGURATION,
+                str(config_path),
+                CONFIGURATION,
+            ]
+        )
     subprocess.run(command, cwd=repo, check=True)
     if not (setup / "build/init-build-env").is_file():
         raise RuntimeError("Build configuration setup did not create an environment")
@@ -171,7 +188,8 @@ def prepare(repo: Path, state: Path, bootstrap: Path) -> Path:
             )
             subprocess.run(
                 ["git", "-C", str(layer), "checkout", "--detach", revision],
-                cwd=repo, check=True,
+                cwd=repo,
+                check=True,
             )
             actual = planner.git(layer, "rev-parse", "HEAD")
         if actual.lower() != revision.lower():
@@ -192,7 +210,8 @@ def prepare(repo: Path, state: Path, bootstrap: Path) -> Path:
             print(f"Restoring configured origin for {name}: {uri}", flush=True)
             subprocess.run(
                 ["git", "-C", str(layer), "remote", "set-url", "origin", uri],
-                cwd=repo, check=True,
+                cwd=repo,
+                check=True,
             )
     if resolved_changed:
         write_json(resolved_path, resolved)
@@ -203,17 +222,21 @@ def prepare(repo: Path, state: Path, bootstrap: Path) -> Path:
 def build_command(setup: Path, arguments: list[str]) -> list[str]:
     # init-build-env may replace the shell's positional arguments.
     return [
-        "bash", "-c",
+        "bash",
+        "-c",
         'set -eo pipefail; readonly ci_env="$1"; shift; '
         'readonly -a ci_command=("$@"); source "$ci_env" >&2; "${ci_command[@]}"',
-        "ci-validate", str(setup / "build/init-build-env"), *arguments,
+        "ci-validate",
+        str(setup / "build/init-build-env"),
+        *arguments,
     ]
 
 
 def get_variable(repo: Path, setup: Path, recipe: str, name: str) -> str:
     return subprocess.check_output(
         build_command(setup, ["bitbake-getvar", "-r", recipe, "--value", name]),
-        cwd=repo, text=True,
+        cwd=repo,
+        text=True,
     ).strip()
 
 
@@ -240,12 +263,17 @@ def testimage_status_from_log(target: str, logfile: str) -> str:
 
 
 def run_testimage_batch(
-    repo: Path, setup: Path, targets: list[str], directory: Path, *, keep_going: bool = False,
+    repo: Path,
+    setup: Path,
+    targets: list[str],
+    directory: Path,
+    *,
+    keep_going: bool = False,
 ) -> int:
     configuration = directory / "results.conf"
     configuration.write_text(
-        f'HA_CI_PTEST_RESULTS = {json.dumps(str(directory))}\n'
-        f'BBPATH:prepend = {json.dumps(str(directory) + ":")}\n'
+        f"HA_CI_PTEST_RESULTS = {json.dumps(str(directory))}\n"
+        f"BBPATH:prepend = {json.dumps(str(directory) + ':')}\n"
         'INHERIT += "ha-ci-ptest-results"\n'
     )
     classes = directory / "classes"
@@ -265,14 +293,15 @@ python ha_ci_ptest_result() {
     temporary.write_text(json.dumps({"status": status, "logfile": e.logfile}))
     temporary.replace(path)
 }
-"""
-    )
+""")
     arguments = ["bitbake", "-q"]
     if keep_going:
         arguments.append("-k")
     arguments.extend(["-R", str(configuration), *targets])
     result = subprocess.run(
-        build_command(setup, arguments), cwd=repo, check=not keep_going,
+        build_command(setup, arguments),
+        cwd=repo,
+        check=not keep_going,
     )
     for target in targets:
         failed = directory / f"{target}.failed.json"
@@ -283,7 +312,9 @@ python ha_ci_ptest_result() {
             try:
                 event = json.loads(succeeded.read_text())
             except (OSError, json.JSONDecodeError) as error:
-                raise RuntimeError(f"Cannot read testimage event result for {target}: {error}") from error
+                raise RuntimeError(
+                    f"Cannot read testimage event result for {target}: {error}"
+                ) from error
             if (
                 not isinstance(event, dict)
                 or event.get("status") != "passed"
@@ -306,9 +337,9 @@ def configuration_inputs(repo: Path, setup: Path, directories: tuple[Path, ...])
     for directory in directories:
         for path in sorted(directory.rglob("*")):
             if path.is_file() and ".git" not in path.relative_to(directory).parts:
-                inputs[str(path.relative_to(setup))] = path.read_text().replace(
-                    str(setup), "${SETUP}"
-                ).replace(str(repo), "${REPO}")
+                inputs[str(path.relative_to(setup))] = (
+                    path.read_text().replace(str(setup), "${SETUP}").replace(str(repo), "${REPO}")
+                )
     return inputs
 
 
@@ -320,7 +351,9 @@ def ptest_environment(repo: Path, setup: Path, state: Path, revision: str) -> di
         layer = setup / "layers" / source.get("path", name)
         actual = planner.git(layer, "rev-parse", "HEAD")
         if planner.git(layer, "status", "--porcelain", "--untracked-files=no"):
-            raise RuntimeError(f"Layer {name} has tracked modifications; cannot reuse ptest results")
+            raise RuntimeError(
+                f"Layer {name} has tracked modifications; cannot reuse ptest results"
+            )
         if name == "meta-homeassistant":
             if layer.resolve() != repo.resolve() or actual != revision:
                 raise RuntimeError("Home Assistant layer does not match the planned checkout")
@@ -329,21 +362,33 @@ def ptest_environment(repo: Path, setup: Path, state: Path, revision: str) -> di
             expected = resolved[name]["git-remote"]["rev"]
             pin = source["git-remote"]["rev"]
             if re.fullmatch(r"[0-9a-fA-F]{40}", pin) and expected.lower() != pin.lower():
-                raise RuntimeError(f"Layer {name} resolved to {expected}, expected configured pin {pin}")
+                raise RuntimeError(
+                    f"Layer {name} resolved to {expected}, expected configured pin {pin}"
+                )
             if actual.lower() != expected.lower():
-                raise RuntimeError(f"Layer {name} is at {actual}, expected resolved revision {expected}")
+                raise RuntimeError(
+                    f"Layer {name} is at {actual}, expected resolved revision {expected}"
+                )
             origin = planner.git(layer, "remote", "get-url", "origin")
             layers[name] = {"configured": source, "origin": origin, "revision": actual}
         else:
             layers[name] = {"configured": source, "revision": actual}
     objects = planner.metadata_objects(repo, revision)
     shared = {
-        name: blob for name, blob in objects.items()
-        if name.startswith((
-            "conf/", "classes/", "classes-recipe/", "classes-global/", "lib/",
-            "tests/image/",
-        ))
-        or name in ("scripts/ci-validate.py", "scripts/ci-plan.py")
+        name: blob
+        for name, blob in objects.items()
+        if name.startswith(
+            (
+                "conf/",
+                "classes/",
+                "classes-recipe/",
+                "classes-global/",
+                "lib/",
+                "tests/image/",
+                "tools/ci/",
+            )
+        )
+        or name in ("pyproject.toml", "uv.lock")
         or (
             not any(part.startswith("recipes-") for part in Path(name).parts)
             and (name.startswith("dynamic-layers/") or name.endswith((".inc", ".bbclass")))
@@ -354,16 +399,21 @@ def ptest_environment(repo: Path, setup: Path, state: Path, revision: str) -> di
         if not path.is_file():
             raise RuntimeError(f"Missing required build configuration: {path}")
     build_config = configuration_inputs(repo, setup, (setup / "build/conf",))
-    build_config["site.conf"] = (setup.parent / "site.conf").read_text().replace(
-        str(setup), "${SETUP}"
-    ).replace(str(repo), "${REPO}")
+    build_config["site.conf"] = (
+        (setup.parent / "site.conf")
+        .read_text()
+        .replace(str(setup), "${SETUP}")
+        .replace(str(repo), "${REPO}")
+    )
     selected = next(
-        item for item in config["bitbake-setup"]["configurations"]
-        if item["name"] == CONFIGURATION
+        item for item in config["bitbake-setup"]["configurations"] if item["name"] == CONFIGURATION
     )
     return {
-        "version": PTEST_VALIDATION_CACHE_VERSION, "layers": layers, "configuration": selected,
-        "build_config": build_config, "shared_metadata": shared,
+        "version": PTEST_VALIDATION_CACHE_VERSION,
+        "layers": layers,
+        "configuration": selected,
+        "build_config": build_config,
+        "shared_metadata": shared,
         "host": {
             "system": platform.system(),
             "release": platform.release(),
@@ -380,14 +430,26 @@ def image_signatures(repo: Path, setup: Path, targets: list[str]) -> dict[str, s
         configuration = directory / "signatures.conf"
         configuration.write_text(
             'INHERIT += "ha_ci_signatures"\n'
-            f'HA_CI_SIGNATURE_TARGETS = {json.dumps(" ".join(targets))}\n'
-            f'HA_CI_SIGNATURE_OUTPUT = {json.dumps(str(output))}\n'
+            f"HA_CI_SIGNATURE_TARGETS = {json.dumps(' '.join(targets))}\n"
+            f"HA_CI_SIGNATURE_OUTPUT = {json.dumps(str(output))}\n"
         )
         subprocess.run(
-            build_command(setup, [
-                "bitbake", "-q", "-R", str(configuration), "-S", "none", "-c", "testimage", *targets,
-            ]),
-            cwd=repo, check=True,
+            build_command(
+                setup,
+                [
+                    "bitbake",
+                    "-q",
+                    "-R",
+                    str(configuration),
+                    "-S",
+                    "none",
+                    "-c",
+                    "testimage",
+                    *targets,
+                ],
+            ),
+            cwd=repo,
+            check=True,
         )
         if not output.is_file():
             raise RuntimeError("BitBake did not export CI image signatures")
@@ -423,16 +485,22 @@ def ptest_cache_path(state: Path, run_scope: dict, environment_key: str) -> Path
 
 
 def image_validation_fingerprint(
-    repo: Path, setup: Path, state: Path, revision: str,
+    repo: Path,
+    setup: Path,
+    state: Path,
+    revision: str,
 ) -> str:
     environment = ptest_environment(repo, setup, state, revision)
     objects = planner.metadata_objects(repo, revision)
     image_inputs = {
-        name: blob for name, blob in objects.items()
+        name: blob
+        for name, blob in objects.items()
         if name != "README.md" and not name.startswith("docs/")
     }
     generated_config = configuration_inputs(
-        repo, setup, (setup / "build/conf", setup / "config"),
+        repo,
+        setup,
+        (setup / "build/conf", setup / "config"),
     )
     inputs = {
         "version": IMAGE_VALIDATION_CACHE_VERSION,
@@ -463,7 +531,9 @@ def reusable_image_validation(path: Path, fingerprint: str) -> dict | None:
     try:
         result = json.loads(path.read_text())
     except (OSError, json.JSONDecodeError) as error:
-        raise RuntimeError(f"Cannot read full-image validation cache entry {path}: {error}") from error
+        raise RuntimeError(
+            f"Cannot read full-image validation cache entry {path}: {error}"
+        ) from error
     if (
         not isinstance(result, dict)
         or result.get("version") != IMAGE_VALIDATION_CACHE_VERSION
@@ -497,15 +567,18 @@ def validate_image(repo: Path, setup: Path, state: Path, report: dict) -> None:
     if image_validation_fingerprint(repo, setup, state, report["revision"]) != fingerprint:
         raise RuntimeError("Build environment changed during image validation; result not cached")
     cache.parent.mkdir(parents=True, exist_ok=True)
-    write_json(cache, {
-        "version": IMAGE_VALIDATION_CACHE_VERSION,
-        "target": TARGET,
-        "fingerprint": fingerprint,
-        "status": "passed",
-        "revision": report["revision"],
-        "run": json.loads(owner()),
-        "ref": report["scope"]["ref"],
-    })
+    write_json(
+        cache,
+        {
+            "version": IMAGE_VALIDATION_CACHE_VERSION,
+            "target": TARGET,
+            "fingerprint": fingerprint,
+            "status": "passed",
+            "revision": report["revision"],
+            "run": json.loads(owner()),
+            "ref": report["scope"]["ref"],
+        },
+    )
     report["image_validation"] = {"fingerprint": fingerprint, "status": "built"}
 
 
@@ -516,7 +589,11 @@ def reusable_ptest_results(cache: Path, environment_key: str, fingerprints: dict
         if not path.is_file():
             continue
         result = json.loads(path.read_text())
-        if not isinstance(result, dict) or result.get("status") not in ("passed", "failed", "pending"):
+        if not isinstance(result, dict) or result.get("status") not in (
+            "passed",
+            "failed",
+            "pending",
+        ):
             raise RuntimeError(f"Invalid cached ptest result for {recipe}")
         if result.get("environment") != environment_key or result.get("fingerprint") != fingerprint:
             raise RuntimeError(f"Cached ptest provenance does not match its key for {recipe}")
@@ -526,9 +603,13 @@ def reusable_ptest_results(cache: Path, environment_key: str, fingerprints: dict
 
 
 def ptests(repo: Path, setup: Path, state: Path, report: dict) -> None:
-    enabled = sorted(set(get_variable(
-        repo, setup, "meta-homeassistant-image-ptest", "PTESTS_META_HOMEASSISTANT"
-    ).split()))
+    enabled = sorted(
+        set(
+            get_variable(
+                repo, setup, "meta-homeassistant-image-ptest", "PTESTS_META_HOMEASSISTANT"
+            ).split()
+        )
+    )
     if not enabled:
         raise RuntimeError("No enabled dependency ptests found; check the build configuration")
     environment = ptest_environment(repo, setup, state, report["revision"])
@@ -563,9 +644,13 @@ def ptests(repo: Path, setup: Path, state: Path, report: dict) -> None:
     report["ptest_results"] = results
     for recipe in selected:
         results[recipe] = {
-            "recipe": recipe, "fingerprint": fingerprints[recipe],
-            "environment": environment_key, "revision": report["revision"],
-            "run": json.loads(owner()), "ref": report["scope"]["ref"], "status": "pending",
+            "recipe": recipe,
+            "fingerprint": fingerprints[recipe],
+            "environment": environment_key,
+            "revision": report["revision"],
+            "run": json.loads(owner()),
+            "ref": report["scope"]["ref"],
+            "status": "pending",
         }
     write_json(state / "run.json", report)
     print(f"Selected dependency ptests: {', '.join(selected) or '(none)'}", flush=True)
@@ -576,7 +661,9 @@ def ptests(repo: Path, setup: Path, state: Path, report: dict) -> None:
             directory = Path(temporary)
             batch_status = run_ptest_batch(repo, setup, targets, directory)
             if ptest_environment(repo, setup, state, report["revision"]) != environment:
-                raise RuntimeError("Build environment changed during ptests; results cannot be reused")
+                raise RuntimeError(
+                    "Build environment changed during ptests; results cannot be reused"
+                )
             for recipe, target in zip(selected, targets):
                 result = directory / target
                 status = result.read_text() if result.is_file() else "pending"
@@ -614,16 +701,12 @@ def validation_summary(report: dict) -> str:
         image_status = "**NOT RUN**"
     ptest_results = report.get("ptest_results", {})
     failed_ptests = sorted(
-        name for name, result in ptest_results.items()
-        if result.get("status") == "failed"
+        name for name, result in ptest_results.items() if result.get("status") == "failed"
     )
     pending_ptests = sorted(
-        name for name, result in ptest_results.items()
-        if result.get("status") == "pending"
+        name for name, result in ptest_results.items() if result.get("status") == "pending"
     )
-    passed_count = sum(
-        result.get("status") == "passed" for result in ptest_results.values()
-    )
+    passed_count = sum(result.get("status") == "passed" for result in ptest_results.values())
     ptest_status = results.get("ptests", "not run").upper()
     if failed_ptests:
         ptest_status = f"**FAILED** ({len(failed_ptests)} failed"
@@ -649,50 +732,55 @@ def validation_summary(report: dict) -> str:
         "| Validation | Result |",
         "|---|---|",
         f"| Preparation | {results.get('prepare', 'not run').upper()} |",
-        (
-            "| `core-image-homeassistant-full` image and runtime tests | "
-            f"{image_status} |"
-        ),
-        (
-            "| Dependency ptests "
-            "(`meta-homeassistant-image-ptest-*`) | "
-            f"{ptest_status} |"
-        ),
+        (f"| `core-image-homeassistant-full` image and runtime tests | {image_status} |"),
+        (f"| Dependency ptests (`meta-homeassistant-image-ptest-*`) | {ptest_status} |"),
     ]
     lines.append("")
     if failed_ptests:
-        lines.extend([
-            f"> **Failed dependency ptests ({len(failed_ptests)}):** "
-            + ", ".join(f"`{name}`" for name in failed_ptests),
-            "",
-        ])
-    if pending_ptests:
-        lines.extend([
-            f"> **Dependency ptests without a result ({len(pending_ptests)}):** "
-            + ", ".join(f"`{name}`" for name in pending_ptests),
-            "",
-        ])
-    if image.get("validated_revision"):
-        lines.extend([
-            f"Full-image validation reused from `{image['validated_revision']}`.",
-            "",
-        ])
-    if ptest_results:
-        lines.extend([
-            "## Dependency ptest results",
-            "",
-        ])
-        if "reused_ptests" in report:
-            lines.extend([
-                f"Reused {len(report['reused_ptests'])} of {len(ptest_results)} results; "
-                f"selected {len(report['selected_ptests'])} images for validation.",
-                f"BitBake signature scan: {report['signature_scan_seconds']:.1f}s.",
+        lines.extend(
+            [
+                f"> **Failed dependency ptests ({len(failed_ptests)}):** "
+                + ", ".join(f"`{name}`" for name in failed_ptests),
                 "",
-            ])
-        lines.extend([
-            "| Dependency | Result |",
-            "|---|---|",
-        ])
+            ]
+        )
+    if pending_ptests:
+        lines.extend(
+            [
+                f"> **Dependency ptests without a result ({len(pending_ptests)}):** "
+                + ", ".join(f"`{name}`" for name in pending_ptests),
+                "",
+            ]
+        )
+    if image.get("validated_revision"):
+        lines.extend(
+            [
+                f"Full-image validation reused from `{image['validated_revision']}`.",
+                "",
+            ]
+        )
+    if ptest_results:
+        lines.extend(
+            [
+                "## Dependency ptest results",
+                "",
+            ]
+        )
+        if "reused_ptests" in report:
+            lines.extend(
+                [
+                    f"Reused {len(report['reused_ptests'])} of {len(ptest_results)} results; "
+                    f"selected {len(report['selected_ptests'])} images for validation.",
+                    f"BitBake signature scan: {report['signature_scan_seconds']:.1f}s.",
+                    "",
+                ]
+            )
+        lines.extend(
+            [
+                "| Dependency | Result |",
+                "|---|---|",
+            ]
+        )
         for recipe, result in sorted(ptest_results.items()):
             status = result.get("status", "unknown").upper()
             if status == "FAILED":
@@ -722,14 +810,8 @@ def finish(repo: Path, state: Path, report: dict) -> None:
         with open(summary, "a") as stream:
             stream.write(summary_content)
     results = report.get("ptest_results", {})
-    failed = [
-        recipe for recipe, result in results.items()
-        if result.get("status") == "failed"
-    ]
-    pending = [
-        recipe for recipe, result in results.items()
-        if result.get("status") == "pending"
-    ]
+    failed = [recipe for recipe, result in results.items() if result.get("status") == "failed"]
+    pending = [recipe for recipe, result in results.items() if result.get("status") == "pending"]
     print(
         f"Dependency ptests: {len(results) - len(failed) - len(pending)} passed, "
         f"{len(failed)} failed, {len(pending)} pending"
@@ -743,7 +825,9 @@ def finish(repo: Path, state: Path, report: dict) -> None:
     path = baseline_path(state)
     path.parent.mkdir(exist_ok=True)
     baseline = {
-        "policy": planner.POLICY, "scope": scope(), "revision": report["revision"],
+        "policy": planner.POLICY,
+        "scope": scope(),
+        "revision": report["revision"],
         "enabled_ptests": report.get("enabled_ptests", report.get("baseline_ptests", [])),
         "ptest_results": results,
         "ptest_environment": report.get("ptest_environment"),
@@ -780,8 +864,16 @@ def execute(stage: str, repo: Path, state: Path) -> None:
         with tempfile.TemporaryDirectory(prefix="ha-ci-bitbake-") as temporary:
             bootstrap = Path(temporary) / "bitbake"
             subprocess.run(
-                ["git", "clone", "--quiet", "--depth", "1",
-                 "https://git.openembedded.org/bitbake", str(bootstrap)], check=True,
+                [
+                    "git",
+                    "clone",
+                    "--quiet",
+                    "--depth",
+                    "1",
+                    "https://git.openembedded.org/bitbake",
+                    str(bootstrap),
+                ],
+                check=True,
             )
             prepare(repo, state, bootstrap)
     elif stage == "ptests":
@@ -801,13 +893,16 @@ def main() -> None:
     parser.add_argument("--state-root", type=Path, required=True)
     args = parser.parse_args()
     try:
-        execute(args.stage, Path(__file__).resolve().parent.parent, args.state_root.resolve())
+        execute(args.stage, Path(__file__).resolve().parents[4], args.state_root.resolve())
     except (subprocess.CalledProcessError, RuntimeError, OSError) as error:
         if isinstance(error, subprocess.CalledProcessError):
             for output in (error.stdout, error.stderr):
                 if output:
-                    print(output.decode(errors="replace") if isinstance(output, bytes) else output,
-                          file=sys.stderr, flush=True)
+                    print(
+                        output.decode(errors="replace") if isinstance(output, bytes) else output,
+                        file=sys.stderr,
+                        flush=True,
+                    )
         print(f"CI {args.stage} failed: {error}", file=sys.stderr, flush=True)
         raise SystemExit(1) from None
 

@@ -1,0 +1,13 @@
+[project]
+name = "ha-inventory"
+version = "0.1.0"
+description = "Compare Home Assistant integration requirements with layer metadata"
+requires-python = ">=3.11"
+dependencies = ["packaging==24.0"]
+
+[project.scripts]
+ha-inventory = "ha_inventory.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"

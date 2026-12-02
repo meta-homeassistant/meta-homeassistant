@@ -6,11 +6,10 @@ import importlib.util
 import io
 import json
 import os
-from pathlib import Path
 import unittest
-from unittest.mock import MagicMock, patch
 import urllib.error
-
+from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 ACTION = Path(__file__).resolve().parents[2] / ".gitea/actions/github-status/status.py"
 SPEC = importlib.util.spec_from_file_location("github_status", ACTION)
@@ -39,8 +38,14 @@ class StatusTests(unittest.TestCase):
         self.addCleanup(self.stderr_patch.__exit__, None, None, None)
 
     def assert_private_values_not_logged(self):
-        for value in ("private-token", "test/repository", "a" * 40,
-                      "private-response", "Traceback", "api.github.com"):
+        for value in (
+            "private-token",
+            "test/repository",
+            "a" * 40,
+            "private-response",
+            "Traceback",
+            "api.github.com",
+        ):
             self.assertNotIn(value, self.output.getvalue())
 
     def test_success_never_reads_or_prints_response_body(self):
@@ -54,11 +59,14 @@ class StatusTests(unittest.TestCase):
                     request = send.call_args.args[0]
                     payload = json.loads(request.data)
                     self.assertEqual(payload["state"], state)
-                    self.assertEqual(payload["description"], {
-                        "pending": "HomeAssistant validation is running on Gitea",
-                        "success": "HomeAssistant validation passed on Gitea",
-                        "failure": "HomeAssistant validation failed or was cancelled on Gitea",
-                    }[state])
+                    self.assertEqual(
+                        payload["description"],
+                        {
+                            "pending": "HomeAssistant validation is running on Gitea",
+                            "success": "HomeAssistant validation passed on Gitea",
+                            "failure": "HomeAssistant validation failed or was cancelled on Gitea",
+                        }[state],
+                    )
                     self.assertEqual(request.get_header("Authorization"), "Bearer private-token")
                     self.assertEqual(send.call_args.kwargs["timeout"], 30)
         response.__enter__.return_value.read.assert_not_called()
@@ -67,8 +75,11 @@ class StatusTests(unittest.TestCase):
 
     def test_http_error_does_not_print_body_or_url(self):
         error = urllib.error.HTTPError(
-            "https://api.github.com/private-response", 401, "private-response",
-            {}, io.BytesIO(b"private-response"),
+            "https://api.github.com/private-response",
+            401,
+            "private-response",
+            {},
+            io.BytesIO(b"private-response"),
         )
         with patch.object(status.urllib.request, "urlopen", side_effect=error):
             self.assertEqual(status.main(), 1)
@@ -93,8 +104,12 @@ class StatusTests(unittest.TestCase):
         send.assert_not_called()
 
     def test_invalid_inputs_fail_without_network_or_echoing_values(self):
-        for key in ("GITHUB_STATUS_REPOSITORY", "GIT_COMMIT_SHA", "STATUS_STATE",
-                    "GITHUB_STATUS_CONTEXT"):
+        for key in (
+            "GITHUB_STATUS_REPOSITORY",
+            "GIT_COMMIT_SHA",
+            "STATUS_STATE",
+            "GITHUB_STATUS_CONTEXT",
+        ):
             with self.subTest(key=key), patch.dict(os.environ, {key: ""}):
                 with patch.object(status.urllib.request, "urlopen") as send:
                     self.assertEqual(status.main(), 1)

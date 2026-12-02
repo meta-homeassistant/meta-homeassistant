@@ -35,7 +35,7 @@ In VS Code, run **Tasks: Run Task** and choose one of these tasks from
 | `Test HomeAssistant Image Runtime Tests` | Builds the full image and runs its base runtime checks. |
 | `Test HomeAssistant Layer - Single Package` | Builds and tests one dependency ptest image; prompts for the recipe name. |
 | `Test HomeAssistant Layer - All Packages` | Builds and tests all dependency images in the fast and slow lists. |
-| `Test Plain Pytest Tests` | Runs a selected package's ptest over SSH in the already-built image. |
+| `Test Plain Pytest Tests` | Runs a selected package's ptest over SSH in its already-built dedicated ptest image. |
 | `Test HomeAssistant Offline Unit Tests` | Runs the Python unit tests under `tests/unit/`; it does not build or boot an image. |
 | `Upgrade Home Assistant Release` | Runs the Core release upgrade workflow; prompts for a release tag. |
 
@@ -93,8 +93,9 @@ OVMF arguments, while the sample layer image uses ext4.
 
 | Path | Role and invocation |
 |---|---|
-| `scripts/upgrade_homeassistant.py` | Main release-upgrade workflow. See [Core upgrade workflow](core-upgrade.md) for standalone and integrating-project commands. |
-| `scripts/integration_inventory.py` | Compares integration requirements and tests for the upgrade report. |
+| `tools/upgrade/` | Upgrade package and tests; run `uv run --locked ha-upgrade`. See [Core upgrade workflow](core-upgrade.md). |
+| `tools/inventory/` | Inventory package and tests; run `uv run --locked ha-inventory`. |
+| `tools/ci/` | CI planning, validation, and tests; run `uv run --locked ha-ci-validate`. |
 
 ### Automated validation
 
@@ -153,12 +154,17 @@ This result cache does not delete or disable BitBake's downloads or sstate cache
 Run the offline Python unit suite from the layer root with:
 
 ```sh
-.venv/bin/python -m unittest discover -s tests/unit -t .
+uv sync --locked
+uv run --locked pytest
+uv run --locked ruff check
+uv run --locked ruff format --check
+uv run --locked pyright
 ```
 
-All offline Python tests are under `tests/unit/`. `tests/image/` contains
-scripts that build or boot test images. CI runs focused unit tests before
-validation.
+Each Python tool keeps its implementation under `tools/<tool>/src/` and its
+tests under `tools/<tool>/tests/`. Shared wrapper and action tests remain under
+`tests/unit/`. `tests/image/` contains image and QEMU helpers. CI runs the same
+pytest, Ruff, and Pyright checks before image validation.
 
 An optional regression test runs real BitBake against a temporary miniature
 metadata fixture. It checks stable repeat scans, transitive runtime dependencies,
@@ -168,7 +174,7 @@ executable:
 
 ```sh
 HA_CI_BITBAKE=/path/to/bitbake/bin/bitbake \
-    python3 -m unittest tests.unit.test_ci_validation tests.unit.test_github_status
+    uv run --locked pytest tools/ci/tests tests/unit/test_github_status.py
 ```
 
 ## Run image runtime tests
@@ -240,6 +246,30 @@ when diagnosing a failure.
 
 ## Run Home Assistant Core's ptest
 
+The **Test Plain Pytest Tests** task selects
+`meta-homeassistant-image-ptest-<package>` from the package prompt. This works
+for Core and dependency recipes in the fast or slow ptest lists. Build the
+selected image first; the plain helper does not build images or enable test
+fragments. For example, after building
+`meta-homeassistant-image-ptest-python3-homeassistant`, run:
+
+```sh
+bash tests/image/test-pytest-plain.sh \
+  --wrapper homeassistant-x86 \
+  --package python3-homeassistant \
+  --no-default-runqemu-args \
+  --runqemu-arg slirp \
+  --runqemu-arg snapshot \
+  --runqemu-arg nographic
+```
+
+Use `--target <image>` to select any other already-built, SSH-capable ptest
+image, including images from other layers. The package's ptest files must be
+installed there. For a nonstandard installation path, use
+`--target <image> --ptest-dir <absolute-guest-path>` instead of `--package`.
+The legacy `<package> [machine]` form uses the same dedicated-image default;
+`HA_PTEST_TARGET` still overrides it.
+
 The Core ptest is a different test subject from dependency ptests. The
 `python3-homeassistant` package is also in the fast dependency-ptest list, so
 CI can run it in its dedicated
@@ -299,7 +329,8 @@ server.
 
 ## Upgrade testing
 
-The Core upgrade script runs dependency builds and available dependency
-ptests before building the Core recipe and selected image. It then runs the
-Core ptest. Read [Core upgrade workflow](core-upgrade.md) for the complete
-sequence, test-helper options, and where to find the reports.
+- Compile staged dependency recipes and validate their available fast/slow ptest images.
+- Compile Core and validate `meta-homeassistant-image-ptest-python3-homeassistant` through the same ptest-image runner.
+- Build the selected application image and run runtime checks without repeating Core ptests.
+- Use plain-pytest for interactive debugging, not as an additional upgrade gate.
+- See [Core upgrade workflow](core-upgrade.md) for commands, helper options, and reports.

@@ -6,10 +6,11 @@ import json
 import re
 import sys
 from pathlib import Path
+
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.version import InvalidVersion, Version
 
-LAYER_ROOT = Path(__file__).resolve().parents[1]
+LAYER_ROOT = Path(__file__).resolve().parents[4]
 INTEGRATIONS_FILE = Path(
     "recipes-homeassistant/homeassistant/python3-homeassistant/integrations.inc"
 )
@@ -27,7 +28,9 @@ def parse_requirement(requirement):
     try:
         parsed = Requirement(requirement)
     except (InvalidRequirement, TypeError) as error:
-        raise ValueError(f"Unsupported Home Assistant requirement {requirement!r}: {error}") from error
+        raise ValueError(
+            f"Unsupported Home Assistant requirement {requirement!r}: {error}"
+        ) from error
 
     if parsed.url or parsed.marker is not None:
         raise ValueError(
@@ -72,9 +75,7 @@ def parse_layer_metadata(integrations_text, integration_tests_text):
         r'^RDEPENDS:\$\{PN\}-([a-z0-9][a-z0-9-]*)\s*=\s*"\\\n(.*?)^"',
         re.MULTILINE | re.DOTALL,
     )
-    dependency_line = re.compile(
-        r"^\s*(python3-[a-zA-Z0-9_.+-]+)(?:\s+\(([^)]+)\))?\s*\\?\s*$"
-    )
+    dependency_line = re.compile(r"^\s*(python3-[a-zA-Z0-9_.+-]+)(?:\s+\(([^)]+)\))?\s*\\?\s*$")
     for match in dependency_block.finditer(integrations_text):
         domain = _domain_from_package(match.group(1))
         domain_dependencies = dependencies_by_domain.setdefault(domain, {})
@@ -147,7 +148,9 @@ def read_upstream_integrations(source_dir):
     return integrations, tested_domains, errors
 
 
-def compare_integrations(supported, current_dependencies, listed_test_domains, upstream, upstream_test_domains, errors):
+def compare_integrations(
+    supported, current_dependencies, listed_test_domains, upstream, upstream_test_domains, errors
+):
     """Build a deterministic inventory and dependency review result."""
     upstream_domains = set(upstream)
     shared_domains = supported & upstream_domains
@@ -156,9 +159,13 @@ def compare_integrations(supported, current_dependencies, listed_test_domains, u
         current = current_dependencies.get(domain, {})
         required = upstream[domain]
         for package_name in sorted(required.keys() - current.keys()):
-            dependency_findings.append(("missing", domain, package_name, "", required[package_name]))
+            dependency_findings.append(
+                ("missing", domain, package_name, "", required[package_name])
+            )
         for package_name in sorted(current.keys() - required.keys()):
-            dependency_findings.append(("review", domain, package_name, current[package_name], "not in manifest"))
+            dependency_findings.append(
+                ("review", domain, package_name, current[package_name], "not in manifest")
+            )
         for package_name in sorted(current.keys() & required.keys()):
             current_spec = current[package_name]
             version_match = re.fullmatch(r"(?:==|=|>=|>)\s*(.+)", current_spec)
@@ -169,7 +176,13 @@ def compare_integrations(supported, current_dependencies, listed_test_domains, u
                 versions_match = False
             if not versions_match:
                 dependency_findings.append(
-                    ("version", domain, package_name, current_spec or "unversioned", required[package_name])
+                    (
+                        "version",
+                        domain,
+                        package_name,
+                        current_spec or "unversioned",
+                        required[package_name],
+                    )
                 )
 
     return {
@@ -177,7 +190,9 @@ def compare_integrations(supported, current_dependencies, listed_test_domains, u
         "removed_upstream": sorted(supported - upstream_domains),
         "supported": sorted(shared_domains),
         "new_tests": sorted((supported & upstream_test_domains) - listed_test_domains),
-        "listed_tests_missing_upstream": sorted((supported & listed_test_domains) - upstream_test_domains),
+        "listed_tests_missing_upstream": sorted(
+            (supported & listed_test_domains) - upstream_test_domains
+        ),
         "dependency_findings": dependency_findings,
         "errors": sorted(errors),
     }
@@ -252,15 +267,25 @@ def build_report(layer_dir, source_dir, release, source_revision):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--release", required=True, help="Home Assistant release tag or identifier")
-    parser.add_argument("--source-dir", required=True, type=Path, help="Checked-out Home Assistant Core source")
-    parser.add_argument("--source-revision", required=True, help="Verified commit hash for --source-dir")
-    parser.add_argument("--layer-dir", type=Path, default=LAYER_ROOT, help="meta-homeassistant checkout")
+    parser.add_argument(
+        "--source-dir", required=True, type=Path, help="Checked-out Home Assistant Core source"
+    )
+    parser.add_argument(
+        "--source-revision", required=True, help="Verified commit hash for --source-dir"
+    )
+    parser.add_argument(
+        "--layer-dir", type=Path, default=LAYER_ROOT, help="meta-homeassistant checkout"
+    )
     parser.add_argument("--output", type=Path, help="Report path; defaults to the layer root")
-    parser.add_argument("--overwrite", action="store_true", help="Replace a report for this release if it exists")
+    parser.add_argument(
+        "--overwrite", action="store_true", help="Replace a report for this release if it exists"
+    )
     args = parser.parse_args(argv)
 
     if not re.fullmatch(r"[A-Za-z0-9._+-]+", args.release):
-        parser.error("--release may contain only letters, digits, dot, underscore, plus, and hyphen")
+        parser.error(
+            "--release may contain only letters, digits, dot, underscore, plus, and hyphen"
+        )
 
     report_path = args.output or args.layer_dir / f"integration-summary-{args.release}.md"
     try:

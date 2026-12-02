@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
     cat <<'EOF'
-Usage: tests/image/test-pytest-plain.sh --wrapper <wrapper> --target <image>
+Usage: tests/image/test-pytest-plain.sh --wrapper <wrapper> [--target <image>]
                                  (--package <package> | --ptest-dir <guest-path>)
                                  [--setup-dir <path>] [--machine <machine>]
                                  [--ssh-user <user>] [--ssh-port <port>]
@@ -12,6 +12,9 @@ Usage: tests/image/test-pytest-plain.sh --wrapper <wrapper> --target <image>
 
 Legacy layer-local form remains available:
     tests/image/test-pytest-plain.sh <package> [machine]
+
+With --package, the default target is meta-homeassistant-image-ptest-<package>.
+The selected image must already be built. --ptest-dir requires --target.
 EOF
 }
 
@@ -39,7 +42,7 @@ if [[ $# -gt 0 && "$1" != -* ]]; then
     PACKAGE="${LEGACY_ARGS[0]}"
     MACHINE_OVERRIDE="${LEGACY_ARGS[1]:-}"
     WRAPPER="${HA_PTEST_WRAPPER:-homeassistant-x86}"
-    TARGET="${HA_PTEST_TARGET:-core-image-homeassistant-full}"
+    TARGET="${HA_PTEST_TARGET:-}"
 else
     while [[ $# -gt 0 ]]; do
         case "$1" in
@@ -76,8 +79,8 @@ else
     done
 fi
 
-if [[ -z "${WRAPPER}" || -z "${TARGET}" ]]; then
-    echo "ERROR: both --wrapper and --target are required" >&2
+if [[ -z "${WRAPPER}" ]]; then
+    echo "ERROR: --wrapper is required" >&2
     usage >&2
     exit 2
 fi
@@ -93,6 +96,13 @@ fi
 if [[ -n "${PACKAGE}" && ! "${PACKAGE}" =~ ^[A-Za-z0-9_.+-]+$ ]]; then
     echo "ERROR: invalid package name '${PACKAGE}'" >&2
     exit 2
+fi
+if [[ -z "${TARGET}" ]]; then
+    if [[ -z "${PACKAGE}" ]]; then
+        echo "ERROR: --target is required with --ptest-dir" >&2
+        exit 2
+    fi
+    TARGET="meta-homeassistant-image-ptest-${PACKAGE}"
 fi
 if [[ -n "${PTEST_DIR}" && "${PTEST_DIR}" != /* ]]; then
     echo "ERROR: --ptest-dir must be an absolute guest path" >&2
@@ -170,7 +180,18 @@ trap 'exit 143' TERM
 
 wait_for_ssh() {
     local attempt
+    local forwarded_port
     for ((attempt = 1; attempt <= ${SSH_WAIT_ATTEMPTS:-60}; attempt++)); do
+        forwarded_port="$(
+            grep -oE 'hostfwd=tcp:127\.0\.0\.1:[0-9]+-:22' "${QEMU_LOG}" 2>/dev/null \
+                | tail -n 1 \
+                | sed -E 's/.*:([0-9]+)-:22/\1/'
+        )"
+        if [[ -n "${forwarded_port}" && "${forwarded_port}" != "${SSH_PORT}" ]]; then
+            echo "runqemu forwarded guest SSH to host port ${forwarded_port}; using it instead of ${SSH_PORT}"
+            SSH_PORT="${forwarded_port}"
+            SSH_OPTS[-1]="${SSH_PORT}"
+        fi
         if ssh "${SSH_OPTS[@]}" "${SSH_USER}@localhost" 'echo ok' 2>/dev/null | grep -q ok; then
             return 0
         fi
