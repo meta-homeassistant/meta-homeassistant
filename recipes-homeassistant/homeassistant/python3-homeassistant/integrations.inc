@@ -67,6 +67,7 @@ INTEGRATIONS = "\
     ${PN}-aranet \
     ${PN}-arcam-fmj \
     ${PN}-arest \
+    ${PN}-ariston \
     ${PN}-arris-tg2492lg \
     ${PN}-artsound \
     ${PN}-aruba \
@@ -84,10 +85,12 @@ INTEGRATIONS = "\
     ${PN}-aurora \
     ${PN}-aurora-abb-powerone \
     ${PN}-aussie-broadband \
+    ${PN}-austroflamm \
     ${PN}-autarco \
     ${PN}-auth \
     ${PN}-automation \
     ${PN}-avea \
+    ${PN}-avosdim \
     ${PN}-awair \
     ${PN}-aws \
     ${PN}-aws-s3 \
@@ -103,9 +106,11 @@ INTEGRATIONS = "\
     ${PN}-balay \
     ${PN}-balboa \
     ${PN}-bang-olufsen \
+    ${PN}-battery \
     ${PN}-bauknecht \
     ${PN}-bayesian \
     ${PN}-bbox \
+    ${PN}-beverly \
     ${PN}-bge \
     ${PN}-binary-sensor \
     ${PN}-bitcoin \
@@ -145,19 +150,23 @@ INTEGRATIONS = "\
     ${PN}-bthome \
     ${PN}-bticino \
     ${PN}-bubendorff \
+    ${PN}-bugu \
     ${PN}-buienradar \
     ${PN}-burbank-water-and-power \
     ${PN}-button \
+    ${PN}-bwt \
     ${PN}-caldav \
     ${PN}-calendar \
     ${PN}-cambridge-audio \
     ${PN}-camera \
     ${PN}-canary \
+    ${PN}-carrier \
     ${PN}-cast \
     ${PN}-ccm15 \
     ${PN}-cert-expiry \
     ${PN}-chacon-dio \
     ${PN}-channels \
+    ${PN}-chirpstack \
     ${PN}-cisco-ios \
     ${PN}-cisco-mobility-express \
     ${PN}-cisco-webex-teams \
@@ -172,10 +181,13 @@ INTEGRATIONS = "\
     ${PN}-co2signal \
     ${PN}-coautilities \
     ${PN}-coinbase \
+    ${PN}-collection-image \
+    ${PN}-colmo \
     ${PN}-color-extractor \
     ${PN}-comed \
     ${PN}-comed-hourly-pricing \
     ${PN}-comelit \
+    ${PN}-comfee \
     ${PN}-comfoconnect \
     ${PN}-command-line \
     ${PN}-compensation \
@@ -239,6 +251,8 @@ INTEGRATIONS = "\
     ${PN}-dlna-dms \
     ${PN}-dnsip \
     ${PN}-doods \
+    ${PN}-door \
+    ${PN}-doorbell \
     ${PN}-doorbird \
     ${PN}-dooya \
     ${PN}-dormakaba-dkey \
@@ -262,6 +276,7 @@ INTEGRATIONS = "\
     ${PN}-ecobee \
     ${PN}-ecoforest \
     ${PN}-econet \
+    ${PN}-ecospar \
     ${PN}-ecovacs \
     ${PN}-ecowitt \
     ${PN}-edimax \
@@ -308,6 +323,7 @@ INTEGRATIONS = "\
     ${PN}-event \
     ${PN}-evergy \
     ${PN}-everlights \
+    ${PN}-everything-smart-home \
     ${PN}-evil-genius-labs \
     ${PN}-evohome \
     ${PN}-ezviz \
@@ -372,8 +388,10 @@ INTEGRATIONS = "\
     ${PN}-fyta \
     ${PN}-gaggenau \
     ${PN}-garadget \
+    ${PN}-garage-door \
     ${PN}-garages-amsterdam \
     ${PN}-gardena-bluetooth \
+    ${PN}-gate \
     ${PN}-gaviota \
     ${PN}-gc100 \
     ${PN}-gdacs \
@@ -423,6 +441,7 @@ INTEGRATIONS = "\
     ${PN}-growatt-server \
     ${PN}-gtfs \
     ${PN}-guardian \
+    ${PN}-haas-sohn \
     ${PN}-hardkernel \
     ${PN}-hardware \
     ${PN}-harvey \
@@ -432,6 +451,7 @@ INTEGRATIONS = "\
     ${PN}-hddtemp \
     ${PN}-heicko \
     ${PN}-heiwa \
+    ${PN}-heta \
     ${PN}-hexaom \
     ${PN}-hi-kumo \
     ${PN}-history \
@@ -449,9 +469,11 @@ INTEGRATIONS = "\
     ${PN}-http \
     ${PN}-hue \
     ${PN}-humidifier \
+    ${PN}-humidity \
     ${PN}-hurrican-shutters-wholesale \
     ${PN}-husqvarna-automower-ble \
     ${PN}-ibeacon \
+    ${PN}-illuminance \
     ${PN}-image \
     ${PN}-image-processing \
     ${PN}-image-upload \
@@ -467,7 +489,9 @@ INTEGRATIONS = "\
     ${PN}-integration \
     ${PN}-intent \
     ${PN}-intent-script \
+    ${PN}-inventor \
     ${PN}-ios \
+    ${PN}-iotorero \
     ${PN}-ipp \
     ${PN}-isal \
     ${PN}-ismartwindow \
@@ -478,6 +502,7 @@ INTEGRATIONS = "\
     ${PN}-kentuckypower \
     ${PN}-keyboard-remote \
     ${PN}-kitchen-sink \
+    ${PN}-konnected \
     ${PN}-konnected-esphome \
     ${PN}-krispol \
     ${PN}-kwb \
@@ -494,7 +519,9 @@ INTEGRATIONS = "\
     ${PN}-linkedgo \
     ${PN}-linksys-smart \
     ${PN}-linx \
+    ${PN}-little-swan \
     ${PN}-llamalab-automate \
+    ${PN}-llm \
     ${PN}-local-calendar \
     ${PN}-local-file \
     ${PN}-local-ip \
@@ -504,6 +531,7 @@ INTEGRATIONS = "\
     ${PN}-logbook \
     ${PN}-logger \
     ${PN}-london-air \
+    ${PN}-lorawan \
     ${PN}-lovelace \
     ${PN}-luftdaten \
     ${PN}-luxaflex \
@@ -526,20 +554,25 @@ INTEGRATIONS = "\
     ${PN}-mjpeg \
     ${PN}-mobile-app \
     ${PN}-modbus \
+    ${PN}-moisture \
     ${PN}-mold-indicator \
     ${PN}-monessen \
     ${PN}-moon \
+    ${PN}-motion \
     ${PN}-mqtt \
     ${PN}-mqtt-eventstream \
     ${PN}-mqtt-json \
     ${PN}-mqtt-room \
     ${PN}-mqtt-statestream \
+    ${PN}-msteams \
     ${PN}-my \
     ${PN}-myq \
     ${PN}-namecheapdns \
     ${PN}-neff \
     ${PN}-neo \
+    ${PN}-netsu \
     ${PN}-network \
+    ${PN}-nexen \
     ${PN}-nexity \
     ${PN}-nmap-tracker \
     ${PN}-no-ip \
@@ -547,11 +580,15 @@ INTEGRATIONS = "\
     ${PN}-notify \
     ${PN}-number \
     ${PN}-nutrichef \
+    ${PN}-occupancy \
     ${PN}-octoprint \
     ${PN}-ogemray \
+    ${PN}-ogeneral \
     ${PN}-ohmconnect \
+    ${PN}-olimpia-splendid \
     ${PN}-onboarding \
     ${PN}-oncue \
+    ${PN}-onida-infrared \
     ${PN}-openai-conversation \
     ${PN}-openalpr-cloud \
     ${PN}-openhardwaremonitor \
@@ -564,6 +601,7 @@ INTEGRATIONS = "\
     ${PN}-peco \
     ${PN}-peco-opower \
     ${PN}-pepco \
+    ${PN}-permobil \
     ${PN}-persistent-notification \
     ${PN}-person \
     ${PN}-pge \
@@ -575,7 +613,9 @@ INTEGRATIONS = "\
     ${PN}-pitsos \
     ${PN}-plant \
     ${PN}-plum-lightpad \
+    ${PN}-power \
     ${PN}-private-ble-device \
+    ${PN}-pro-breeze \
     ${PN}-profilo \
     ${PN}-proximity \
     ${PN}-proxy \
@@ -600,6 +640,7 @@ INTEGRATIONS = "\
     ${PN}-rest-command \
     ${PN}-rexel \
     ${PN}-rhasspy \
+    ${PN}-rotenso \
     ${PN}-route53 \
     ${PN}-rss-feed-template \
     ${PN}-rtorrent \
@@ -648,6 +689,7 @@ INTEGRATIONS = "\
     ${PN}-startca \
     ${PN}-statistics \
     ${PN}-steam-online \
+    ${PN}-steinway-lyngdorf \
     ${PN}-stream \
     ${PN}-stt \
     ${PN}-sun \
@@ -669,10 +711,12 @@ INTEGRATIONS = "\
     ${PN}-ted5000 \
     ${PN}-telegram \
     ${PN}-telnet \
+    ${PN}-temperature \
     ${PN}-template \
     ${PN}-text \
     ${PN}-thermador \
     ${PN}-thermoplus \
+    ${PN}-thethingsnetwork-lorawan \
     ${PN}-thomson \
     ${PN}-threshold \
     ${PN}-tibber \
@@ -683,6 +727,8 @@ INTEGRATIONS = "\
     ${PN}-todo \
     ${PN}-tomato \
     ${PN}-torque \
+    ${PN}-toshiba-lifestyle \
+    ${PN}-tplink-lte \
     ${PN}-tplink-tapo \
     ${PN}-trace \
     ${PN}-trafikverket-camera \
@@ -708,9 +754,13 @@ INTEGRATIONS = "\
     ${PN}-vacuum \
     ${PN}-vagner-pool \
     ${PN}-valve \
+    ${PN}-vandelo \
     ${PN}-vermont-castings \
+    ${PN}-vibration \
     ${PN}-voicerss \
     ${PN}-w800rf32 \
+    ${PN}-wahin \
+    ${PN}-wake-on-lan \
     ${PN}-wake-word \
     ${PN}-water-heater \
     ${PN}-weather \
@@ -718,6 +768,7 @@ INTEGRATIONS = "\
     ${PN}-webhook \
     ${PN}-websocket-api \
     ${PN}-whisper \
+    ${PN}-window \
     ${PN}-wirelesstag \
     ${PN}-worldclock \
     ${PN}-worldtidesinfo \
@@ -940,7 +991,7 @@ RDEPENDS:${PN}-androidtv = "\
 
 ALLOW_EMPTY:${PN}-androidtv-remote = "1"
 RDEPENDS:${PN}-androidtv-remote = "\
-    python3-androidtvremote2 (>=0.3.2) \
+    python3-androidtvremote2 (>=0.3.3) \
 "
 
 ALLOW_EMPTY:${PN}-anel-pwrctrl = "1"
@@ -1031,6 +1082,10 @@ RDEPENDS:${PN}-arcam-fmj = "\
 
 ALLOW_EMPTY:${PN}-arest = "1"
 
+ALLOW_EMPTY:${PN}-ariston = "1"
+RDEPENDS:${PN}-ariston = "\
+"
+
 ALLOW_EMPTY:${PN}-arris-tg2492lg = "1"
 RDEPENDS:${PN}-arris-tg2492lg = "\
     python3-arris-tg2492lg (>=2.2.0) \
@@ -1110,6 +1165,10 @@ RDEPENDS:${PN}-aussie-broadband = "\
     python3-pyaussiebb (>=0.1.5) \
 "
 
+ALLOW_EMPTY:${PN}-austroflamm = "1"
+RDEPENDS:${PN}-austroflamm = "\
+"
+
 ALLOW_EMPTY:${PN}-autarco = "1"
 RDEPENDS:${PN}-autarco = "\
     python3-autarco (>=3.2.0) \
@@ -1122,6 +1181,10 @@ ALLOW_EMPTY:${PN}-automation = "1"
 ALLOW_EMPTY:${PN}-avea = "1"
 RDEPENDS:${PN}-avea = "\
     python3-avea (>=1.8.0) \
+"
+
+ALLOW_EMPTY:${PN}-avosdim = "1"
+RDEPENDS:${PN}-avosdim = "\
 "
 
 ALLOW_EMPTY:${PN}-awair = "1"
@@ -1198,6 +1261,10 @@ RDEPENDS:${PN}-bang-olufsen = "\
     python3-mozart-api (>=6.2.0.44.0) \
 "
 
+ALLOW_EMPTY:${PN}-battery = "1"
+RDEPENDS:${PN}-battery = "\
+"
+
 ALLOW_EMPTY:${PN}-bauknecht = "1"
 
 ALLOW_EMPTY:${PN}-bayesian = "1"
@@ -1205,6 +1272,10 @@ ALLOW_EMPTY:${PN}-bayesian = "1"
 ALLOW_EMPTY:${PN}-bbox = "1"
 RDEPENDS:${PN}-bbox = "\
     python3-pybbox (>=0.0.5-alpha) \
+"
+
+ALLOW_EMPTY:${PN}-beverly = "1"
+RDEPENDS:${PN}-beverly = "\
 "
 
 ALLOW_EMPTY:${PN}-bge = "1"
@@ -1317,7 +1388,7 @@ ALLOW_EMPTY:${PN}-broadlink = "1"
 RDEPENDS:${PN}-broadlink = "\
     ${PN}-infrared \
     ${PN}-radio-frequency \
-    python3-broadlink-async (>=1.1.1) \
+    python3-broadlink-async (>=1.2.1) \
 "
 
 ALLOW_EMPTY:${PN}-brother = "1"
@@ -1368,6 +1439,8 @@ ALLOW_EMPTY:${PN}-bticino = "1"
 
 ALLOW_EMPTY:${PN}-bubendorff = "1"
 
+ALLOW_EMPTY:${PN}-bugu = "1"
+
 ALLOW_EMPTY:${PN}-buienradar = "1"
 RDEPENDS:${PN}-buienradar = "\
     python3-buienradar (>=1.0.9) \
@@ -1376,6 +1449,8 @@ RDEPENDS:${PN}-buienradar = "\
 ALLOW_EMPTY:${PN}-burbank-water-and-power = "1"
 
 ALLOW_EMPTY:${PN}-button = "1"
+
+ALLOW_EMPTY:${PN}-bwt = "1"
 
 ALLOW_EMPTY:${PN}-caldav = "1"
 RDEPENDS:${PN}-caldav = "\
@@ -1401,10 +1476,17 @@ RDEPENDS:${PN}-canary = "\
     python3-py-canary (>=0.5.4) \
 "
 
-# python3-pychromecast (>= 14.0.9)
+ALLOW_EMPTY:${PN}-carrier = "1"
+
 ALLOW_EMPTY:${PN}-cast = "1"
 RDEPENDS:${PN}-cast = "\
     python3-pychromecast (>=14.1.1) \
+"
+
+ALLOW_EMPTY:${PN}-chirpstack = "1"
+RDEPENDS:${PN}-chirpstack = "\
+    python3-chirpstack-api (>=4.19.0) \
+    python3-lorawan-connection (>=1.3.2) \
 "
 
 ALLOW_EMPTY:${PN}-ccm15 = "1"
@@ -1480,6 +1562,10 @@ RDEPENDS:${PN}-coinbase = "\
     python3-coinbase-advanced-py (>=1.2.2) \
 "
 
+ALLOW_EMPTY:${PN}-collection-image = "1"
+
+ALLOW_EMPTY:${PN}-colmo = "1"
+
 ALLOW_EMPTY:${PN}-color-extractor = "1"
 RDEPENDS:${PN}-color-extractor = "\
     python3-colorthief (>=0.2.1) \
@@ -1493,6 +1579,8 @@ ALLOW_EMPTY:${PN}-comelit = "1"
 RDEPENDS:${PN}-comelit = "\
     python3-aiocomelit (>=3.0.0) \
 "
+
+ALLOW_EMPTY:${PN}-comfee = "1"
 
 ALLOW_EMPTY:${PN}-comfoconnect = "1"
 RDEPENDS:${PN}-comfoconnect = "\
@@ -1736,6 +1824,10 @@ RDEPENDS:${PN}-doods = "\
     python3-pydoods (>=1.0.2) \
 "
 
+ALLOW_EMPTY:${PN}-door = "1"
+
+ALLOW_EMPTY:${PN}-doorbell = "1"
+
 ALLOW_EMPTY:${PN}-doorbird = "1"
 RDEPENDS:${PN}-doorbird = "\
     python3-doorbirdpy (>=3.0.12) \
@@ -1833,6 +1925,8 @@ ALLOW_EMPTY:${PN}-econet = "1"
 RDEPENDS:${PN}-econet = "\
     python3-pyeconet (>=0.3.1) \
 "
+
+ALLOW_EMPTY:${PN}-ecospar = "1"
 
 ALLOW_EMPTY:${PN}-ecovacs = "1"
 RDEPENDS:${PN}-ecovacs = "\
@@ -2048,6 +2142,8 @@ ALLOW_EMPTY:${PN}-everlights = "1"
 RDEPENDS:${PN}-everlights = "\
     python3-pyeverlights (>=0.1.0) \
 "
+
+ALLOW_EMPTY:${PN}-everything-smart-home = "1"
 
 ALLOW_EMPTY:${PN}-evil-genius-labs = "1"
 RDEPENDS:${PN}-evil-genius-labs = "\
@@ -2281,7 +2377,7 @@ RDEPENDS:${PN}-fronius = "\
 
 ALLOW_EMPTY:${PN}-frontend = "1"
 RDEPENDS:${PN}-frontend = "\
-    python3-home-assistant-frontend (>=20261028.4) \
+    python3-home-assistant-frontend (>=20261028.5) \
 "
 
 ALLOW_EMPTY:${PN}-frontier-silicon = "1"
@@ -2315,6 +2411,8 @@ ALLOW_EMPTY:${PN}-gaggenau = "1"
 
 ALLOW_EMPTY:${PN}-garadget = "1"
 
+ALLOW_EMPTY:${PN}-garage-door = "1"
+
 ALLOW_EMPTY:${PN}-garages-amsterdam = "1"
 RDEPENDS:${PN}-garages-amsterdam = "\
     python3-odp-amsterdam (>=6.1.2) \
@@ -2324,6 +2422,8 @@ ALLOW_EMPTY:${PN}-gardena-bluetooth = "1"
 RDEPENDS:${PN}-gardena-bluetooth = "\
     python3-gardena-bluetooth (>=2.10.1) \
 "
+
+ALLOW_EMPTY:${PN}-gate = "1"
 
 ALLOW_EMPTY:${PN}-gaviota = "1"
 
@@ -2447,7 +2547,7 @@ RDEPENDS:${PN}-google-cloud = "\
 
 ALLOW_EMPTY:${PN}-google-drive = "1"
 RDEPENDS:${PN}-google-drive = "\
-    python3-python-google-drive-api (>=0.2.0) \
+    python3-python-google-drive-api (>=0.2.1) \
 "
 
 ALLOW_EMPTY:${PN}-google-generative-ai-conversation = "1"
@@ -2492,12 +2592,12 @@ RDEPENDS:${PN}-google-translate = "\
 
 ALLOW_EMPTY:${PN}-google-travel-time = "1"
 RDEPENDS:${PN}-google-travel-time = "\
-    python3-python-google-maps-routing-api (>=0.0.3) \
+    python3-python-google-maps-routing-api (>=0.0.4) \
 "
 
 ALLOW_EMPTY:${PN}-google-wifi = "1"
 RDEPENDS:${PN}-google-wifi = "\
-    python3-googlewifiapi (>=0.1.2) \
+    python3-googlewifiapi (>=0.1.3) \
 "
 
 ALLOW_EMPTY:${PN}-govee-ble = "1"
@@ -2546,6 +2646,8 @@ RDEPENDS:${PN}-guardian = "\
     python3-aioguardian (>=2026.01.1) \
 "
 
+ALLOW_EMPTY:${PN}-haas-sohn = "1"
+
 ALLOW_EMPTY:${PN}-hardkernel = "1"
 
 ALLOW_EMPTY:${PN}-hardware = "1"
@@ -2569,6 +2671,8 @@ ALLOW_EMPTY:${PN}-hddtemp = "1"
 ALLOW_EMPTY:${PN}-heicko = "1"
 
 ALLOW_EMPTY:${PN}-heiwa = "1"
+
+ALLOW_EMPTY:${PN}-heta = "1"
 
 ALLOW_EMPTY:${PN}-hexaom = "1"
 
@@ -2619,6 +2723,8 @@ RDEPENDS:${PN}-hue = "\
 
 ALLOW_EMPTY:${PN}-humidifier = "1"
 
+ALLOW_EMPTY:${PN}-humidity = "1"
+
 ALLOW_EMPTY:${PN}-hurrican-shutters-wholesale = "1"
 
 ALLOW_EMPTY:${PN}-husqvarna-automower-ble = "1"
@@ -2631,6 +2737,8 @@ ALLOW_EMPTY:${PN}-ibeacon = "1"
 RDEPENDS:${PN}-ibeacon = "\
     python3-ibeacon-ble (>=1.2.0) \
 "
+
+ALLOW_EMPTY:${PN}-illuminance = "1"
 
 ALLOW_EMPTY:${PN}-image = "1"
 
@@ -2668,7 +2776,11 @@ ALLOW_EMPTY:${PN}-intent = "1"
 
 ALLOW_EMPTY:${PN}-intent-script = "1"
 
+ALLOW_EMPTY:${PN}-inventor = "1"
+
 ALLOW_EMPTY:${PN}-ios = "1"
+
+ALLOW_EMPTY:${PN}-iotorero = "1"
 
 ALLOW_EMPTY:${PN}-ipp = "1"
 RDEPENDS:${PN}-ipp = "\
@@ -2699,6 +2811,8 @@ RDEPENDS:${PN}-keyboard-remote = "\
 "
 
 ALLOW_EMPTY:${PN}-kitchen-sink = "1"
+
+ALLOW_EMPTY:${PN}-konnected = "1"
 
 ALLOW_EMPTY:${PN}-konnected-esphome = "1"
 
@@ -2738,7 +2852,11 @@ ALLOW_EMPTY:${PN}-linksys-smart = "1"
 
 ALLOW_EMPTY:${PN}-linx = "1"
 
+ALLOW_EMPTY:${PN}-little-swan = "1"
+
 ALLOW_EMPTY:${PN}-llamalab-automate = "1"
+
+ALLOW_EMPTY:${PN}-llm = "1"
 
 ALLOW_EMPTY:${PN}-local-calendar = "1"
 RDEPENDS:${PN}-local-calendar = "\
@@ -2765,6 +2883,11 @@ ALLOW_EMPTY:${PN}-logger = "1"
 ALLOW_EMPTY:${PN}-london-air = "1"
 RDEPENDS:${PN}-london-air = "\
     python3-pylondonair (>=0.1.1) \
+"
+
+ALLOW_EMPTY:${PN}-lorawan = "1"
+RDEPENDS:${PN}-lorawan = "\
+    python3-lorawan-connection (>=1.3.2) \
 "
 
 ALLOW_EMPTY:${PN}-lovelace = "1"
@@ -2837,11 +2960,15 @@ RDEPENDS:${PN}-modbus = "\
     python3-tmodbus (>=1.1.0) \
 "
 
+ALLOW_EMPTY:${PN}-moisture = "1"
+
 ALLOW_EMPTY:${PN}-mold-indicator = "1"
 
 ALLOW_EMPTY:${PN}-monessen = "1"
 
 ALLOW_EMPTY:${PN}-moon = "1"
+
+ALLOW_EMPTY:${PN}-motion = "1"
 
 ALLOW_EMPTY:${PN}-mqtt = "1"
 RDEPENDS:${PN}-mqtt = "\
@@ -2850,6 +2977,8 @@ RDEPENDS:${PN}-mqtt = "\
 "
 
 ALLOW_EMPTY:${PN}-mqtt-eventstream = "1"
+
+ALLOW_EMPTY:${PN}-msteams = "1"
 
 ALLOW_EMPTY:${PN}-mqtt-json = "1"
 
@@ -2869,10 +2998,14 @@ ALLOW_EMPTY:${PN}-neff = "1"
 
 ALLOW_EMPTY:${PN}-neo = "1"
 
+ALLOW_EMPTY:${PN}-netsu = "1"
+
 ALLOW_EMPTY:${PN}-network = "1"
 RDEPENDS:${PN}-network = "\
     python3-ifaddr (>=0.2.0) \
 "
+
+ALLOW_EMPTY:${PN}-nexen = "1"
 
 ALLOW_EMPTY:${PN}-nexity = "1"
 
@@ -2896,6 +3029,8 @@ ALLOW_EMPTY:${PN}-number = "1"
 
 ALLOW_EMPTY:${PN}-nutrichef = "1"
 
+ALLOW_EMPTY:${PN}-occupancy = "1"
+
 ALLOW_EMPTY:${PN}-octoprint = "1"
 RDEPENDS:${PN}-octoprint = "\
     python3-pyoctoprintapi (>=0.1.14) \
@@ -2903,14 +3038,20 @@ RDEPENDS:${PN}-octoprint = "\
 
 ALLOW_EMPTY:${PN}-ogemray = "1"
 
+ALLOW_EMPTY:${PN}-ogeneral = "1"
+
 ALLOW_EMPTY:${PN}-ohmconnect = "1"
 RDEPENDS:${PN}-ohmconnect = "\
     python3-defusedxml (>=0.7.1) \
 "
 
+ALLOW_EMPTY:${PN}-olimpia-splendid = "1"
+
 ALLOW_EMPTY:${PN}-onboarding = "1"
 
 ALLOW_EMPTY:${PN}-oncue = "1"
+
+ALLOW_EMPTY:${PN}-onida-infrared = "1"
 
 ALLOW_EMPTY:${PN}-openai-conversation = "1"
 RDEPENDS:${PN}-openai-conversation = "\
@@ -2951,6 +3092,8 @@ ALLOW_EMPTY:${PN}-peco-opower = "1"
 
 ALLOW_EMPTY:${PN}-pepco = "1"
 
+ALLOW_EMPTY:${PN}-permobil = "1"
+
 ALLOW_EMPTY:${PN}-persistent-notification = "1"
 
 ALLOW_EMPTY:${PN}-person = "1"
@@ -2976,10 +3119,14 @@ ALLOW_EMPTY:${PN}-plant = "1"
 
 ALLOW_EMPTY:${PN}-plum-lightpad = "1"
 
+ALLOW_EMPTY:${PN}-power = "1"
+
 ALLOW_EMPTY:${PN}-private-ble-device = "1"
 RDEPENDS:${PN}-private-ble-device = "\
     python3-bluetooth-data-tools (>=1.29.24) \
 "
+
+ALLOW_EMPTY:${PN}-pro-breeze = "1"
 
 ALLOW_EMPTY:${PN}-profilo = "1"
 
@@ -3055,6 +3202,8 @@ ALLOW_EMPTY:${PN}-rest-command = "1"
 ALLOW_EMPTY:${PN}-rexel = "1"
 
 ALLOW_EMPTY:${PN}-rhasspy = "1"
+
+ALLOW_EMPTY:${PN}-rotenso = "1"
 
 ALLOW_EMPTY:${PN}-route53 = "1"
 RDEPENDS:${PN}-route53 = "\
@@ -3215,6 +3364,8 @@ RDEPENDS:${PN}-steam-online = "\
     python3-steamodd (>=5.0) \
 "
 
+ALLOW_EMPTY:${PN}-steinway-lyngdorf = "1"
+
 ALLOW_EMPTY:${PN}-stream = "1"
 RDEPENDS:${PN}-stream = "\
     python3-av (>=19.0.0) \
@@ -3275,6 +3426,8 @@ ALLOW_EMPTY:${PN}-telegram = "1"
 
 ALLOW_EMPTY:${PN}-telnet = "1"
 
+ALLOW_EMPTY:${PN}-temperature = "1"
+
 ALLOW_EMPTY:${PN}-template = "1"
 
 ALLOW_EMPTY:${PN}-text = "1"
@@ -3282,6 +3435,11 @@ ALLOW_EMPTY:${PN}-text = "1"
 ALLOW_EMPTY:${PN}-thermador = "1"
 
 ALLOW_EMPTY:${PN}-thermoplus = "1"
+
+ALLOW_EMPTY:${PN}-thethingsnetwork-lorawan = "1"
+RDEPENDS:${PN}-thethingsnetwork-lorawan = "\
+    python3-lorawan-connection (>=1.3.2) \
+"
 
 ALLOW_EMPTY:${PN}-thomson = "1"
 
@@ -3305,6 +3463,10 @@ ALLOW_EMPTY:${PN}-todo = "1"
 ALLOW_EMPTY:${PN}-tomato = "1"
 
 ALLOW_EMPTY:${PN}-torque = "1"
+
+ALLOW_EMPTY:${PN}-toshiba-lifestyle = "1"
+
+ALLOW_EMPTY:${PN}-tplink-lte = "1"
 
 ALLOW_EMPTY:${PN}-tplink-tapo = "1"
 
@@ -3385,13 +3547,24 @@ ALLOW_EMPTY:${PN}-vagner-pool = "1"
 
 ALLOW_EMPTY:${PN}-valve = "1"
 
+ALLOW_EMPTY:${PN}-vandelo = "1"
+
 ALLOW_EMPTY:${PN}-vermont-castings = "1"
+
+ALLOW_EMPTY:${PN}-vibration = "1"
 
 ALLOW_EMPTY:${PN}-voicerss = "1"
 
 ALLOW_EMPTY:${PN}-w800rf32 = "1"
 RDEPENDS:${PN}-w800rf32 = "\
     python3-pyw800rf32 (>= 0.4) \
+"
+
+ALLOW_EMPTY:${PN}-wahin = "1"
+
+ALLOW_EMPTY:${PN}-wake-on-lan = "1"
+RDEPENDS:${PN}-wake-on-lan = "\
+    python3-wakeonlan (>=3.3.0) \
 "
 
 ALLOW_EMPTY:${PN}-wake-word = "1"
@@ -3412,6 +3585,8 @@ ALLOW_EMPTY:${PN}-wirelesstag = "1"
 RDEPENDS:${PN}-wirelesstag = "\
     python3-wirelesstagpy (>=0.8.1) \
 "
+
+ALLOW_EMPTY:${PN}-window = "1"
 
 ALLOW_EMPTY:${PN}-worldclock = "1"
 
@@ -3453,7 +3628,7 @@ ALLOW_EMPTY:${PN}-zha = "1"
 RDEPENDS:${PN}-zha = "\
     ${PN}-homeassistant-hardware \
     ${PN}-infrared \
-    python3-zha (>=2.4.2) \
+    python3-zha (>=2.4.3) \
     python3-zha-quirks (>=2.4.1) \
 "
 
@@ -3465,7 +3640,7 @@ ALLOW_EMPTY:${PN}-zone = "1"
 
 ALLOW_EMPTY:${PN}-zoneminder = "1"
 RDEPENDS:${PN}-zoneminder = "\
-    python3-zm-py (>=0.5.9) \
+    python3-zm-py (>=0.5.12) \
 "
 
 ALLOW_EMPTY:${PN}-zwave-js = "1"
