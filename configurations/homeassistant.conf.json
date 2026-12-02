@@ -24,7 +24,7 @@
             "git-remote": {
                 "uri": "https://git.openembedded.org/meta-openembedded",
                 "branch": "master",
-                "rev": "2b551b71ca6154f4c60c7c59105cf11fe74e0b41"
+                "rev": "fb1edf3e8b31dc5746b254dabc2a198282b6f25c"
             }
         },
         "meta-python-ai": {
