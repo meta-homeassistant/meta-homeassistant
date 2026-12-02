@@ -4,8 +4,8 @@ LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=86d3f3a95c324c9479bd8986968f4327"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI = "git://github.com/tronikos/python-google-drive-api.git;protocol=https;tag=v${PV};nobranch=1"
-SRCREV = "076f038003f778622d0a1cafee706ac7efe1bbec"
+SRC_URI = "git://github.com/tronikos/python-google-drive-api.git;protocol=https;tag=v${PV};nobranch=1;branch=main"
+SRCREV = "24041d41edd3a417ddd080f27b0b893f01c3c4a7"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 
