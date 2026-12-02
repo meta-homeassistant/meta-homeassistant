@@ -7,7 +7,7 @@ RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
 # The PyPI sdist lacks tests/conftest.py, which the tests import.
 SRC_URI = "git://github.com/tronikos/python-google-maps-routing-api.git;protocol=https;branch=main;tag=v${PV}"
-SRCREV = "f6b97fa1ef456e4520f34df500b9f8f3e44554fc"
+SRCREV = "639605f6ede7b6e81f6bc8fd1b1c39ad9c224fdd"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 
