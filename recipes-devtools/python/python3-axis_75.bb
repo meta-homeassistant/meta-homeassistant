@@ -9,7 +9,7 @@ DEPENDS += "python3-wheel-native"
 SRC_URI = "git://github.com/Kane610/axis;protocol=https;tag=v${PV};branch=master \
            file://0001-relax-build-reqs.patch \
            "
-SRCREV = "92678a37d79de6da9a94358f61e3d86f991ed139"
+SRCREV = "9385ed8df61598a1d2f02c4da2f823f179ce2c33"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 
@@ -27,11 +27,14 @@ RDEPENDS:${PN} = "\
 RDEPENDS:${PN}-ptest:append = " \
     python3-pytest-aiohttp \
     python3-pytest-asyncio \
-    python3-pytest-cov \
     python3-respx \
 "
 
 do_install_ptest:append() {
     install ${S}/pyproject.toml ${D}${PTEST_PATH}/
+    # The v75 tests expected axis/__main__.py and axis/cli/main.py under the ptest directory
+    install -D -m 0644 ${S}/axis/__main__.py ${D}${PTEST_PATH}/axis/__main__.py
+    install -D -m 0644 ${S}/axis/cli/main.py ${D}${PTEST_PATH}/axis/cli/main.py
+    printf '%s\n' '#!/bin/sh' 'pytest --automake -o addopts=' > ${D}${PTEST_PATH}/run-ptest
+    chmod 0755 ${D}${PTEST_PATH}/run-ptest
 }
-

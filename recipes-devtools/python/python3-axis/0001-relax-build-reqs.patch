@@ -1,4 +1,4 @@
-From 37b9358d2483cfde40b7d6240a73fac650a363e5 Mon Sep 17 00:00:00 2001
+From 6298085fa966824173cf2c6bfd2b4dc802621cb9 Mon Sep 17 00:00:00 2001
 From: Thomas Roos <thomas@roosesweb.de>
 Date: Sat, 7 Nov 2026 09:26:46 +0100
 Subject: [PATCH] relax build reqs
@@ -18,7 +18,7 @@ index 22925d0..f40eec0 100644
 +++ b/pyproject.toml
 @@ -1,5 +1,5 @@
  [build-system]
--requires = ["setuptools==82.0.1", "wheel==0.47.0"]
+-requires = ["setuptools==84.2.1", "wheel==0.48.0"]
 +requires = ["setuptools>=82.0.1", "wheel>=0.47.0"]
  build-backend = "setuptools.build_meta"
  
