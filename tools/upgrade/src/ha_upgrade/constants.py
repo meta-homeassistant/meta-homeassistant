@@ -41,9 +41,12 @@ INTEGRATION_LOCAL_DEPENDENCIES = {
 PTEST_FRAMEWORK_PACKAGES = {"python3-pytest"}
 
 
+# hassfest invokes Ruff while running the packaged pytest suite.
+PTEST_REQUIRED_PRECOMMIT_PACKAGES = {"python3-ruff"}
+
+
 PTEST_EXCLUDED_PACKAGES = {
     "librt",
-    "mypy",
     "prek",
     "pipdeptree",
     "pytest-github-actions-annotate-failures",

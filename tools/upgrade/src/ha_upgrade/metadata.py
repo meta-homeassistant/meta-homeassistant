@@ -19,6 +19,7 @@ from .constants import (
     INTEGRATION_LOCAL_DEPENDENCIES,
     PTEST_EXCLUDED_PACKAGES,
     PTEST_FRAMEWORK_PACKAGES,
+    PTEST_REQUIRED_PRECOMMIT_PACKAGES,
 )
 
 
@@ -379,17 +380,28 @@ class CoreRecipeReconciler:
             runtime_sources[package] = f"pyproject.toml dependency {raw_requirement!r}"
 
         precommit_path = self.source_dir / "requirements_test_pre_commit.txt"
-        precommit_names = set()
+        precommit_requirements: dict[str, str] = {}
         if precommit_path.exists():
             for raw_line in precommit_path.read_text(encoding="utf-8").splitlines():
                 line = raw_line.strip()
                 if line and not line.startswith(("#", "-")):
-                    precommit_names.add(_requirement_floor(line)[0])
+                    package, floor = _requirement_floor(line)
+                    precommit_requirements[package] = floor
+        for package in sorted(PTEST_REQUIRED_PRECOMMIT_PACKAGES):
+            floor = precommit_requirements.get(package)
+            if not floor:
+                blockers.append(
+                    f"Required Core ptest tool {package} has a missing upstream version pin "
+                    "in requirements_test_pre_commit.txt"
+                )
+                continue
+            test[package] = floor
+            test_sources[package] = f"requirements_test_pre_commit.txt requirement for {package}"
         for raw_requirement in _read_test_requirements(self.source_dir):
             package, floor = _requirement_floor(raw_requirement)
             distribution_name = package.removeprefix("python3-")
             if (
-                package in precommit_names
+                package in precommit_requirements
                 or package in PTEST_FRAMEWORK_PACKAGES
                 or distribution_name.startswith("types-")
                 or distribution_name in PTEST_EXCLUDED_PACKAGES

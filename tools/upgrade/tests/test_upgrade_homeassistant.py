@@ -1340,13 +1340,16 @@ class CoreRecipeReconciliationTests(unittest.TestCase):
                 "pylint-per-file-ignores==1.0\n",
                 encoding="utf-8",
             )
+            (source_dir / "requirements_test_pre_commit.txt").write_text(
+                "ruff==1.0\n", encoding="utf-8"
+            )
             recipe_path = root / "python3-homeassistant_2026.3.1.bb"
             recipe_path.write_text(
                 'RDEPENDS:${PN} += "\\\n"\nRDEPENDS:${PN}-ptest = "\\\n    bash \\\n"\n',
                 encoding="utf-8",
             )
 
-            blockers = _reconcile_core_recipe(recipe_path, source_dir, {})
+            blockers = _reconcile_core_recipe(recipe_path, source_dir, {"python3-ruff": "1.0"})
 
         self.assertEqual(len(blockers), 1)
         self.assertIn("requirements_test.txt", blockers[0])
@@ -1364,7 +1367,7 @@ class CoreRecipeReconciliationTests(unittest.TestCase):
                 encoding="utf-8",
             )
             (source_dir / "requirements_test_pre_commit.txt").write_text(
-                "ruff==1.0\n", encoding="utf-8"
+                "ruff==2.0\ncodespell==1.0\nyamllint==1.0\n", encoding="utf-8"
             )
             (source_dir / "requirements_test.txt").write_text(
                 "-c package_constraints.txt\n"
@@ -1384,6 +1387,8 @@ class CoreRecipeReconciliationTests(unittest.TestCase):
                 '"\n'
                 'RDEPENDS:${PN}-ptest += "\\\n'
                 "    python3-old-test (>=1.0) \\\n"
+                "    python3-mypy (>=0.9) \\\n"
+                "    python3-ruff (>=1.0) \\\n"
                 "    python3-go2rtc-client (>=0.4.0) \\\n"
                 "    bash \\\n"
                 "    tzdata \\\n"
@@ -1399,6 +1404,8 @@ class CoreRecipeReconciliationTests(unittest.TestCase):
                     "python3-core-dep": "2.1",
                     "python3-pytest-cov": "7.1",
                     "python3-pylint": "4.1",
+                    "python3-mypy": "1.1",
+                    "python3-ruff": "2.1",
                 },
             )
             updated = recipe_path.read_text(encoding="utf-8")
@@ -1410,9 +1417,13 @@ class CoreRecipeReconciliationTests(unittest.TestCase):
         self.assertIn("python3-go2rtc-client", updated)
         self.assertIn("python3-pylint (>=4.0)", updated)
         self.assertIn("python3-pytest-cov (>=7.0)", updated)
-        self.assertNotIn("python3-mypy", updated)
+        self.assertIn("python3-mypy (>=1.0)", updated)
+        self.assertIn("python3-ruff (>=2.0)", updated)
         self.assertNotIn("python3-types-example", updated)
-        self.assertNotIn("python3-ruff", updated)
+        self.assertNotIn("python3-codespell", updated)
+        self.assertNotIn("python3-yamllint", updated)
+        self.assertNotIn("python3-mypy (>=0.9)", updated)
+        self.assertNotIn("python3-ruff (>=1.0)", updated)
         self.assertIn("python3-pytest-rerunfailures", updated)
         self.assertIn('RDEPENDS:${PN}-ptest += "\\\n', updated)
         self.assertNotIn("python3-old-test", updated)
@@ -1423,6 +1434,37 @@ class CoreRecipeReconciliationTests(unittest.TestCase):
             ptest.index("python3-pytest-rerunfailures"),
         )
         self.assertLess(ptest.index("python3-pytest-rerunfailures"), ptest.index("    tzdata"))
+
+    def test_required_precommit_tool_reports_missing_pin_or_provider(self):
+        for requirements, providers, expected in (
+            (None, {"python3-ruff": "2.0"}, "missing upstream version pin"),
+            ("codespell==1.0\n", {"python3-ruff": "2.0"}, "missing upstream version pin"),
+            ("ruff\n", {"python3-ruff": "2.0"}, "missing upstream version pin"),
+            ("ruff==2.0\n", {}, "no exact active recipe provider"),
+        ):
+            with self.subTest(requirements=requirements), tempfile.TemporaryDirectory() as temp_dir:
+                root = Path(temp_dir)
+                (root / "pyproject.toml").write_text(
+                    '[project]\nrequires-python = ">=3.14"\ndependencies = []\n',
+                    encoding="utf-8",
+                )
+                (root / "requirements_test.txt").write_text("", encoding="utf-8")
+                if requirements is not None:
+                    (root / "requirements_test_pre_commit.txt").write_text(
+                        requirements, encoding="utf-8"
+                    )
+                recipe = root / "python3-homeassistant.bb"
+                recipe.write_text(
+                    'RDEPENDS:${PN} += "\\\n"\nRDEPENDS:${PN}-ptest += "\\\n    bash \\\n"\n',
+                    encoding="utf-8",
+                )
+
+                blockers = _reconcile_core_recipe(recipe, root, providers)
+
+                self.assertEqual(len(blockers), 1)
+                self.assertIn("python3-ruff", blockers[0])
+                self.assertIn("requirements_test_pre_commit.txt", blockers[0])
+                self.assertIn(expected, blockers[0])
 
 
 class UpgradeWorkflowTests(unittest.TestCase):
