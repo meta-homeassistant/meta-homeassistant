@@ -7,13 +7,13 @@ RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 SRC_URI = "git://github.com/compatech/python-airos;protocol=https;tag=v${PV};branch=main \
            file://0001-relax-build-requirement.patch \
            "
-SRCREV = "bbaa50c4f0faa7421fc6891d96f84931551a664e"
+SRCREV = "83457b1bac2086b1c35a7faa77c40bd92106f02d"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 
 RDEPENDS:${PN} += "\
-    python3-aiohttp (>=3.13.3) \
-    python3-mashumaro (>=3.20) \
+    python3-aiohttp (>=3.14.5) \
+    python3-mashumaro (>=3.23) \
 "
 
 RDEPENDS:${PN}-ptest:append = " \
