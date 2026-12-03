@@ -131,6 +131,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-ccm15 \
     ${PN}-cert-expiry \
     ${PN}-chacon-dio \
+    ${PN}-chirpstack \
     ${PN}-clicksend-tts \
     ${PN}-climate \
     ${PN}-cloud \
@@ -391,6 +392,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-logbook \
     ${PN}-logger \
     ${PN}-london-air \
+    ${PN}-lorawan \
     ${PN}-lovelace \
     ${PN}-luftdaten \
     ${PN}-manual \
@@ -509,6 +511,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-temperature \
     ${PN}-template \
     ${PN}-text \
+    ${PN}-thethingsnetwork-lorawan \
     ${PN}-threshold \
     ${PN}-tibber \
     ${PN}-time \

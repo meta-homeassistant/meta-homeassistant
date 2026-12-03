@@ -870,7 +870,7 @@ RDEPENDS:${PN}-airnow = "\
 
 ALLOW_EMPTY:${PN}-airos = "1"
 RDEPENDS:${PN}-airos = "\
-    python3-airos (>=0.6.13) \
+    python3-airos (>=0.6.14) \
 "
 
 ALLOW_EMPTY:${PN}-airq = "1"
@@ -1077,7 +1077,7 @@ RDEPENDS:${PN}-aranet = "\
 
 ALLOW_EMPTY:${PN}-arcam-fmj = "1"
 RDEPENDS:${PN}-arcam-fmj = "\
-    python3-arcam-fmj (>=3.1.1) \
+    python3-arcam-fmj (>=3.1.2) \
 "
 
 ALLOW_EMPTY:${PN}-arest = "1"
@@ -1204,7 +1204,7 @@ RDEPENDS:${PN}-aws-s3 = "\
 
 ALLOW_EMPTY:${PN}-axis = "1"
 RDEPENDS:${PN}-axis = "\
-    python3-axis (>=74) \
+    python3-axis (>=75) \
 "
 
 ALLOW_EMPTY:${PN}-azure-data-explorer = "1"
@@ -2377,7 +2377,7 @@ RDEPENDS:${PN}-fronius = "\
 
 ALLOW_EMPTY:${PN}-frontend = "1"
 RDEPENDS:${PN}-frontend = "\
-    python3-home-assistant-frontend (>=20261028.5) \
+    python3-home-assistant-frontend (>=20261028.6) \
 "
 
 ALLOW_EMPTY:${PN}-frontier-silicon = "1"

@@ -25,7 +25,7 @@ SRC_URI = "git://github.com/home-assistant/core.git;protocol=https;branch=master
            file://0005-Stabilize-corrupt-storage-JSON-assertion.patch \
            file://0001-disable-flaky-test.patch \
            "
-SRCREV = "d8a0dc698c8946b44e455d904000db563cfbf1ba"
+SRCREV = "ff5d56b825a0fb66b03d01bc297d49e206cdaba3"
 
 inherit python_setuptools_build_meta useradd systemd ptest-python-pytest
 

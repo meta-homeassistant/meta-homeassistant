@@ -1,4 +1,4 @@
-From a7a46e863cfe4f9caae6fdfa772ff07bce6a18bd Mon Sep 17 00:00:00 2001
+From 6bf3da1a486780383b86d91c407cde3cd0d79b0e Mon Sep 17 00:00:00 2001
 From: Joostlek <joostlek@outlook.com>
 Date: Thu, 22 Oct 2026 12:21:17 +0200
 Subject: [PATCH] Fix verify_event_loop_thread when HomeAssistant is patched

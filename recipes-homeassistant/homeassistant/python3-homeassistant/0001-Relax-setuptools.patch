@@ -1,4 +1,4 @@
-From f8509a8c40def9a255036e2c40f04d4c2be669e7 Mon Sep 17 00:00:00 2001
+From 78afc352d0e29959513e1afb1eeff2513bae9fec Mon Sep 17 00:00:00 2001
 From: Tom Geelen <t.f.g.geelen@gmail.com>
 Date: Sun, 11 May 2025 20:35:35 +0000
 Subject: [PATCH] Relax setuptools
@@ -10,7 +10,7 @@ Upstream-Status: Pending
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/pyproject.toml b/pyproject.toml
-index ef6588e1973..d3e4912afee 100644
+index 471d1a4ce3e..de80817bcdf 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
 @@ -1,5 +1,5 @@
