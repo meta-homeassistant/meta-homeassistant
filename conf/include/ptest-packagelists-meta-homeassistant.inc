@@ -129,6 +129,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-isal \
     python3-isodate \
     python3-jaraco-collections \
+    python3-jaraco-email \
     python3-jaraco-text \
     python3-josepy \
     python3-jsonpath-python \
