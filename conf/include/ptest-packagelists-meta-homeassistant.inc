@@ -120,6 +120,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-home-assistant-intents \
     python3-homeassistant \
     python3-homekit-audio-proxy \
+    python3-html5-parser \
     python3-httpbin \
     python3-httpx-sse \
     python3-ical \
