@@ -377,21 +377,24 @@ def ptest_environment(repo: Path, setup: Path, state: Path, revision: str) -> di
     shared = {
         name: blob
         for name, blob in objects.items()
-        if name.startswith(
-            (
-                "conf/",
-                "classes/",
-                "classes-recipe/",
-                "classes-global/",
-                "lib/",
-                "tests/image/",
-                "tools/ci/",
+        if name != "conf/include/ptest-packagelists-meta-homeassistant.inc"
+        and (
+            name.startswith(
+                (
+                    "conf/",
+                    "classes/",
+                    "classes-recipe/",
+                    "classes-global/",
+                    "lib/",
+                    "tests/image/",
+                    "tools/ci/",
+                )
             )
-        )
-        or name in ("pyproject.toml", "uv.lock")
-        or (
-            not any(part.startswith("recipes-") for part in Path(name).parts)
-            and (name.startswith("dynamic-layers/") or name.endswith((".inc", ".bbclass")))
+            or name in ("pyproject.toml", "uv.lock")
+            or (
+                not any(part.startswith("recipes-") for part in Path(name).parts)
+                and (name.startswith("dynamic-layers/") or name.endswith((".inc", ".bbclass")))
+            )
         )
     }
     for name in ("local.conf", "bblayers.conf"):

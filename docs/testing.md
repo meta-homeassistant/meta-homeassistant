@@ -128,6 +128,9 @@ validation report include the signature-scan duration and reused/selected counts
 - Shared Home Assistant configuration, classes, test infrastructure, CI policy,
   generated build configuration, or runner OS/kernel/architecture changes also
   invalidate dependency results.
+- Ptest package-list changes do not invalidate all dependency results: newly
+  enabled ptests run, removed ptests are omitted, and existing images are
+  checked against their individual signatures.
 - Recipe edits, appends, patches, and includes are handled by BitBake's resolved
   dependency signatures. A changed dependency invalidates consuming ptest
   images, not unrelated images. Recipe-local Git fingerprints additionally

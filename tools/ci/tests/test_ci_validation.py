@@ -500,6 +500,37 @@ class ValidationTests(unittest.TestCase):
         (setup.parent / "site.conf").write_text('DL_DIR = "/cache/downloads"\n')
         return setup
 
+    def test_ptest_list_changes_only_validate_affected_images(self):
+        setup = self.environment_setup()
+        package_list = "conf/include/ptest-packagelists-meta-homeassistant.inc"
+        self.commit(package_list, 'PTESTS_FAST_META_HOMEASSISTANT = "python3-one python3-two"')
+        self.commit("recipes-devtools/python/python3-one_1.bb", 'PV = "1"')
+        with (
+            patch.object(ci, "ptest_environment", side_effect=PTEST_ENVIRONMENT),
+            patch.object(ci, "get_variable", return_value="python3-one python3-two") as enabled,
+        ):
+            initial = self.report(ptest_results={})
+            ci.ptests(self.repo, setup, self.state, initial)
+
+            self.commit(
+                package_list,
+                'PTESTS_FAST_META_HOMEASSISTANT = "python3-one python3-two python3-new"',
+            )
+            enabled.return_value = "python3-one python3-two python3-new"
+            added = self.report(ptest_results={})
+            ci.ptests(self.repo, setup, self.state, added)
+            self.assertEqual(added["selected_ptests"], ["python3-new"])
+            self.assertEqual(added["ptest_environment"], initial["ptest_environment"])
+
+            self.commit(package_list, 'PTESTS_FAST_META_HOMEASSISTANT = "python3-one python3-new"')
+            self.commit("recipes-devtools/python/python3-one_1.bb", 'PV = "2"')
+            enabled.return_value = "python3-one python3-new"
+            changed = self.report(ptest_results={})
+            ci.ptests(self.repo, setup, self.state, changed)
+            self.assertEqual(changed["selected_ptests"], ["python3-one"])
+            self.assertEqual(changed["reused_ptests"], ["python3-new"])
+            self.assertNotIn("python3-two", changed["ptest_results"])
+
     def test_validation_policy_invalidates_cached_ptests(self):
         setup = self.environment_setup()
         self.commit(
@@ -739,6 +770,11 @@ class ValidationTests(unittest.TestCase):
         self.assertNotIn(str(setup), first["build_config"]["build/conf/bblayers.conf"])
         docs_revision = self.commit("README.md", "new documentation")
         self.assertEqual(PTEST_ENVIRONMENT(self.repo, setup, self.state, docs_revision), first)
+        list_revision = self.commit(
+            "conf/include/ptest-packagelists-meta-homeassistant.inc",
+            'PTESTS_FAST_META_HOMEASSISTANT = "python3-new"',
+        )
+        self.assertEqual(PTEST_ENVIRONMENT(self.repo, setup, self.state, list_revision), first)
         shared_revision = self.commit(
             "conf/distro/homeassistant.conf", 'DISTRO_FEATURES = "changed"'
         )
