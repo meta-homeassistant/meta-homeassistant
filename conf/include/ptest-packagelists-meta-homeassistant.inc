@@ -195,6 +195,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-standard-telnetlib \
     python3-structlog \
     python3-tcolorpy \
+    python3-tempora \
     python3-tmodbus \
     python3-uart-devices \
     python3-unicode-rbnf \
