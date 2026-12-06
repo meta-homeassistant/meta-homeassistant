@@ -2,6 +2,7 @@
 
 IMAGE_INSTALL:append = "\
     python3-homeassistant-3-day-blinds \
+    python3-homeassistant-abode \
     python3-homeassistant-acaia \
     python3-homeassistant-accuweather \
     python3-homeassistant-acmeda \

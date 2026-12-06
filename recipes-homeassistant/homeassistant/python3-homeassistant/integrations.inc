@@ -1,5 +1,6 @@
 INTEGRATIONS = "\
     ${PN}-3-day-blinds \
+    ${PN}-abode \
     ${PN}-acaia \
     ${PN}-accuweather \
     ${PN}-acmeda \
@@ -794,6 +795,11 @@ INTEGRATIONS = "\
 PACKAGES += "${INTEGRATIONS}"
 
 ALLOW_EMPTY:${PN}-3-day-blinds = "1"
+
+ALLOW_EMPTY:${PN}-abode = "1"
+RDEPENDS:${PN}-abode = "\
+    python3-jaraco-abode (>=6.4.0) \
+"
 
 ALLOW_EMPTY:${PN}-acaia = "1"
 RDEPENDS:${PN}-acaia = "\
