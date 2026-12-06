@@ -144,6 +144,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-mutagen \
     python3-openapi-schema-validator \
     python3-openwebifpy \
+    python3-pathvalidate \
     python3-pizzapi \
     python3-probatio \
     python3-psutil-home-assistant \
