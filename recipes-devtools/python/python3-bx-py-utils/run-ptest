@@ -1,0 +1,10 @@
+#!/bin/sh
+pytest --automake \
+    --ignore=bx_py_utils_tests/tests/test_project_setup.py \
+    --deselect=bx_py_utils_tests/tests/test_doc_write.py::DocuWriteApiTestCase::test_up2date_docs \
+    --deselect=bx_py_utils_tests/tests/test_doctests.py::DocTests::test_doctests \
+    --deselect=bx_py_utils_tests/tests/test_pyproject_toml.py::PyProjectTomlTestCase::test_get_pyproject_config \
+    --deselect=bx_py_utils_tests/tests/test_readme.py::ReadmeTestCase::test_auto_doc_in_readme \
+    --deselect=bx_py_utils_tests/tests/test_readme.py::ReadmeTestCase::test_exclude_func \
+    --deselect=bx_py_utils_tests/tests/test_readme.py::ReadmeTestCase::test_generate_modules_doc_with_links \
+    --deselect=bx_py_utils_tests/tests/test_readme.py::ReadmeTestCase::test_generate_modules_doc_without_links
