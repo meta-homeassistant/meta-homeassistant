@@ -1,0 +1,27 @@
+From c2679905928ba8c57939e37fe7647e974965e2cc Mon Sep 17 00:00:00 2001
+From: Tom Geelen <t.f.g.geelen@gmail.com>
+Date: Sun, 6 Dec 2026 13:05:33 +0100
+Subject: [PATCH] fix test compat with python3.14
+
+Signed-off-by: Tom Geelen <t.f.g.geelen@gmail.com>
+Upstream-Status: Inappropriate [oe-specific]
+---
+ test/test_autoasync.py | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/test/test_autoasync.py b/test/test_autoasync.py
+index 816be30..37af9ee 100644
+--- a/test/test_autoasync.py
++++ b/test/test_autoasync.py
+@@ -32,7 +32,10 @@ def temporary_context_loop(loop):
+     Set the given loop as the context loop (that is, the loop returned by
+     asyncio.get_event_loop() for the duration of the context)
+     '''
+-    old_loop = asyncio.get_event_loop()
++    try:
++        old_loop = asyncio.get_event_loop()
++    except RuntimeError:
++        old_loop = None
+     asyncio.set_event_loop(loop)
+     try:
+         yield loop

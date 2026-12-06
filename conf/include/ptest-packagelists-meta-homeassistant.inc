@@ -47,6 +47,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-atpublic \
     python3-audioop-lts \
     python3-aurorapy \
+    python3-autocommand \
     python3-automower-ble \
     python3-axis \
     python3-atomicwrites-homeassistant \
