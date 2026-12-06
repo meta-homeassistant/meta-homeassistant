@@ -32,6 +32,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-airos \
     python3-airthings-ble \
     python3-alarmdecoder \
+    python3-allpairspy \
     python3-amcrest \
     python3-androidtv \
     python3-androidtvremote2 \
