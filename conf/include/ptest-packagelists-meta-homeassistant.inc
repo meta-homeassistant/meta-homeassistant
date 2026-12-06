@@ -177,6 +177,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-pytest-fixture-classes \
     python3-pytest-httpbin \
     python3-pytest-rerunfailures \
+    python3-pytest-responses \
     python3-python-bsblan \
     python3-python-didl-lite \
     python3-python-google-drive-api \
