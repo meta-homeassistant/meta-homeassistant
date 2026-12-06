@@ -131,6 +131,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-infrared-protocols \
     python3-isal \
     python3-isodate \
+    python3-jaraco-abode \
     python3-jaraco-collections \
     python3-jaraco-email \
     python3-jaraco-net \
