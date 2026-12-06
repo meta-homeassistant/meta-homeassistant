@@ -143,6 +143,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-matter-ble-proxy \
     python3-matter-python-client \
     python3-mcp-types \
+    python3-mechanize \
     python3-mistune \
     python3-modbus-connection \
     python3-mutagen \

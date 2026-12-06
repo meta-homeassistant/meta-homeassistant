@@ -1,0 +1,10 @@
+#!/bin/sh
+
+cd "$(dirname "$0")" || exit 1
+
+if python3 run_tests.py; then
+    echo "PASS: python3-mechanize"
+else
+    echo "FAIL: python3-mechanize"
+    exit 1
+fi
