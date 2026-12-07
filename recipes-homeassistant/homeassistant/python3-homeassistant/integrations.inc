@@ -1,6 +1,7 @@
 INTEGRATIONS = "\
     ${PN}-3-day-blinds \
     ${PN}-abode \
+    ${PN}-abrp \
     ${PN}-acaia \
     ${PN}-accuweather \
     ${PN}-acmeda \
@@ -799,6 +800,12 @@ ALLOW_EMPTY:${PN}-3-day-blinds = "1"
 ALLOW_EMPTY:${PN}-abode = "1"
 RDEPENDS:${PN}-abode = "\
     python3-jaraco-abode (>=6.4.0) \
+"
+
+ALLOW_EMPTY:${PN}-abrp = "1"
+RDEPENDS:${PN}-abrp = "\
+    ${PN}-application-credentials \
+    python3-aioabrp (>=0.6.0) \
 "
 
 ALLOW_EMPTY:${PN}-acaia = "1"
@@ -2697,8 +2704,14 @@ ALLOW_EMPTY:${PN}-homeassistant = "1"
 ALLOW_EMPTY:${PN}-homeassistant-alerts = "1"
 
 ALLOW_EMPTY:${PN}-homeassistant-connect-zbt2 = "1"
+RDEPENDS:${PN}-homeassistant-connect-zbt2 += "\
+    ${PN}-homeassistant-hardware \
+"
 
 ALLOW_EMPTY:${PN}-homeassistant-green = "1"
+RDEPENDS:${PN}-homeassistant-green += "\
+    ${PN}-homeassistant-hardware \
+"
 
 ALLOW_EMPTY:${PN}-homeassistant-hardware = "1"
 RDEPENDS:${PN}-homeassistant-hardware = "\
@@ -2708,8 +2721,14 @@ RDEPENDS:${PN}-homeassistant-hardware = "\
 "
 
 ALLOW_EMPTY:${PN}-homeassistant-sky-connect = "1"
+RDEPENDS:${PN}-homeassistant-sky-connect += "\
+    ${PN}-homeassistant-hardware \
+"
 
 ALLOW_EMPTY:${PN}-homeassistant-yellow = "1"
+RDEPENDS:${PN}-homeassistant-yellow += "\
+    ${PN}-homeassistant-hardware \
+"
 
 ALLOW_EMPTY:${PN}-homekit = "1"
 RDEPENDS:${PN}-homekit = "\
@@ -2817,6 +2836,10 @@ RDEPENDS:${PN}-keyboard-remote = "\
 "
 
 ALLOW_EMPTY:${PN}-kitchen-sink = "1"
+RDEPENDS:${PN}-kitchen-sink += "\
+    ${PN}-infrared \
+    ${PN}-radio-frequency \
+"
 
 ALLOW_EMPTY:${PN}-konnected = "1"
 
@@ -3176,6 +3199,7 @@ RDEPENDS:${PN}-radio-frequency = "\
 ALLOW_EMPTY:${PN}-random = "1"
 
 ALLOW_EMPTY:${PN}-raspberry-pi = "1"
+RDEPENDS:${PN}-raspberry-pi += "${PN}-homeassistant-hardware"
 
 ALLOW_EMPTY:${PN}-raven-rock-mfg = "1"
 
@@ -3659,15 +3683,5 @@ RDEPENDS:${PN}-zwave-me = "\
     python3-url-normalize (>=3.0.1) \
     python3-zwave-me-ws (>=0.4.3) \
 "
-
-# Integrations that import another integration, through the "dependencies"
-# of their manifest or an infrared/radio_frequency platform, need its Python
-# requirements too.
-RDEPENDS:${PN}-homeassistant-connect-zbt2 += "${PN}-homeassistant-hardware"
-RDEPENDS:${PN}-homeassistant-green += "${PN}-homeassistant-hardware"
-RDEPENDS:${PN}-homeassistant-sky-connect += "${PN}-homeassistant-hardware"
-RDEPENDS:${PN}-homeassistant-yellow += "${PN}-homeassistant-hardware"
-RDEPENDS:${PN}-raspberry-pi += "${PN}-homeassistant-hardware"
-RDEPENDS:${PN}-kitchen-sink += "${PN}-infrared ${PN}-radio-frequency"
 
 RRECOMMENDS:${PN} += "${INTEGRATIONS}"
