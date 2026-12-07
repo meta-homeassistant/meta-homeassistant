@@ -8,6 +8,7 @@
 PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-accuweather \
     python3-adext \
+    python3-aioabrp \
     python3-aioairq \
     python3-aioapcaccess \
     python3-aioasuswrt \
