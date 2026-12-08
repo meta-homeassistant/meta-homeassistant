@@ -16,6 +16,7 @@ from ha_upgrade.metadata import (
     _add_new_regular_tests,
     _add_resolvable_integrations,
     _reconcile_core_recipe,
+    _reconcile_manifest_integration_dependencies,
     _remove_removed_integrations,
     _replace_integration_dependencies,
 )
@@ -136,7 +137,7 @@ class NewIntegrationPackageTests(unittest.TestCase):
                 metadata, root, upstream, {"existing"} | added, active, output_package_error
             )
 
-            self.assertEqual(added, {"simple", "with_library"})
+            self.assertEqual(added, {"dependent", "simple", "with_library"})
             self.assertEqual(added_again, set())
             self.assertEqual(skipped_again, skipped)
             self.assertEqual(metadata.read_text(encoding="utf-8"), updated)
@@ -147,7 +148,6 @@ class NewIntegrationPackageTests(unittest.TestCase):
             self.assertIn("below required", skipped["old"][0])
             self.assertIn("extras need review", skipped["extra"][0])
             self.assertIn("does not declare", skipped["split"][0])
-            self.assertIn("integration dependencies require review", skipped["dependent"][0])
             for domain in skipped:
                 self.assertNotIn(f"${{PN}}-{domain}", updated)
             self.assertEqual(
@@ -175,6 +175,84 @@ class NewIntegrationPackageTests(unittest.TestCase):
         self.assertIn("cannot be safely mapped", skipped["../invalid"][0])
         self.assertIn("reserved", skipped["ptest"][0])
         self.assertIn("manifest is not", skipped["missing_manifest"][0])
+
+
+class ManifestIntegrationDependencyTests(unittest.TestCase):
+    def test_adds_missing_python_dependency_stanza(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            metadata = Path(temp_dir) / "integrations.inc"
+            metadata.write_text(
+                'INTEGRATIONS = "\\\n    ${PN}-green \\\n"\nALLOW_EMPTY:${PN}-green = "1"\n'
+            )
+            blockers = _replace_integration_dependencies(
+                metadata, {"green": {"python3-client": "1.0"}}, {"green"}, {"python3-client": "1.0"}
+            )
+            self.assertEqual(blockers, [])
+            self.assertIn(
+                'RDEPENDS:${PN}-green = "\\\n    python3-client (>=1.0)', metadata.read_text()
+            )
+
+    def test_generates_required_edges_and_preserves_manual_dependencies(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            metadata = root / "integrations.inc"
+            metadata.write_text(
+                'INTEGRATIONS = "\\\n    ${PN}-green \\\n    ${PN}-hardware \\\n'
+                '    ${PN}-other-device \\\n"\n'
+                'RDEPENDS:${PN}-green += "${PN}-hardware"\n'
+                'RRECOMMENDS:${PN} += "${INTEGRATIONS}"\n'
+            )
+            for domain, dependencies in (
+                ("green", ["hardware", "other_device"]),
+                ("hardware", []),
+                ("other_device", []),
+            ):
+                directory = root / "homeassistant/components" / domain
+                directory.mkdir(parents=True)
+                (directory / "manifest.json").write_text(
+                    json.dumps(
+                        {
+                            "domain": domain,
+                            "dependencies": dependencies,
+                            "after_dependencies": ["not_packaged"],
+                        }
+                    )
+                )
+            supported = {"green", "hardware", "other_device"}
+            self.assertEqual(
+                _reconcile_manifest_integration_dependencies(metadata, root, supported), []
+            )
+            first = metadata.read_text()
+            self.assertIn('RDEPENDS:${PN}-green += "${PN}-other-device"', first)
+            self.assertEqual(first.count('${PN}-hardware"'), 1)
+            self.assertNotIn("${PN}-not-packaged", first)
+            self.assertEqual(
+                _reconcile_manifest_integration_dependencies(metadata, root, supported), []
+            )
+            self.assertEqual(metadata.read_text(), first)
+            (root / "homeassistant/components/green/manifest.json").write_text(
+                json.dumps({"domain": "green", "dependencies": ["hardware"]})
+            )
+            self.assertEqual(
+                _reconcile_manifest_integration_dependencies(metadata, root, supported), []
+            )
+            self.assertNotIn('RDEPENDS:${PN}-green += "${PN}-other-device"', metadata.read_text())
+            self.assertIn('RDEPENDS:${PN}-green += "${PN}-hardware"', metadata.read_text())
+
+    def test_missing_dependency_blocks_without_modifying_metadata(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            metadata = root / "integrations.inc"
+            original = 'INTEGRATIONS = "\\\n    ${PN}-green \\\n"\n'
+            metadata.write_text(original)
+            directory = root / "homeassistant/components/green"
+            directory.mkdir(parents=True)
+            (directory / "manifest.json").write_text(
+                json.dumps({"domain": "green", "dependencies": ["not_packaged"]})
+            )
+            blockers = _reconcile_manifest_integration_dependencies(metadata, root, {"green"})
+            self.assertEqual(blockers, ["green: required integration not_packaged is not packaged"])
+            self.assertEqual(metadata.read_text(), original)
 
 
 class ProviderCatalogTests(unittest.TestCase):
@@ -1511,10 +1589,14 @@ class UpgradeWorkflowTests(unittest.TestCase):
             "_staged_source_matches_release": True,
             "_git_output": "patched-head",
             "_reconcile_core_recipe": [],
+            "_reconcile_manifest_integration_dependencies": [],
             "build_report": "# Integration inventory\n",
         }
         for name, result in mocks.items():
             self.enterContext(patch(f"ha_upgrade.workflow.{name}", return_value=result))
+        self.enterContext(
+            patch("ha_upgrade.workflow.try_refresh_current_release", return_value=False)
+        )
         self.upstream = self.enterContext(
             patch(
                 "ha_upgrade.workflow.read_upstream_integrations",
@@ -1679,7 +1761,7 @@ class UpgradeWorkflowTests(unittest.TestCase):
         self.assertIn("Python requirements: `some-lib[extra]==2.0`", section)
         self.assertIn("Required integrations: `sensor`", section)
         self.assertIn("Optional ordering dependencies: `other`", section)
-        self.assertIn("integration dependencies require review", section)
+        self.assertIn("requirement extras need review", section)
         self.assertNotIn("`new_integration`", section)
         self.assertNotIn("`with_library`", section)
         self.assertIn("## Integrations not yet supported", log)
@@ -1881,12 +1963,11 @@ class UpgradeWorkflowTests(unittest.TestCase):
         log = (self.layer / "upgrade-logs/2026.3.1.md").read_text()
         self.assertIn("Interrupted by user", log)
 
-    def test_existing_success_report_is_not_overwritten(self):
+    def test_successful_upgrade_replaces_existing_report(self):
         report = self.layer / "integration-summary-2026.3.1.md"
         report.write_text("previous success", encoding="utf-8")
-        self.assertEqual(self.run_workflow(), 1)
-        self.assertEqual(self.events, [])
-        self.assertEqual(report.read_text(), "previous success")
+        self.assertEqual(self.run_workflow(), 0)
+        self.assertNotEqual(report.read_text(), "previous success")
 
 
 class DependencyPtestTests(unittest.TestCase):

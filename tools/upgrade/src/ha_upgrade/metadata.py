@@ -9,7 +9,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from ha_inventory.inventory import parse_layer_metadata
+from ha_inventory.inventory import (
+    parse_integration_package_dependencies,
+    parse_layer_metadata,
+    read_required_integrations,
+)
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.version import InvalidVersion, Version
 
@@ -161,6 +165,7 @@ def _add_resolvable_integrations(
     """Stage new dependency bundles only when their requirements are understood."""
     additions: set[str] = set()
     skipped: dict[str, list[str]] = {}
+    candidates: dict[str, set[str]] = {}
     existing_packages = {domain.replace("_", "-") for domain in supported}
     reserved_packages = {"dbg", "dev", "doc", "locale", "ptest", "src", "staticdev"}
     for domain in sorted(upstream.keys() - supported):
@@ -185,10 +190,6 @@ def _add_resolvable_integrations(
             isinstance(dependency, str) for dependency in dependencies
         ):
             reasons.append("invalid integration dependencies")
-        elif dependencies:
-            reasons.append(
-                "integration dependencies require review: " + ", ".join(sorted(dependencies))
-            )
         for requirement in manifest.get("requirements", []):
             try:
                 parsed_requirement = Requirement(requirement)
@@ -215,8 +216,23 @@ def _add_resolvable_integrations(
         if reasons:
             skipped[domain] = reasons
             continue
-        additions.add(domain)
+        candidates[domain] = set(dependencies)
         existing_packages.add(package)
+
+    while True:
+        ready = {
+            domain
+            for domain, dependencies in candidates.items()
+            if dependencies <= supported | additions
+        }
+        if not ready:
+            break
+        additions.update(ready)
+        for domain in ready:
+            del candidates[domain]
+    for domain, dependencies in candidates.items():
+        missing = sorted(dependencies - supported - additions)
+        skipped[domain] = ["required integrations not packaged: " + ", ".join(missing)]
 
     if not additions:
         return additions, skipped
@@ -293,6 +309,8 @@ def _replace_integration_dependencies(
         dependencies.update(
             (recipe, "") for recipe in INTEGRATION_LOCAL_DEPENDENCIES.get(domain, set())
         )
+        for package in re.findall(r"\$\{PN\}-[a-z0-9][a-z0-9-]*", match.group(2)):
+            dependencies[package] = ""
 
         body_lines = []
         for recipe, spec in sorted(dependencies.items()):
@@ -302,15 +320,77 @@ def _replace_integration_dependencies(
 
     for domain in sorted(supported & upstream.keys() - found_domains):
         if upstream[domain]:
-            blockers.append(
-                f"{domain} needs a new dependency stanza; refusing implicit ownership creation"
+            package = domain.replace("_", "-")
+            anchor = f'ALLOW_EMPTY:${{PN}}-{package} = "1"'
+            if text.count(anchor) != 1:
+                blockers.append(f"{domain}: cannot locate a unique ALLOW_EMPTY stanza")
+                continue
+            missing = sorted(recipe for recipe in upstream[domain] if recipe not in active_recipes)
+            if missing:
+                blockers.extend(
+                    f"{domain} requires unavailable or aliased recipe {recipe}"
+                    for recipe in missing
+                )
+                continue
+            dependencies = {recipe: f">={version}" for recipe, version in upstream[domain].items()}
+            dependencies.update(
+                (recipe, "") for recipe in INTEGRATION_LOCAL_DEPENDENCIES.get(domain, set())
             )
+            body = "".join(
+                f"    {recipe}{f' ({spec})' if spec else ''} \\\n"
+                for recipe, spec in sorted(dependencies.items())
+            )
+            insertion = f'\nRDEPENDS:${{PN}}-{package} = "\\\n{body}"'
+            position = text.index(anchor) + len(anchor)
+            replacements.append((position, position, insertion))
 
-    for start, end, replacement in reversed(replacements):
+    for start, end, replacement in sorted(replacements, reverse=True):
         text = text[:start] + replacement + text[end:]
     if replacements:
         integrations_path.write_text(text, encoding="utf-8")
     return sorted(set(blockers))
+
+
+def _reconcile_manifest_integration_dependencies(
+    integrations_path: Path, source_dir: Path, supported: set[str]
+) -> list[str]:
+    """Generate required integration package edges without altering manual metadata."""
+    begin = "# BEGIN generated manifest integration dependencies"
+    end = "# END generated manifest integration dependencies"
+    text = integrations_path.read_text(encoding="utf-8")
+    if text.count(begin) != text.count(end) or text.count(begin) > 1:
+        raise ValueError("Invalid generated integration dependency markers")
+    if begin in text:
+        start = text.index(begin)
+        finish = text.index(end, start) + len(end)
+        text = text[:start] + text[finish:].lstrip("\n")
+
+    existing = parse_integration_package_dependencies(text)
+    required, blockers = read_required_integrations(source_dir, supported)
+    generated: dict[str, set[str]] = {}
+    for domain, dependencies in required.items():
+        for dependency in dependencies:
+            if dependency not in supported:
+                blockers.append(f"{domain}: required integration {dependency} is not packaged")
+            elif dependency not in existing.get(domain, set()):
+                generated.setdefault(domain, set()).add(dependency)
+    if blockers:
+        return sorted(set(blockers))
+
+    if generated:
+        lines = [begin]
+        for domain, dependencies in sorted(generated.items()):
+            packages = " ".join(
+                f"${{PN}}-{dependency.replace('_', '-')}" for dependency in sorted(dependencies)
+            )
+            lines.append(f'RDEPENDS:${{PN}}-{domain.replace("_", "-")} += "{packages}"')
+        lines.append(end)
+        marker = 'RRECOMMENDS:${PN} += "${INTEGRATIONS}"'
+        if text.count(marker) != 1:
+            raise ValueError("Could not locate unique integration recommendations")
+        text = text.replace(marker, "\n".join(lines) + "\n\n" + marker)
+    integrations_path.write_text(text, encoding="utf-8")
+    return []
 
 
 def _add_new_regular_tests(

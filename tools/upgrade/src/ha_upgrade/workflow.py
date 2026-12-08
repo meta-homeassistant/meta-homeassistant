@@ -29,6 +29,7 @@ from .metadata import (
     _add_new_regular_tests,
     _add_resolvable_integrations,
     _reconcile_core_recipe,
+    _reconcile_manifest_integration_dependencies,
     _remove_removed_integrations,
     _replace_integration_dependencies,
 )
@@ -40,6 +41,7 @@ from .providers import (
     _required_recipe_versions,
     _stage_insufficient_providers,
 )
+from .refresh import try_refresh_current_release
 from .reporting import (
     RunLog,
     _append_report_results,
@@ -69,6 +71,38 @@ def run_upgrade(
     image_test_helper: Path | None = None,
     runner: CommandRunner = _run,
 ) -> int:
+    refresh_log = RunLog(release=release)
+    try:
+        refreshed = try_refresh_current_release(
+            release=release,
+            layer_dir=layer_dir,
+            setup_dir=setup_dir,
+            wrapper=wrapper,
+            target=target,
+            runner=runner,
+            log=refresh_log,
+        )
+    except WorkflowBlocked as error:
+        if not refresh_log.refresh_inventory:
+            refresh_log.refresh_blockers.extend(error.blockers)
+        print(f"STOPPED: {error}", file=sys.stderr, flush=True)
+        refresh_result = 1
+    except KeyboardInterrupt:
+        refresh_log.refresh_blockers.append("Refresh interrupted.")
+        print("\nInterrupted.", file=sys.stderr, flush=True)
+        refresh_result = 130
+    except (OSError, RuntimeError, ValueError) as error:
+        refresh_log.refresh_blockers.append(str(error))
+        print(f"ERROR: {error}", file=sys.stderr, flush=True)
+        refresh_result = 1
+    else:
+        refresh_result = 0 if refreshed else None
+    if refresh_result is not None:
+        _, log_path = _ensure_fresh_artifacts(layer_dir, release)
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log_path.write_text(refresh_log.render_refresh(), encoding="utf-8")
+        print(f"Wrote integration refresh log: {log_path}", flush=True)
+        return refresh_result
     return UpgradeWorkflow(
         release=release,
         layer_dir=layer_dir,
@@ -120,10 +154,6 @@ class UpgradeWorkflow:
                     f"Verify wrapper {self.wrapper} at {self.setup_dir} and image target {self.target}.",
                 ]
             )
-            if report_path.exists():
-                raise FileExistsError(
-                    f"Refusing to overwrite existing report {report_path}; choose a new release or archive it"
-                )
             _prepare_run_log(log_path)
             # 1. Validate the caller's existing setup before changing workspace files.
             revision, layer_paths = self._preflight(log)
@@ -377,6 +407,12 @@ class UpgradeWorkflow:
             active_recipes,
         )
         _stop_if_blocked(reconciliation_blockers, "Reconcile integration dependencies")
+        _stop_if_blocked(
+            _reconcile_manifest_integration_dependencies(
+                integrations_file, source_dir, reconciled_supported
+            ),
+            "Reconcile required integration packages",
+        )
         required_versions = _required_recipe_versions(
             upstream_integrations,
             reconciled_supported,

@@ -148,6 +148,64 @@ def read_upstream_integrations(source_dir):
     return integrations, tested_domains, errors
 
 
+def read_required_integrations(source_dir, domains):
+    """Read hard integration dependencies, excluding optional load ordering."""
+    required = {}
+    errors = []
+    for domain in sorted(domains):
+        manifest_path = Path(source_dir) / "homeassistant/components" / domain / "manifest.json"
+        if not manifest_path.is_file():
+            errors.append(f"{domain}: manifest not found at {manifest_path}")
+            continue
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as error:
+            errors.append(f"{domain}: invalid manifest: {error}")
+            continue
+        if not isinstance(manifest, dict):
+            errors.append(f"{domain}: manifest must be an object")
+            continue
+        dependencies = manifest.get("dependencies", [])
+        if (
+            manifest.get("domain") != domain
+            or not isinstance(dependencies, list)
+            or not all(isinstance(dependency, str) for dependency in dependencies)
+        ):
+            errors.append(f"{domain}: invalid manifest domain or integration dependencies")
+            continue
+        required[domain] = set(dependencies)
+    return required, errors
+
+
+def parse_integration_package_dependencies(integrations_text):
+    """Read literal integration package edges from assignments and appends."""
+    dependencies = {}
+    for match in re.finditer(
+        r'(?m)^RDEPENDS:\$\{PN\}-([a-z0-9][a-z0-9-]*)\s*(?:\+=|=)\s*"([^"]*)"',
+        integrations_text,
+    ):
+        domain = _domain_from_package(match.group(1))
+        dependencies.setdefault(domain, set()).update(
+            _domain_from_package(name)
+            for name in re.findall(r"\$\{PN\}-([a-z0-9][a-z0-9-]*)", match.group(2))
+        )
+    return dependencies
+
+
+def find_required_integration_differences(source_dir, supported, integrations_text):
+    """Report unrepresented hard dependencies of supported integrations."""
+    required, errors = read_required_integrations(source_dir, supported)
+    actual = parse_integration_package_dependencies(integrations_text)
+    findings = [
+        f"`{domain}` requires `{dependency}`: "
+        + ("integration is not packaged" if dependency not in supported else "package edge missing")
+        for domain, dependencies in sorted(required.items())
+        for dependency in sorted(dependencies)
+        if dependency not in supported or dependency not in actual.get(domain, set())
+    ]
+    return findings, errors
+
+
 def compare_integrations(
     supported, current_dependencies, listed_test_domains, upstream, upstream_test_domains, errors
 ):
@@ -234,6 +292,13 @@ def render_report(release, source_revision, result):
         lines.append("- None")
     lines.append("")
 
+    lines.extend(("## Required integration package differences", ""))
+    findings = result.get("integration_dependency_findings", [])
+    lines.extend(f"- {finding}" for finding in findings)
+    if not findings:
+        lines.append("- None")
+    lines.append("")
+
     lines.extend(("## Unresolved source data", ""))
     if result["errors"]:
         lines.extend(f"- {error}" for error in result["errors"])
@@ -261,6 +326,12 @@ def build_report(layer_dir, source_dir, release, source_revision):
         upstream_tests,
         errors,
     )
+    findings, dependency_errors = find_required_integration_differences(
+        source_dir, supported & upstream.keys(), integrations_text
+    )
+    result["integration_dependency_findings"] = findings
+    result["errors"].extend(dependency_errors)
+    result["errors"].sort()
     return render_report(release, source_revision, result)
 
 

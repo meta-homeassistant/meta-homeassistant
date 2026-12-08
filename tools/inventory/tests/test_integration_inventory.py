@@ -145,6 +145,37 @@ class CompareAndRenderTests(unittest.TestCase):
         self.assertIn("Home Assistant Integration Inventory: test-release", report)
         self.assertIn("Supported integrations present upstream: 1", report)
 
+    def test_report_flags_missing_and_unavailable_required_integrations(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            metadata = root / "layer/recipes-homeassistant/homeassistant/python3-homeassistant"
+            metadata.mkdir(parents=True)
+            (metadata / "integrations.inc").write_text(
+                'INTEGRATIONS = "\\\n    ${PN}-green \\\n    ${PN}-hardware \\\n"\n'
+            )
+            (metadata / "integrations-tests.inc").write_text("")
+            source = root / "source"
+            for domain, dependencies in (
+                ("green", ["hardware", "not_packaged"]),
+                ("hardware", []),
+            ):
+                directory = source / "homeassistant/components" / domain
+                directory.mkdir(parents=True)
+                (directory / "manifest.json").write_text(
+                    json.dumps(
+                        {
+                            "domain": domain,
+                            "dependencies": dependencies,
+                            "after_dependencies": ["optional"],
+                        }
+                    )
+                )
+            (source / "tests/components").mkdir(parents=True)
+            report = build_report(root / "layer", source, "test", "abc")
+            self.assertIn("`green` requires `hardware`: package edge missing", report)
+            self.assertIn("`green` requires `not_packaged`: integration is not packaged", report)
+            self.assertNotIn("`optional`", report)
+
 
 if __name__ == "__main__":
     unittest.main()

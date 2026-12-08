@@ -60,6 +60,7 @@ Choose the task set for the checkout that owns the build:
 - The [Core upgrade workflow](docs/core-upgrade.md) stages changes, validates dependency ptest images, validates Core's dedicated ptest image, then runs full-image runtime checks without repeating Core ptests.
 - Upgrades preserve existing fragment state and devtool workspaces, write review reports, and suggest finish commands without executing them.
 - Python tools are separate uv workspace members under `tools/upgrade`, `tools/inventory`, and `tools/ci`, each with `src/` and `tests/`.
+- Running `ha-upgrade` for the currently selected Core release refreshes integration metadata and the upgrade log; see [Core upgrade](docs/core-upgrade.md#refresh-an-existing-release).
 - Setup: `uv sync --locked`. Commands: `uv run ha-upgrade`, `uv run ha-inventory`, and `uv run ha-ci-validate`.
 - Checks: `uv run pytest`, `uv run ruff check`, `uv run ruff format --check`, and `uv run pyright`.
 

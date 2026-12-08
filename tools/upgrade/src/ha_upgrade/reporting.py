@@ -77,6 +77,22 @@ class RunLog:
     manual_actions: list[str] = field(default_factory=list)
     recipe_status: dict[str, RecipeStatus] = field(default_factory=dict)
     unsupported_integrations: dict[str, UnsupportedIntegration] | None = None
+    refresh_inventory: str = ""
+    refresh_blockers: list[str] = field(default_factory=list)
+
+    def render_refresh(self) -> str:
+        """Render the current refresh facts without retaining prior runs."""
+        lines = (
+            [self.refresh_inventory.rstrip()]
+            if self.refresh_inventory
+            else [f"# Home Assistant integration refresh: {self.release}"]
+        )
+        if self.refresh_blockers:
+            lines.extend(
+                ["", "## Refresh blockers", ""]
+                + [f"- {blocker}" for blocker in sorted(set(self.refresh_blockers))]
+            )
+        return "\n".join(lines).rstrip() + "\n"
 
     def recipe(self, name: str) -> RecipeStatus:
         if name not in self.recipe_status:
