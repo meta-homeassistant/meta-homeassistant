@@ -687,6 +687,7 @@ IMAGE_INSTALL:append = "\
     python3-homeassistant-trafikverket-weatherstation \
     python3-homeassistant-trend \
     python3-homeassistant-tts \
+    python3-homeassistant-twilio \
     python3-homeassistant-twilio-call \
     python3-homeassistant-twilio-sms \
     python3-homeassistant-ubiwizz \

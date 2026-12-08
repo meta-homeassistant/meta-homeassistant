@@ -739,6 +739,7 @@ INTEGRATIONS = "\
     ${PN}-trafikverket-weatherstation \
     ${PN}-trend \
     ${PN}-tts \
+    ${PN}-twilio \
     ${PN}-twilio-call \
     ${PN}-twilio-sms \
     ${PN}-ubiwizz \
@@ -3530,6 +3531,11 @@ RDEPENDS:${PN}-trend = "\
 ALLOW_EMPTY:${PN}-tts = "1"
 RDEPENDS:${PN}-tts = "\
     python3-mutagen (>=1.48.1) \
+"
+
+ALLOW_EMPTY:${PN}-twilio = "1"
+RDEPENDS:${PN}-twilio = "\
+    python3-twilio (>=6.32.0) \
 "
 
 ALLOW_EMPTY:${PN}-twilio-call = "1"
