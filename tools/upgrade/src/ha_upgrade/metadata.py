@@ -10,7 +10,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ha_inventory.inventory import (
-    parse_integration_package_dependencies,
     parse_layer_metadata,
     read_required_integrations,
 )
@@ -356,7 +355,7 @@ def _replace_integration_dependencies(
 def _reconcile_manifest_integration_dependencies(
     integrations_path: Path, source_dir: Path, supported: set[str]
 ) -> list[str]:
-    """Generate required integration package edges without altering manual metadata."""
+    """Merge required integration package edges into each integration's RDEPENDS."""
     begin = "# BEGIN generated manifest integration dependencies"
     end = "# END generated manifest integration dependencies"
     text = integrations_path.read_text(encoding="utf-8")
@@ -367,30 +366,71 @@ def _reconcile_manifest_integration_dependencies(
         finish = text.index(end, start) + len(end)
         text = text[:start] + text[finish:].lstrip("\n")
 
-    existing = parse_integration_package_dependencies(text)
     required, blockers = read_required_integrations(source_dir, supported)
-    generated: dict[str, set[str]] = {}
     for domain, dependencies in required.items():
         for dependency in dependencies:
             if dependency not in supported:
                 blockers.append(f"{domain}: required integration {dependency} is not packaged")
-            elif dependency not in existing.get(domain, set()):
-                generated.setdefault(domain, set()).add(dependency)
     if blockers:
         return sorted(set(blockers))
 
-    if generated:
-        lines = [begin]
-        for domain, dependencies in sorted(generated.items()):
-            packages = " ".join(
-                f"${{PN}}-{dependency.replace('_', '-')}" for dependency in sorted(dependencies)
-            )
-            lines.append(f'RDEPENDS:${{PN}}-{domain.replace("_", "-")} += "{packages}"')
-        lines.append(end)
-        marker = 'RRECOMMENDS:${PN} += "${INTEGRATIONS}"'
-        if text.count(marker) != 1:
-            raise ValueError("Could not locate unique integration recommendations")
-        text = text.replace(marker, "\n".join(lines) + "\n\n" + marker)
+    dependency_blocks = list(
+        re.finditer(
+            r'(?m)^(RDEPENDS:\$\{PN\}-([a-z0-9][a-z0-9-]*))\s*(\+=|=)\s*"([^"]*)"',
+            text,
+        )
+    )
+    blocks_by_domain: dict[str, list[re.Match[str]]] = {}
+    for match in dependency_blocks:
+        blocks_by_domain.setdefault(match.group(2).replace("-", "_"), []).append(match)
+    duplicated = sorted(domain for domain, blocks in blocks_by_domain.items() if len(blocks) > 1)
+    if duplicated:
+        raise ValueError(
+            "Cannot merge integration dependencies from multiple RDEPENDS stanzas: "
+            + ", ".join(duplicated)
+        )
+
+    replacements: list[tuple[int, int, str]] = []
+    domains = (supported & required.keys()) | INTEGRATION_LOCAL_DEPENDENCIES.keys()
+    for domain in sorted(domains & supported):
+        dependency_lines: set[str] = set()
+        package_edges = {
+            f"${{PN}}-{dependency.replace('_', '-')}" for dependency in required.get(domain, set())
+        }
+        package_edges.update(INTEGRATION_LOCAL_DEPENDENCIES.get(domain, set()))
+        match = blocks_by_domain.get(domain, [None])[0]
+        existing_lines: list[str] = []
+        if match is not None:
+            for line in match.group(4).splitlines():
+                entry = line.strip().removesuffix("\\").strip()
+                if not entry:
+                    continue
+                existing_lines.append(entry)
+                if entry.startswith("${PN}-"):
+                    if entry in package_edges:
+                        dependency_lines.add(entry)
+                else:
+                    dependency_lines.add(entry)
+        dependency_lines.update(package_edges)
+        if match is not None:
+            if set(existing_lines) != dependency_lines or len(existing_lines) != len(
+                dependency_lines
+            ):
+                body = "".join(f"    {line} \\\n" for line in sorted(dependency_lines))
+                assignment = f'{match.group(1)} {match.group(3)} "\\\n{body}"'
+                replacements.append((match.start(), match.end(), assignment))
+        elif package_edges:
+            package = domain.replace("_", "-")
+            anchor = f'ALLOW_EMPTY:${{PN}}-{package} = "1"'
+            if text.count(anchor) != 1:
+                return [f"{domain}: cannot locate a unique ALLOW_EMPTY stanza"]
+            body = "".join(f"    {line} \\\n" for line in sorted(package_edges))
+            insertion = f'\nRDEPENDS:${{PN}}-{package} = "\\\n{body}"'
+            position = text.index(anchor) + len(anchor)
+            replacements.append((position, position, insertion))
+
+    for start, finish, replacement in sorted(replacements, reverse=True):
+        text = text[:start] + replacement + text[finish:]
     integrations_path.write_text(text, encoding="utf-8")
     return []
 

@@ -32,9 +32,10 @@ CORE_LOCAL_PTEST = {"python3-go2rtc-client"}
 INTEGRATION_LOCAL_DEPENDENCIES = {
     "broadlink": {"${PN}-infrared", "${PN}-radio-frequency"},
     "esphome": {"${PN}-infrared", "${PN}-radio-frequency"},
+    "kitchen_sink": {"${PN}-infrared", "${PN}-radio-frequency"},
     "mqtt": {"${PN}-infrared"},
     "shelly": {"${PN}-infrared"},
-    "zha": {"${PN}-homeassistant-hardware", "${PN}-infrared"},
+    "zha": {"${PN}-infrared"},
 }
 
 

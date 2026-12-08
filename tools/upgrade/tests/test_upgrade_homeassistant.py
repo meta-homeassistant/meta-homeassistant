@@ -216,6 +216,9 @@ class ManifestIntegrationDependencyTests(unittest.TestCase):
                 'INTEGRATIONS = "\\\n    ${PN}-green \\\n    ${PN}-hardware \\\n'
                 '    ${PN}-other-device \\\n"\n'
                 'RDEPENDS:${PN}-green += "${PN}-hardware"\n'
+                "# BEGIN generated manifest integration dependencies\n"
+                'RDEPENDS:${PN}-green += "${PN}-other-device"\n'
+                "# END generated manifest integration dependencies\n"
                 'RRECOMMENDS:${PN} += "${INTEGRATIONS}"\n'
             )
             for domain, dependencies in (
@@ -239,8 +242,11 @@ class ManifestIntegrationDependencyTests(unittest.TestCase):
                 _reconcile_manifest_integration_dependencies(metadata, root, supported), []
             )
             first = metadata.read_text()
-            self.assertIn('RDEPENDS:${PN}-green += "${PN}-other-device"', first)
-            self.assertEqual(first.count('${PN}-hardware"'), 1)
+            self.assertIn(
+                'RDEPENDS:${PN}-green += "\\\n    ${PN}-hardware \\\n    ${PN}-other-device \\\n"',
+                first,
+            )
+            self.assertNotIn("BEGIN generated manifest integration dependencies", first)
             self.assertNotIn("${PN}-not-packaged", first)
             self.assertEqual(
                 _reconcile_manifest_integration_dependencies(metadata, root, supported), []
@@ -252,8 +258,13 @@ class ManifestIntegrationDependencyTests(unittest.TestCase):
             self.assertEqual(
                 _reconcile_manifest_integration_dependencies(metadata, root, supported), []
             )
-            self.assertNotIn('RDEPENDS:${PN}-green += "${PN}-other-device"', metadata.read_text())
-            self.assertIn('RDEPENDS:${PN}-green += "${PN}-hardware"', metadata.read_text())
+            updated = metadata.read_text()
+            green_dependencies = updated.split("RDEPENDS:${PN}-green", 1)[1].split(
+                "RRECOMMENDS", 1
+            )[0]
+            self.assertNotIn("${PN}-other-device", green_dependencies)
+            self.assertIn("${PN}-hardware", green_dependencies)
+            self.assertNotIn("BEGIN generated manifest integration dependencies", updated)
 
     def test_missing_dependency_blocks_without_modifying_metadata(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -269,6 +280,79 @@ class ManifestIntegrationDependencyTests(unittest.TestCase):
             blockers = _reconcile_manifest_integration_dependencies(metadata, root, {"green"})
             self.assertEqual(blockers, ["green: required integration not_packaged is not packaged"])
             self.assertEqual(metadata.read_text(), original)
+
+    def test_keeps_layer_specific_edges_without_manifest_requirements(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            metadata = root / "integrations.inc"
+            metadata.write_text(
+                'INTEGRATIONS = "\\\n'
+                "    ${PN}-broadlink \\\n"
+                '    ${PN}-kitchen-sink \\\n"\n'
+                'ALLOW_EMPTY:${PN}-broadlink = "1"\n'
+                'ALLOW_EMPTY:${PN}-kitchen-sink = "1"\n'
+            )
+            for domain in ("broadlink", "kitchen_sink"):
+                manifest = root / "homeassistant/components" / domain / "manifest.json"
+                manifest.parent.mkdir(parents=True)
+                manifest.write_text(json.dumps({"domain": domain, "dependencies": []}))
+
+            blockers = _reconcile_manifest_integration_dependencies(
+                metadata, root, {"broadlink", "kitchen_sink"}
+            )
+            updated = metadata.read_text()
+
+        self.assertEqual(blockers, [])
+        self.assertIn(
+            'RDEPENDS:${PN}-broadlink = "\\\n'
+            "    ${PN}-infrared \\\n"
+            "    ${PN}-radio-frequency \\\n"
+            '"',
+            updated,
+        )
+        self.assertIn(
+            'RDEPENDS:${PN}-kitchen-sink = "\\\n'
+            "    ${PN}-infrared \\\n"
+            "    ${PN}-radio-frequency \\\n"
+            '"',
+            updated,
+        )
+
+    def test_merges_manifest_and_layer_specific_edges(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            metadata = root / "integrations.inc"
+            metadata.write_text(
+                'INTEGRATIONS = "\\\n    ${PN}-zha \\\n    ${PN}-homeassistant-hardware \\\n"\n'
+                'ALLOW_EMPTY:${PN}-zha = "1"\n'
+                'ALLOW_EMPTY:${PN}-homeassistant-hardware = "1"\n'
+            )
+            zha_manifest = root / "homeassistant/components/zha/manifest.json"
+            zha_manifest.parent.mkdir(parents=True)
+            zha_manifest.write_text(
+                json.dumps({"domain": "zha", "dependencies": ["homeassistant_hardware"]})
+            )
+            hardware_manifest = (
+                root / "homeassistant/components/homeassistant_hardware/manifest.json"
+            )
+            hardware_manifest.parent.mkdir(parents=True)
+            hardware_manifest.write_text(
+                json.dumps({"domain": "homeassistant_hardware", "dependencies": []})
+            )
+
+            blockers = _reconcile_manifest_integration_dependencies(
+                metadata, root, {"zha", "homeassistant_hardware"}
+            )
+            updated = metadata.read_text()
+
+        self.assertEqual(blockers, [])
+        self.assertIn(
+            'RDEPENDS:${PN}-zha = "\\\n'
+            "    ${PN}-homeassistant-hardware \\\n"
+            "    ${PN}-infrared \\\n"
+            '"',
+            updated,
+        )
 
 
 class ProviderCatalogTests(unittest.TestCase):
@@ -1258,10 +1342,7 @@ RDEPENDS:${PN}-zha = "\\
 
         self.assertEqual(blockers, [])
         self.assertIn(
-            'RDEPENDS:${PN}-zha = "\\\n'
-            "    ${PN}-homeassistant-hardware \\\n"
-            "    ${PN}-infrared \\\n"
-            "    python3-zha (>=2.4.2) \\\n",
+            'RDEPENDS:${PN}-zha = "\\\n    ${PN}-infrared \\\n    python3-zha (>=2.4.2) \\\n',
             updated,
         )
 

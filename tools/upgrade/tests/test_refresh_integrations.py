@@ -70,7 +70,10 @@ class RefreshIntegrationTests(unittest.TestCase):
 
     def test_refreshes_and_reports_without_upgrading(self):
         refresh_integrations(**self.args)
-        self.assertIn('RDEPENDS:${PN}-green += "${PN}-hardware"', self.integrations.read_text())
+        self.assertIn(
+            'RDEPENDS:${PN}-green = "\\\n    ${PN}-hardware \\\n"',
+            self.integrations.read_text(),
+        )
         report = self.log.render_refresh()
         self.assertIn("no build or tests were run", report)
         self.assertFalse((self.layer / "integration-summary-2026.1.1.md").exists())

@@ -26,7 +26,10 @@ uv run --locked ha-upgrade --release 2026.11.2 \
 - A new release resolves the upstream commit, verifies the wrapper, and stages or resumes compatible devtool workspaces.
 - Supported integrations and Core requirements are reconciled against the release, and resolvable new integrations are packaged without adding them to the image.
 - Python requirement pins become minimum versions; upper bounds, exclusions, and strict greater-than constraints are not enforced.
-- Required manifest `dependencies` become integration package dependencies, while `after_dependencies` only affects load ordering.
+- Required manifest `dependencies` are merged into each integration's `RDEPENDS`
+  stanza, while `after_dependencies` only affects load ordering.
+- Layer-specific edges absent from Core manifests are maintained in
+  `INTEGRATION_LOCAL_DEPENDENCIES`; manifest-derived edges come from the selected release.
 - Changed providers are built and their available ptests run before Core and the application image.
 - Core uses its dedicated ptest image, and the application image runs runtime checks without repeating Core ptests.
 - Dependencies without fast or slow ptest coverage are reported as gaps, and Core ptest coverage is not complete regression coverage.
