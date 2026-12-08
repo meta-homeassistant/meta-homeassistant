@@ -23,10 +23,16 @@ def resolve_release_commit(release: str, cwd: Path, runner: CommandRunner) -> st
         cwd,
         runner,
     )
-    revisions = [line.split()[0] for line in refs.splitlines() if line.split()]
-    if not revisions:
-        raise RuntimeError(f"Home Assistant release tag not found: {release}")
-    return revisions[-1]
+    tag_ref = f"refs/tags/{release}"
+    revisions = {}
+    for line in refs.splitlines():
+        fields = line.split()
+        if len(fields) == 2 and fields[1] in {tag_ref, f"{tag_ref}^{{}}"}:
+            revisions[fields[1]] = fields[0]
+    revision = revisions.get(f"{tag_ref}^{{}}", revisions.get(tag_ref))
+    if revision is None or not re.fullmatch(r"[0-9a-fA-F]{40,64}", revision):
+        raise RuntimeError(f"Home Assistant release tag did not resolve to a commit: {release}")
+    return revision
 
 
 def _upgrade_state_path(setup_dir: Path, release: str) -> Path:
@@ -39,9 +45,13 @@ def _load_upgrade_state(setup_dir: Path, release: str) -> dict[str, object]:
     if not path.is_file():
         return {"release": release, "staged_dependencies": {}}
     state = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(state, dict):
+        raise RuntimeError(f"Invalid upgrade state in {path}")
     if state.get("release") != release:
         raise RuntimeError(f"Upgrade state release mismatch in {path}")
     state.setdefault("staged_dependencies", {})
+    if not isinstance(state["staged_dependencies"], dict):
+        raise RuntimeError(f"Invalid staged_dependencies in {path}")
     return state
 
 
@@ -93,7 +103,9 @@ def _discard_pristine_failed_upgrade(
     """Discard only a clean, unregistered partial tree at devtool's base tag."""
     if source_dir.is_symlink():
         return f"Existing source workspace at {source_dir} is a symlink; preserved for review"
-    status = runner("git", ["status", "--porcelain", "--untracked-files=all"], source_dir)
+    status = runner(
+        "git", ["status", "--porcelain", "--untracked-files=all", "--ignored"], source_dir
+    )
     if status.returncode:
         return f"Could not inspect existing source workspace at {source_dir}; preserved for review"
     if (status.stdout or "").strip():

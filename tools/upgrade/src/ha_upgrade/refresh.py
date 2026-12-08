@@ -215,9 +215,12 @@ def refresh_integrations(
     findings, errors = find_required_integration_differences(source_dir, supported, updated)
     _stop_if_blocked(errors, "Read integration metadata")
     result["integration_dependency_findings"] = findings
-    log.refresh_inventory = render_report(release, revision, result).replace(
+    report = render_report(release, revision, result).replace(
         "This is a report-only comparison. No BitBake metadata was changed.",
         "This inventory describes the refreshed integration metadata; no build or tests were run.",
     )
+    if integrations_path.read_text(encoding="utf-8") != original:
+        raise RuntimeError(f"Integration metadata changed during refresh: {integrations_path}")
     integrations_path.write_text(updated, encoding="utf-8")
+    log.refresh_inventory = report
     print(f"Refreshed {integrations_path}")

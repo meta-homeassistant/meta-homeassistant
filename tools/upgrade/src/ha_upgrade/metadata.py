@@ -344,6 +344,8 @@ def _replace_integration_dependencies(
             position = text.index(anchor) + len(anchor)
             replacements.append((position, position, insertion))
 
+    if blockers:
+        return sorted(set(blockers))
     for start, end, replacement in sorted(replacements, reverse=True):
         text = text[:start] + replacement + text[end:]
     if replacements:
@@ -504,6 +506,8 @@ class CoreRecipeReconciler:
                 blockers.append(
                     f"{source} maps to {package}, but no exact active recipe provider exists"
                 )
+        if blockers:
+            return sorted(set(blockers))
 
         def replace_block(pattern: str, lines: list[tuple[str, str]], label: str) -> None:
             nonlocal recipe_text

@@ -5,6 +5,7 @@ from __future__ import annotations
 import difflib
 import shlex
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -359,12 +360,16 @@ class UpgradeWorkflow:
             self.layer_dir / "recipes-homeassistant/images/homeassistant-integrations.inc"
         )
         image_integrations_before = image_integrations_file.read_text(encoding="utf-8")
-        removed_integrations = _remove_removed_integrations(
-            integrations_file,
-            tests_file,
-            image_integrations_file,
-            set(upstream_integrations),
-        )
+        with tempfile.TemporaryDirectory(prefix="ha-image-metadata-") as temp_dir:
+            staged_image_file = Path(temp_dir) / image_integrations_file.name
+            staged_image_file.write_text(image_integrations_before, encoding="utf-8")
+            removed_integrations = _remove_removed_integrations(
+                integrations_file,
+                tests_file,
+                staged_image_file,
+                set(upstream_integrations),
+            )
+            image_integrations_after = staged_image_file.read_text(encoding="utf-8")
         reconciled_supported = supported - set(removed_integrations)
         checked_output_packages: dict[str, str | None] = {}
 
@@ -488,7 +493,11 @@ class UpgradeWorkflow:
                 "homeassistant-integrations.inc",
             ),
         ):
-            after = path.read_text(encoding="utf-8")
+            after = (
+                image_integrations_after
+                if path == image_integrations_file
+                else path.read_text(encoding="utf-8")
+            )
             metadata_changes.extend(
                 line.rstrip("\n")
                 for line in difflib.unified_diff(
@@ -498,6 +507,12 @@ class UpgradeWorkflow:
                     tofile=f"{label} after",
                 )
             )
+        if image_integrations_after != image_integrations_before:
+            if image_integrations_file.read_text(encoding="utf-8") != image_integrations_before:
+                raise RuntimeError(
+                    f"Image integration metadata changed during reconciliation: {image_integrations_file}"
+                )
+            image_integrations_file.write_text(image_integrations_after, encoding="utf-8")
         if removed_integrations:
             log.outcomes.append(
                 "Removed integrations absent from upstream manifests and their Core package, test, "

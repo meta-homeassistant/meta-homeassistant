@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from ha_upgrade.commands import WorkflowBlocked
+from ha_upgrade.metadata import _reconcile_manifest_integration_dependencies
 from ha_upgrade.refresh import refresh_integrations, try_refresh_current_release
 from ha_upgrade.reporting import RunLog
 from ha_upgrade.workflow import run_upgrade
@@ -100,6 +101,21 @@ class RefreshIntegrationTests(unittest.TestCase):
                 refresh_integrations(**self.args)
         self.assertEqual(self.log.render_refresh().count(blocker), 1)
         self.assertEqual(self.integrations.read_text(), self.original)
+
+    def test_concurrent_metadata_edit_is_not_overwritten(self):
+        edited = self.original + "# user change\n"
+
+        def reconcile(candidate, source, supported):
+            self.integrations.write_text(edited)
+            return _reconcile_manifest_integration_dependencies(candidate, source, supported)
+
+        with patch(
+            "ha_upgrade.refresh._reconcile_manifest_integration_dependencies",
+            side_effect=reconcile,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "changed"):
+                refresh_integrations(**self.args)
+        self.assertEqual(self.integrations.read_text(), edited)
 
 
 class AutomaticRefreshTests(unittest.TestCase):

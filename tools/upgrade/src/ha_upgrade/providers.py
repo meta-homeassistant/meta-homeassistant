@@ -71,9 +71,12 @@ def _check_provider_versions(
     for domain in sorted(supported & upstream.keys()):
         for recipe, required in upstream[domain].items():
             key = (recipe, required)
-            if key in checked or recipe not in active_recipes:
+            if key in checked:
                 continue
             checked.add(key)
+            if recipe not in active_recipes:
+                blockers.append(f"No exact active provider for {recipe}")
+                continue
             try:
                 if Version(active_recipes[recipe]) < Version(required):
                     blockers.append(
@@ -83,7 +86,7 @@ def _check_provider_versions(
                 blockers.append(
                     f"Cannot compare provider version for {recipe}: {active_recipes[recipe]}"
                 )
-    return blockers
+    return sorted(set(blockers))
 
 
 def _required_recipe_versions(
@@ -279,8 +282,7 @@ class ProviderStager:
         state = _load_upgrade_state(self.setup_dir, self.release)
         staged_state = state["staged_dependencies"]
         if not isinstance(staged_state, dict):
-            staged_state = {}
-            state["staged_dependencies"] = staged_state
+            raise RuntimeError("Invalid staged_dependencies in upgrade state")
         for recipe, requested in sorted(required.items()):
             current = active_recipes.get(recipe)
             if current is None:

@@ -219,6 +219,21 @@ class DependencyPtestHarnessTests(unittest.TestCase):
         self.run_logged.assert_not_called()
         self.assertEqual(self.log.recipe("python3-homeassistant").ptest_passed, "not run")
 
+    def test_required_ptest_is_blocked_if_compilation_was_not_successful(self):
+        blockers = _run_dependency_ptests(
+            [("python3-homeassistant", self.layer)],
+            self.layer,
+            self.setup,
+            lambda *_args: self.success,
+            self.log,
+            {"python3-homeassistant": False},
+            ["python3-homeassistant"],
+            required=True,
+        )
+        self.assertTrue(blockers)
+        self.assertIn("python3-homeassistant", blockers[0])
+        self.run_logged.assert_not_called()
+
     def test_core_restores_fragment_after_interruption(self):
         self.run_logged.side_effect = KeyboardInterrupt
         with self.assertRaises(KeyboardInterrupt):

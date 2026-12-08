@@ -43,6 +43,21 @@ COMPONENT_TEST_PACKAGES:append = "\\
 
 
 class ReadUpstreamIntegrationsTests(unittest.TestCase):
+    def test_invalid_manifest_shape_is_reported(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            for domain, manifest in (
+                ("valid", {"domain": "valid"}),
+                ("invalid", []),
+            ):
+                directory = root / "homeassistant/components" / domain
+                directory.mkdir(parents=True)
+                (directory / "manifest.json").write_text(json.dumps(manifest))
+            (root / "tests/components").mkdir(parents=True)
+            _, _, errors = read_upstream_integrations(root)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("invalid: invalid manifest", errors[0])
+
     def test_reads_manifests_and_test_directories(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             source_dir = Path(temp_dir)

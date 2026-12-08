@@ -113,6 +113,8 @@ def read_upstream_integrations(source_dir):
     for manifest_path in sorted(components_dir.glob("*/manifest.json")):
         try:
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if not isinstance(manifest, dict):
+                raise ValueError("manifest must be an object")
             domain = manifest["domain"]
             requirements = manifest.get("requirements", [])
             if not isinstance(domain, str) or not isinstance(requirements, list):

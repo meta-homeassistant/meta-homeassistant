@@ -216,15 +216,21 @@ class ImageValidator:
                 f"Review ptest coverage for {recipe}; it is not in a fast/slow Home Assistant ptest group."
                 for recipe in skipped
             )
+        if required and not staged_dependencies:
+            return ["No required ptest recipes were selected"]
         if not to_test:
             return []
 
         runnable = []
+        not_compiled = []
         for recipe, owner in to_test:
             if compilation_results.get(recipe, False):
                 runnable.append((recipe, owner))
             else:
                 self.log.recipe(recipe).ptest_passed = "not run (compile failed)"
+                not_compiled.append(recipe)
+        if required and not_compiled:
+            return ["Required ptest recipes were not compiled: " + ", ".join(sorted(not_compiled))]
         if not runnable:
             return []
 

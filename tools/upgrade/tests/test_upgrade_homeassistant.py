@@ -41,11 +41,13 @@ from ha_upgrade.reporting import (
 from ha_upgrade.validation import _run_dependency_ptests, _verify_wrapper
 from ha_upgrade.workflow import run_upgrade
 from ha_upgrade.workspace import (
+    _discard_pristine_failed_upgrade,
     _load_upgrade_state,
     _redirect_staged_integration_requires,
     _save_upgrade_state,
     _staged_integration_metadata_paths,
     _staged_source_matches_release,
+    resolve_release_commit,
 )
 
 
@@ -178,6 +180,20 @@ class NewIntegrationPackageTests(unittest.TestCase):
 
 
 class ManifestIntegrationDependencyTests(unittest.TestCase):
+    def test_unavailable_requirement_does_not_remove_existing_dependencies(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            metadata = Path(temp_dir) / "integrations.inc"
+            original = (
+                'INTEGRATIONS = "\\\n    ${PN}-green \\\n"\n'
+                'RDEPENDS:${PN}-green = "\\\n    python3-old (>=1.0) \\\n"\n'
+            )
+            metadata.write_text(original)
+            blockers = _replace_integration_dependencies(
+                metadata, {"green": {"python3-missing": "1.0"}}, {"green"}, {}
+            )
+            self.assertTrue(blockers)
+            self.assertEqual(metadata.read_text(), original)
+
     def test_adds_missing_python_dependency_stanza(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             metadata = Path(temp_dir) / "integrations.inc"
@@ -256,6 +272,65 @@ class ManifestIntegrationDependencyTests(unittest.TestCase):
 
 
 class ProviderCatalogTests(unittest.TestCase):
+    def test_invalid_saved_provider_state_is_not_silently_discarded(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            setup = Path(temp_dir)
+            workspace = setup / "build/workspace"
+            workspace.mkdir(parents=True)
+            (workspace / ".ha-upgrade-2026.1.1.json").write_text(
+                json.dumps({"release": "2026.1.1", "staged_dependencies": []})
+            )
+            with self.assertRaisesRegex(RuntimeError, "staged_dependencies"):
+                _stage_insufficient_providers(
+                    {}, {}, setup, "2026.1.1", [], _run, RunLog("2026.1.1")
+                )
+
+    def test_partial_workspace_with_ignored_files_is_preserved(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            source = Path(temp_dir)
+            subprocess.run(["git", "init", "-q"], cwd=source, check=True)
+            (source / ".gitignore").write_text("local.txt\n")
+            subprocess.run(["git", "add", ".gitignore"], cwd=source, check=True)
+            subprocess.run(
+                [
+                    "git",
+                    "-c",
+                    "user.name=Test",
+                    "-c",
+                    "user.email=test@example.com",
+                    "commit",
+                    "-qm",
+                    "base",
+                ],
+                cwd=source,
+                check=True,
+            )
+            subprocess.run(["git", "tag", "devtool-base-2.0"], cwd=source, check=True)
+            (source / "local.txt").write_text("keep me")
+
+            def runner(command, args, cwd):
+                return subprocess.run([command, *args], cwd=cwd, capture_output=True, text=True)
+
+            blocker = _discard_pristine_failed_upgrade(source, "2.0", runner)
+            self.assertIsNotNone(blocker)
+            self.assertEqual((source / "local.txt").read_text(), "keep me")
+
+    def test_release_resolution_uses_the_peeled_exact_tag(self):
+        tag_hash, commit_hash = "a" * 40, "b" * 40
+        output = f"{commit_hash}\trefs/tags/2026.1.1^{{}}\n{tag_hash}\trefs/tags/2026.1.1\n"
+
+        def runner(*_args):
+            return subprocess.CompletedProcess([], 0, output)
+
+        self.assertEqual(resolve_release_commit("2026.1.1", Path("/"), runner), commit_hash)
+
+    def test_invalid_release_resolution_is_rejected(self):
+        def runner(*_args):
+            return subprocess.CompletedProcess([], 0, "bogus refs/tags/2026.1.1\n")
+
+        with self.assertRaises(RuntimeError):
+            resolve_release_commit("2026.1.1", Path("/"), runner)
+
     def test_checks_declared_and_renamed_recipe_output_packages(self):
         log = RunLog("2026.1")
         for outputs, expected in (
@@ -431,13 +506,19 @@ class UpgradeArtifactTests(unittest.TestCase):
             self.assertTrue(log_path.is_file())
             self.assertEqual(log_path.read_text(encoding="utf-8"), "")
 
-    def test_reports_only_insufficient_active_providers(self):
+    def test_reports_missing_and_insufficient_active_providers(self):
         blockers = _check_provider_versions(
             {"sensor": {"python3-sensor": "2.0", "python3-missing": "1.0"}},
             {"sensor"},
             {"python3-sensor": "1.9"},
         )
-        self.assertEqual(blockers, ["python3-sensor provider 1.9 is below required 2.0"])
+        self.assertEqual(
+            blockers,
+            [
+                "No exact active provider for python3-missing",
+                "python3-sensor provider 1.9 is below required 2.0",
+            ],
+        )
 
     def test_validates_local_source_mapping_relative_to_config_file(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -1426,8 +1507,10 @@ class CoreRecipeReconciliationTests(unittest.TestCase):
                 'RDEPENDS:${PN} += "\\\n"\nRDEPENDS:${PN}-ptest = "\\\n    bash \\\n"\n',
                 encoding="utf-8",
             )
+            original = recipe_path.read_text(encoding="utf-8")
 
             blockers = _reconcile_core_recipe(recipe_path, source_dir, {"python3-ruff": "1.0"})
+            self.assertEqual(recipe_path.read_text(encoding="utf-8"), original)
 
         self.assertEqual(len(blockers), 1)
         self.assertIn("requirements_test.txt", blockers[0])
@@ -1938,6 +2021,29 @@ class UpgradeWorkflowTests(unittest.TestCase):
         )
         self.assertFalse((self.layer / "integration-summary-2026.3.1.md").exists())
         self.assertTrue(self.recipe.is_file())
+
+    def test_reconciliation_failure_does_not_change_layer_image_metadata(self):
+        image = self.layer / "recipes-homeassistant/images/homeassistant-integrations.inc"
+        original = 'IMAGE_INSTALL:append = "\\\n    python3-homeassistant-removed \\\n"\n'
+        image.write_text(original)
+        with patch(
+            "ha_upgrade.workflow._stage_insufficient_providers",
+            return_value=([], ["provider blocked"]),
+        ):
+            self.assertEqual(self.run_workflow(), 1)
+        self.assertEqual(image.read_text(), original)
+
+    def test_successful_reconciliation_removes_stale_image_integration(self):
+        image = self.layer / "recipes-homeassistant/images/homeassistant-integrations.inc"
+        image.write_text(
+            'IMAGE_INSTALL:append = "\\\n'
+            "    python3-homeassistant-removed \\\n"
+            "    python3-homeassistant-sensor \\\n"
+            '"\n'
+        )
+        self.assertEqual(self.run_workflow(), 0)
+        self.assertNotIn("python3-homeassistant-removed", image.read_text())
+        self.assertIn("python3-homeassistant-sensor", image.read_text())
 
     def test_core_failure_is_logged_without_publishing_success(self):
         self.core_returncode = 7
