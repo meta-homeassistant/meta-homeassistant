@@ -812,6 +812,7 @@ RDEPENDS:${PN}-abrp = "\
 
 ALLOW_EMPTY:${PN}-acaia = "1"
 RDEPENDS:${PN}-acaia = "\
+    ${PN}-bluetooth-adapters \
     python3-aioacaia (>=0.2.2) \
 "
 
@@ -865,6 +866,10 @@ RDEPENDS:${PN}-agent-dvr = "\
 "
 
 ALLOW_EMPTY:${PN}-ai-task = "1"
+RDEPENDS:${PN}-ai-task = "\
+    ${PN}-conversation \
+    ${PN}-media-source \
+"
 
 ALLOW_EMPTY:${PN}-air-quality = "1"
 
@@ -900,6 +905,7 @@ RDEPENDS:${PN}-airthings = "\
 
 ALLOW_EMPTY:${PN}-airthings-ble = "1"
 RDEPENDS:${PN}-airthings-ble = "\
+    ${PN}-bluetooth-adapters \
     python3-airthings-ble (>=1.3.1) \
 "
 
@@ -915,6 +921,7 @@ RDEPENDS:${PN}-airtouch5 = "\
 
 ALLOW_EMPTY:${PN}-airvisual = "1"
 RDEPENDS:${PN}-airvisual = "\
+    ${PN}-airvisual-pro \
     python3-pyairvisual (>=2023.08.1) \
 "
 
@@ -935,6 +942,7 @@ RDEPENDS:${PN}-airzone-cloud = "\
 
 ALLOW_EMPTY:${PN}-aladdin-connect = "1"
 RDEPENDS:${PN}-aladdin-connect = "\
+    ${PN}-application-credentials \
     python3-genie-partner-sdk (>=1.0.11) \
 "
 
@@ -948,6 +956,9 @@ RDEPENDS:${PN}-alarmdecoder = "\
 ALLOW_EMPTY:${PN}-alert = "1"
 
 ALLOW_EMPTY:${PN}-alexa = "1"
+RDEPENDS:${PN}-alexa = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-alpha-vantage = "1"
 RDEPENDS:${PN}-alpha-vantage = "\
@@ -981,12 +992,18 @@ RDEPENDS:${PN}-ambient-station = "\
 
 ALLOW_EMPTY:${PN}-amcrest = "1"
 RDEPENDS:${PN}-amcrest = "\
+    ${PN}-ffmpeg \
     python3-amcrest (>=1.9.9) \
 "
 
 ALLOW_EMPTY:${PN}-amp-motorization = "1"
 
 ALLOW_EMPTY:${PN}-analytics = "1"
+RDEPENDS:${PN}-analytics = "\
+    ${PN}-api \
+    ${PN}-http \
+    ${PN}-websocket-api \
+"
 
 ALLOW_EMPTY:${PN}-analytics-insights = "1"
 RDEPENDS:${PN}-analytics-insights = "\
@@ -1026,6 +1043,7 @@ RDEPENDS:${PN}-anthemav = "\
 
 ALLOW_EMPTY:${PN}-anthropic = "1"
 RDEPENDS:${PN}-anthropic = "\
+    ${PN}-conversation \
     python3-anthropic (>=2.3.0) \
 "
 
@@ -1047,6 +1065,9 @@ RDEPENDS:${PN}-apcupsd = "\
 "
 
 ALLOW_EMPTY:${PN}-api = "1"
+RDEPENDS:${PN}-api = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-apollo-automation = "1"
 
@@ -1054,10 +1075,15 @@ ALLOW_EMPTY:${PN}-appalachianpower = "1"
 
 ALLOW_EMPTY:${PN}-apple-tv = "1"
 RDEPENDS:${PN}-apple-tv = "\
+    ${PN}-zeroconf \
     python3-pyatv (>=0.18.0) \
 "
 
 ALLOW_EMPTY:${PN}-application-credentials = "1"
+RDEPENDS:${PN}-application-credentials = "\
+    ${PN}-auth \
+    ${PN}-websocket-api \
+"
 
 ALLOW_EMPTY:${PN}-aprilaire = "1"
 RDEPENDS:${PN}-aprilaire = "\
@@ -1087,6 +1113,7 @@ RDEPENDS:${PN}-aquostv = "\
 
 ALLOW_EMPTY:${PN}-aranet = "1"
 RDEPENDS:${PN}-aranet = "\
+    ${PN}-bluetooth-adapters \
     python3-aranet4 (>=2.6.0) \
 "
 
@@ -1120,6 +1147,7 @@ RDEPENDS:${PN}-arve = "\
 
 ALLOW_EMPTY:${PN}-arwn = "1"
 RDEPENDS:${PN}-arwn = "\
+    ${PN}-mqtt \
     python3-arwn-client (>=0.2.1) \
 "
 
@@ -1130,12 +1158,20 @@ RDEPENDS:${PN}-aseko-pool-live = "\
 
 ALLOW_EMPTY:${PN}-assist-pipeline = "1"
 RDEPENDS:${PN}-assist-pipeline = "\
+    ${PN}-conversation \
+    ${PN}-stt \
+    ${PN}-tts \
+    ${PN}-wake-word \
     python3-pymicro-vad (>=1.0.1) \
     python3-pyspeex-noise (>=1.0.2) \
 "
 
 ALLOW_EMPTY:${PN}-assist-satellite = "1"
 RDEPENDS:${PN}-assist-satellite = "\
+    ${PN}-assist-pipeline \
+    ${PN}-http \
+    ${PN}-stt \
+    ${PN}-tts \
     python3-hassil (>=3.12.1) \
 "
 
@@ -1159,6 +1195,8 @@ RDEPENDS:${PN}-atome = "\
 
 ALLOW_EMPTY:${PN}-august = "1"
 RDEPENDS:${PN}-august = "\
+    ${PN}-application-credentials \
+    ${PN}-cloud \
     python3-yalexs (>=9.2.13) \
     python3-yalexs-ble (>=4.1.2) \
 "
@@ -1172,6 +1210,7 @@ RDEPENDS:${PN}-aurora = "\
 
 ALLOW_EMPTY:${PN}-aurora-abb-powerone = "1"
 RDEPENDS:${PN}-aurora-abb-powerone = "\
+    ${PN}-usb \
     python3-aurorapy (>=0.2.7) \
 "
 
@@ -1190,11 +1229,19 @@ RDEPENDS:${PN}-autarco = "\
 "
 
 ALLOW_EMPTY:${PN}-auth = "1"
+RDEPENDS:${PN}-auth = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-automation = "1"
+RDEPENDS:${PN}-automation = "\
+    ${PN}-blueprint \
+    ${PN}-trace \
+"
 
 ALLOW_EMPTY:${PN}-avea = "1"
 RDEPENDS:${PN}-avea = "\
+    ${PN}-bluetooth-adapters \
     python3-avea (>=1.8.0) \
 "
 
@@ -1214,6 +1261,7 @@ RDEPENDS:${PN}-aws = "\
 
 ALLOW_EMPTY:${PN}-aws-s3 = "1"
 RDEPENDS:${PN}-aws-s3 = "\
+    ${PN}-backup \
     python3-aiobotocore (>=3.7.0) \
 "
 
@@ -1250,6 +1298,8 @@ RDEPENDS:${PN}-azure-storage = "\
 
 ALLOW_EMPTY:${PN}-backup = "1"
 RDEPENDS:${PN}-backup = "\
+    ${PN}-http \
+    ${PN}-websocket-api \
     python3-cronsim (>=2.7) \
     python3-securetar (>=2026.10.0) \
 "
@@ -1338,6 +1388,7 @@ RDEPENDS:${PN}-blue-current = "\
 
 ALLOW_EMPTY:${PN}-bluemaestro = "1"
 RDEPENDS:${PN}-bluemaestro = "\
+    ${PN}-bluetooth-adapters \
     python3-bluemaestro-ble (>=0.4.1) \
 "
 
@@ -1351,6 +1402,7 @@ RDEPENDS:${PN}-bluesound = "\
 # python3-dbus-fast (>=2.44.3)
 ALLOW_EMPTY:${PN}-bluetooth = "1"
 RDEPENDS:${PN}-bluetooth = "\
+    ${PN}-usb \
     python3-bleak (>=3.0.2) \
     python3-bleak-retry-connector (>=4.7.1) \
     python3-bluetooth-adapters (>=2.4.0) \
@@ -1361,8 +1413,14 @@ RDEPENDS:${PN}-bluetooth = "\
 "
 
 ALLOW_EMPTY:${PN}-bluetooth-adapters = "1"
+RDEPENDS:${PN}-bluetooth-adapters = "\
+    ${PN}-bluetooth \
+"
 
 ALLOW_EMPTY:${PN}-bluetooth-le-tracker = "1"
+RDEPENDS:${PN}-bluetooth-le-tracker = "\
+    ${PN}-bluetooth-adapters \
+"
 
 ALLOW_EMPTY:${PN}-bmw-connected-drive = "1"
 RDEPENDS:${PN}-bmw-connected-drive = "\
@@ -1384,11 +1442,16 @@ RDEPENDS:${PN}-bosch-shc = "\
 "
 
 ALLOW_EMPTY:${PN}-brands = "1"
+RDEPENDS:${PN}-brands = "\
+    ${PN}-http \
+    ${PN}-websocket-api \
+"
 
 ALLOW_EMPTY:${PN}-brandt = "1"
 
 ALLOW_EMPTY:${PN}-braviatv = "1"
 RDEPENDS:${PN}-braviatv = "\
+    ${PN}-ssdp \
     python3-pybravia (>=0.5.3) \
 "
 
@@ -1447,6 +1510,7 @@ RDEPENDS:${PN}-bt-smarthub = "\
 
 ALLOW_EMPTY:${PN}-bthome = "1"
 RDEPENDS:${PN}-bthome = "\
+    ${PN}-bluetooth-adapters \
     python3-bthome-ble (>=3.25.0) \
 "
 
@@ -1475,6 +1539,9 @@ RDEPENDS:${PN}-caldav = "\
 "
 
 ALLOW_EMPTY:${PN}-calendar = "1"
+RDEPENDS:${PN}-calendar = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-cambridge-audio = "1"
 RDEPENDS:${PN}-cambridge-audio = "\
@@ -1483,11 +1550,14 @@ RDEPENDS:${PN}-cambridge-audio = "\
 
 ALLOW_EMPTY:${PN}-camera = "1"
 RDEPENDS:${PN}-camera = "\
+    ${PN}-http \
+    ${PN}-web-rtc \
     python3-pyturbojpeg (>=1.8.3) \
 "
 
 ALLOW_EMPTY:${PN}-canary = "1"
 RDEPENDS:${PN}-canary = "\
+    ${PN}-ffmpeg \
     python3-py-canary (>=0.5.4) \
 "
 
@@ -1500,6 +1570,7 @@ RDEPENDS:${PN}-cast = "\
 
 ALLOW_EMPTY:${PN}-chirpstack = "1"
 RDEPENDS:${PN}-chirpstack = "\
+    ${PN}-lorawan \
     python3-chirpstack-api (>=4.19.0) \
     python3-lorawan-connection (>=1.3.2) \
 "
@@ -1546,6 +1617,11 @@ ALLOW_EMPTY:${PN}-climate = "1"
 
 ALLOW_EMPTY:${PN}-cloud = "1"
 RDEPENDS:${PN}-cloud = "\
+    ${PN}-auth \
+    ${PN}-http \
+    ${PN}-repairs \
+    ${PN}-web-rtc \
+    ${PN}-webhook \
     python3-hass-nabucasa (>=2.8.1) \
     python3-openai (>=3.26.0) \
 "
@@ -1620,6 +1696,9 @@ RDEPENDS:${PN}-concord232 = "\
 ALLOW_EMPTY:${PN}-coned = "1"
 
 ALLOW_EMPTY:${PN}-config = "1"
+RDEPENDS:${PN}-config = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-configurator = "1"
 
@@ -1632,6 +1711,9 @@ RDEPENDS:${PN}-control4 = "\
 
 ALLOW_EMPTY:${PN}-conversation = "1"
 RDEPENDS:${PN}-conversation = "\
+    ${PN}-http \
+    ${PN}-intent \
+    ${PN}-llm \
     python3-gazetteer-matcher (>=1.1.0) \
     python3-hassil (>=3.12.1) \
     python3-home-assistant-intents (>=2026.10.27) \
@@ -1669,6 +1751,7 @@ ALLOW_EMPTY:${PN}-cribl = "1"
 
 ALLOW_EMPTY:${PN}-crownstone = "1"
 RDEPENDS:${PN}-crownstone = "\
+    ${PN}-usb \
     python3-crownstone-cloud (>=1.4.11) \
     python3-crownstone-sse (>=2.0.5) \
     python3-crownstone-uart (>=2.1.0) \
@@ -1701,6 +1784,7 @@ ALLOW_EMPTY:${PN}-ddwrt = "1"
 
 ALLOW_EMPTY:${PN}-deako = "1"
 RDEPENDS:${PN}-deako = "\
+    ${PN}-zeroconf \
     python3-pydeako (>=0.6.0) \
 "
 
@@ -1722,6 +1806,29 @@ RDEPENDS:${PN}-decora-wifi = "\
 ALLOW_EMPTY:${PN}-decorquip = "1"
 
 ALLOW_EMPTY:${PN}-default-config = "1"
+RDEPENDS:${PN}-default-config = "\
+    ${PN}-assist-pipeline \
+    ${PN}-bluetooth \
+    ${PN}-cloud \
+    ${PN}-conversation \
+    ${PN}-dhcp \
+    ${PN}-energy \
+    ${PN}-file \
+    ${PN}-go2rtc \
+    ${PN}-history \
+    ${PN}-homeassistant-alerts \
+    ${PN}-logbook \
+    ${PN}-media-source \
+    ${PN}-mobile-app \
+    ${PN}-my \
+    ${PN}-ssdp \
+    ${PN}-stream \
+    ${PN}-sun \
+    ${PN}-usage-prediction \
+    ${PN}-usb \
+    ${PN}-webhook \
+    ${PN}-zeroconf \
+"
 
 ALLOW_EMPTY:${PN}-delijn = "1"
 RDEPENDS:${PN}-delijn = "\
@@ -1736,6 +1843,11 @@ RDEPENDS:${PN}-deluge = "\
 "
 
 ALLOW_EMPTY:${PN}-demo = "1"
+RDEPENDS:${PN}-demo = "\
+    ${PN}-conversation \
+    ${PN}-group \
+    ${PN}-zone \
+"
 
 ALLOW_EMPTY:${PN}-denon = "1"
 
@@ -1756,6 +1868,9 @@ ALLOW_EMPTY:${PN}-device-automation = "1"
 ALLOW_EMPTY:${PN}-device-sun-light-trigger = "1"
 
 ALLOW_EMPTY:${PN}-device-tracker = "1"
+RDEPENDS:${PN}-device-tracker = "\
+    ${PN}-zone \
+"
 
 ALLOW_EMPTY:${PN}-devolo-home-control = "1"
 RDEPENDS:${PN}-devolo-home-control = "\
@@ -1764,6 +1879,7 @@ RDEPENDS:${PN}-devolo-home-control = "\
 
 ALLOW_EMPTY:${PN}-devolo-home-network = "1"
 RDEPENDS:${PN}-devolo-home-network = "\
+    ${PN}-zeroconf \
     python3-devolo-plc-api (>=1.6.0) \
 "
 
@@ -1774,14 +1890,21 @@ RDEPENDS:${PN}-dexcom = "\
 
 ALLOW_EMPTY:${PN}-dhcp = "1"
 RDEPENDS:${PN}-dhcp = "\
+    ${PN}-network \
     python3-aiodhcpwatcher (>=1.2.7) \
     python3-aiodiscover (>=3.3.2) \
     python3-cached-ipaddress (>=1.1.2) \
 "
 
 ALLOW_EMPTY:${PN}-diagnostics = "1"
+RDEPENDS:${PN}-diagnostics = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-dialogflow = "1"
+RDEPENDS:${PN}-dialogflow = "\
+    ${PN}-webhook \
+"
 
 ALLOW_EMPTY:${PN}-diaz = "1"
 
@@ -1819,12 +1942,14 @@ RDEPENDS:${PN}-dlink = "\
 
 ALLOW_EMPTY:${PN}-dlna-dmr = "1"
 RDEPENDS:${PN}-dlna-dmr = "\
+    ${PN}-ssdp \
     python3-async-upnp-client (>=0.49.0) \
     python3-getmac (>=0.9.6) \
 "
 
 ALLOW_EMPTY:${PN}-dlna-dms = "1"
 RDEPENDS:${PN}-dlna-dms = "\
+    ${PN}-ssdp \
     python3-async-upnp-client (>=0.49.0) \
 "
 
@@ -1845,6 +1970,8 @@ ALLOW_EMPTY:${PN}-doorbell = "1"
 
 ALLOW_EMPTY:${PN}-doorbird = "1"
 RDEPENDS:${PN}-doorbird = "\
+    ${PN}-http \
+    ${PN}-repairs \
     python3-doorbirdpy (>=3.0.12) \
 "
 
@@ -1852,6 +1979,7 @@ ALLOW_EMPTY:${PN}-dooya = "1"
 
 ALLOW_EMPTY:${PN}-dormakaba-dkey = "1"
 RDEPENDS:${PN}-dormakaba-dkey = "\
+    ${PN}-bluetooth-adapters \
     python3-py-dormakaba-dkey (>=1.0.6) \
 "
 
@@ -1864,15 +1992,20 @@ RDEPENDS:${PN}-dremel-3d-printer = "\
 
 ALLOW_EMPTY:${PN}-drop-connect = "1"
 RDEPENDS:${PN}-drop-connect = "\
+    ${PN}-mqtt \
     python3-dropmqttapi (>=1.0.3) \
 "
 
 ALLOW_EMPTY:${PN}-dsmr = "1"
 RDEPENDS:${PN}-dsmr = "\
+    ${PN}-usb \
     python3-dsmr-parser (>=1.11.1) \
 "
 
 ALLOW_EMPTY:${PN}-dsmr-reader = "1"
+RDEPENDS:${PN}-dsmr-reader = "\
+    ${PN}-mqtt \
+"
 
 ALLOW_EMPTY:${PN}-duckdns = "1"
 
@@ -1895,6 +2028,8 @@ RDEPENDS:${PN}-dwd-weather-warnings = "\
 
 ALLOW_EMPTY:${PN}-dynalite = "1"
 RDEPENDS:${PN}-dynalite = "\
+    ${PN}-http \
+    ${PN}-websocket-api \
     python3-dynalite-devices (>=0.1.47) \
     python3-dynalite-panel (>=0.0.4) \
 "
@@ -1951,6 +2086,7 @@ RDEPENDS:${PN}-ecovacs = "\
 
 ALLOW_EMPTY:${PN}-ecowitt = "1"
 RDEPENDS:${PN}-ecowitt = "\
+    ${PN}-webhook \
     python3-aioecowitt (>=2026.6.0) \
 "
 
@@ -1961,6 +2097,7 @@ RDEPENDS:${PN}-edimax = "\
 
 ALLOW_EMPTY:${PN}-edl21 = "1"
 RDEPENDS:${PN}-edl21 = "\
+    ${PN}-usb \
     python3-pysml (>=0.1.8) \
 "
 
@@ -1988,6 +2125,7 @@ RDEPENDS:${PN}-electrasmart = "\
 
 ALLOW_EMPTY:${PN}-electric-kiwi = "1"
 RDEPENDS:${PN}-electric-kiwi = "\
+    ${PN}-application-credentials \
     python3-electrickiwi-api (>=0.9.14) \
 "
 
@@ -2004,6 +2142,7 @@ RDEPENDS:${PN}-elgato = "\
 
 ALLOW_EMPTY:${PN}-elkm1 = "1"
 RDEPENDS:${PN}-elkm1 = "\
+    ${PN}-network \
     python3-elkm1-lib (>=2.2.15) \
 "
 
@@ -2019,6 +2158,7 @@ RDEPENDS:${PN}-elv = "\
 
 ALLOW_EMPTY:${PN}-elvia = "1"
 RDEPENDS:${PN}-elvia = "\
+    ${PN}-recorder \
     python3-elvia (>=0.1.0) \
 "
 
@@ -2043,6 +2183,9 @@ RDEPENDS:${PN}-emonitor = "\
 "
 
 ALLOW_EMPTY:${PN}-emulated-hue = "1"
+RDEPENDS:${PN}-emulated-hue = "\
+    ${PN}-network \
+"
 
 ALLOW_EMPTY:${PN}-emulated-kasa = "1"
 RDEPENDS:${PN}-emulated-kasa = "\
@@ -2051,6 +2194,7 @@ RDEPENDS:${PN}-emulated-kasa = "\
 
 ALLOW_EMPTY:${PN}-emulated-roku = "1"
 RDEPENDS:${PN}-emulated-roku = "\
+    ${PN}-network \
     python3-emulated-roku (>=0.3.0) \
 "
 
@@ -2062,6 +2206,11 @@ RDEPENDS:${PN}-energenie-power-sockets = "\
 ALLOW_EMPTY:${PN}-energie-vanons = "1"
 
 ALLOW_EMPTY:${PN}-energy = "1"
+RDEPENDS:${PN}-energy = "\
+    ${PN}-history \
+    ${PN}-recorder \
+    ${PN}-websocket-api \
+"
 
 ALLOW_EMPTY:${PN}-energyzero = "1"
 RDEPENDS:${PN}-energyzero = "\
@@ -2075,6 +2224,7 @@ RDEPENDS:${PN}-enigma2 = "\
 
 ALLOW_EMPTY:${PN}-enocean = "1"
 RDEPENDS:${PN}-enocean = "\
+    ${PN}-usb \
     python3-enocean-async (>=0.4.2) \
 "
 
@@ -2120,6 +2270,8 @@ RDEPENDS:${PN}-epson = "\
 
 ALLOW_EMPTY:${PN}-eq3btsmart = "1"
 RDEPENDS:${PN}-eq3btsmart = "\
+    ${PN}-bluetooth \
+    ${PN}-bluetooth-adapters \
     python3-eq3btsmart (>=2.3.0) \
 "
 
@@ -2132,7 +2284,12 @@ ALLOW_EMPTY:${PN}-esera-onewire = "1"
 
 ALLOW_EMPTY:${PN}-esphome = "1"
 RDEPENDS:${PN}-esphome = "\
+    ${PN}-assist-pipeline \
+    ${PN}-bluetooth \
+    ${PN}-ffmpeg \
+    ${PN}-http \
     ${PN}-infrared \
+    ${PN}-intent \
     ${PN}-radio-frequency \
     python3-aioesphomeapi (>=46.25.0) \
     python3-bleak-esphome (>=4.0.0) \
@@ -2146,6 +2303,7 @@ RDEPENDS:${PN}-eufy = "\
 
 ALLOW_EMPTY:${PN}-eufylife-ble = "1"
 RDEPENDS:${PN}-eufylife-ble = "\
+    ${PN}-bluetooth-adapters \
     python3-eufylife-ble-client (>=0.1.10) \
 "
 
@@ -2172,6 +2330,7 @@ RDEPENDS:${PN}-evohome = "\
 
 ALLOW_EMPTY:${PN}-ezviz = "1"
 RDEPENDS:${PN}-ezviz = "\
+    ${PN}-ffmpeg \
     python3-pyezvizapi (>=1.0.5.0) \
 "
 
@@ -2207,8 +2366,14 @@ RDEPENDS:${PN}-ffmpeg = "\
 "
 
 ALLOW_EMPTY:${PN}-ffmpeg-motion = "1"
+RDEPENDS:${PN}-ffmpeg-motion = "\
+    ${PN}-ffmpeg \
+"
 
 ALLOW_EMPTY:${PN}-ffmpeg-noise = "1"
+RDEPENDS:${PN}-ffmpeg-noise = "\
+    ${PN}-ffmpeg \
+"
 
 ALLOW_EMPTY:${PN}-fibaro = "1"
 RDEPENDS:${PN}-fibaro = "\
@@ -2226,10 +2391,16 @@ RDEPENDS:${PN}-file = "\
 "
 
 ALLOW_EMPTY:${PN}-file-upload = "1"
+RDEPENDS:${PN}-file-upload = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-filesize = "1"
 
 ALLOW_EMPTY:${PN}-filter = "1"
+RDEPENDS:${PN}-filter = "\
+    ${PN}-recorder \
+"
 
 ALLOW_EMPTY:${PN}-fints = "1"
 RDEPENDS:${PN}-fints = "\
@@ -2250,6 +2421,8 @@ RDEPENDS:${PN}-firmata = "\
 
 ALLOW_EMPTY:${PN}-fitbit = "1"
 RDEPENDS:${PN}-fitbit = "\
+    ${PN}-application-credentials \
+    ${PN}-http \
     python3-fitbit (>=0.3.1) \
     python3-fitbit-web-api (>=2.13.5) \
 "
@@ -2266,6 +2439,7 @@ RDEPENDS:${PN}-fixer = "\
 
 ALLOW_EMPTY:${PN}-fjaraskupan = "1"
 RDEPENDS:${PN}-fjaraskupan = "\
+    ${PN}-bluetooth-adapters \
     python3-fjaraskupan (>=2.3.4) \
 "
 
@@ -2276,6 +2450,8 @@ RDEPENDS:${PN}-fleetgo = "\
 
 ALLOW_EMPTY:${PN}-flexit = "1"
 RDEPENDS:${PN}-flexit = "\
+    ${PN}-modbus \
+    ${PN}-usb \
     python3-flexit-modbus (>=0.1.0) \
 "
 
@@ -2311,6 +2487,7 @@ ALLOW_EMPTY:${PN}-flux = "1"
 
 ALLOW_EMPTY:${PN}-flux-led = "1"
 RDEPENDS:${PN}-flux-led = "\
+    ${PN}-network \
     python3-flux-led (>=1.2.0) \
 "
 
@@ -2348,6 +2525,9 @@ RDEPENDS:${PN}-foscam = "\
 "
 
 ALLOW_EMPTY:${PN}-foursquare = "1"
+RDEPENDS:${PN}-foursquare = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-frankever = "1"
 
@@ -2358,6 +2538,7 @@ RDEPENDS:${PN}-free-mobile = "\
 
 ALLOW_EMPTY:${PN}-freebox = "1"
 RDEPENDS:${PN}-freebox = "\
+    ${PN}-ffmpeg \
     python3-freebox-api (>=1.3.1) \
 "
 
@@ -2370,6 +2551,7 @@ RDEPENDS:${PN}-freedompro = "\
 
 ALLOW_EMPTY:${PN}-fritz = "1"
 RDEPENDS:${PN}-fritz = "\
+    ${PN}-network \
     python3-fritzconnection (>=1.15.1) \
     python3-xmltodict (>=1.0.4) \
 "
@@ -2386,12 +2568,27 @@ RDEPENDS:${PN}-fritzbox-callmonitor = "\
 
 ALLOW_EMPTY:${PN}-fronius = "1"
 RDEPENDS:${PN}-fronius = "\
+    ${PN}-modbus \
     python3-fronius-modbus (>=0.2.0) \
     python3-fronius-solarapi (>=0.1.1) \
 "
 
 ALLOW_EMPTY:${PN}-frontend = "1"
 RDEPENDS:${PN}-frontend = "\
+    ${PN}-api \
+    ${PN}-auth \
+    ${PN}-config \
+    ${PN}-device-automation \
+    ${PN}-diagnostics \
+    ${PN}-file-upload \
+    ${PN}-http \
+    ${PN}-lovelace \
+    ${PN}-map-tiles \
+    ${PN}-onboarding \
+    ${PN}-repairs \
+    ${PN}-search \
+    ${PN}-system-log \
+    ${PN}-websocket-api \
     python3-home-assistant-frontend (>=20261028.6) \
 "
 
@@ -2435,6 +2632,7 @@ RDEPENDS:${PN}-garages-amsterdam = "\
 
 ALLOW_EMPTY:${PN}-gardena-bluetooth = "1"
 RDEPENDS:${PN}-gardena-bluetooth = "\
+    ${PN}-bluetooth-adapters \
     python3-gardena-bluetooth (>=2.10.1) \
 "
 
@@ -2454,6 +2652,8 @@ RDEPENDS:${PN}-gdacs = "\
 
 ALLOW_EMPTY:${PN}-generic = "1"
 RDEPENDS:${PN}-generic = "\
+    ${PN}-http \
+    ${PN}-stream \
     python3-av (>=19.0.0) \
     python3-pillow (>=13.0.0) \
 "
@@ -2461,6 +2661,10 @@ RDEPENDS:${PN}-generic = "\
 ALLOW_EMPTY:${PN}-generic-hygrostat = "1"
 
 ALLOW_EMPTY:${PN}-generic-thermostat = "1"
+RDEPENDS:${PN}-generic-thermostat = "\
+    ${PN}-sensor \
+    ${PN}-switch \
+"
 
 ALLOW_EMPTY:${PN}-geniushub = "1"
 RDEPENDS:${PN}-geniushub = "\
@@ -2481,10 +2685,14 @@ RDEPENDS:${PN}-geo-rss-events = "\
 
 ALLOW_EMPTY:${PN}-geocaching = "1"
 RDEPENDS:${PN}-geocaching = "\
+    ${PN}-application-credentials \
     python3-geocachingapi (>=0.3.0) \
 "
 
 ALLOW_EMPTY:${PN}-geofency = "1"
+RDEPENDS:${PN}-geofency = "\
+    ${PN}-webhook \
+"
 
 ALLOW_EMPTY:${PN}-geonetnz-quakes = "1"
 RDEPENDS:${PN}-geonetnz-quakes = "\
@@ -2522,6 +2730,7 @@ RDEPENDS:${PN}-glances = "\
 
 ALLOW_EMPTY:${PN}-go2rtc = "1"
 RDEPENDS:${PN}-go2rtc = "\
+    ${PN}-camera \
     python3-go2rtc-client (>=0.4.0) \
 "
 
@@ -2542,36 +2751,46 @@ RDEPENDS:${PN}-goodwe = "\
 
 ALLOW_EMPTY:${PN}-google = "1"
 RDEPENDS:${PN}-google = "\
+    ${PN}-application-credentials \
     python3-gcal-sync (>=9.2.0) \
     python3-ical (>=14.3.1) \
     python3-oauth2client (>=4.1.3) \
 "
 
 ALLOW_EMPTY:${PN}-google-assistant = "1"
+RDEPENDS:${PN}-google-assistant = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-google-assistant-sdk = "1"
 RDEPENDS:${PN}-google-assistant-sdk = "\
+    ${PN}-application-credentials \
+    ${PN}-http \
     python3-gassist-text (>=0.1.0) \
 "
 
 ALLOW_EMPTY:${PN}-google-cloud = "1"
 RDEPENDS:${PN}-google-cloud = "\
+    ${PN}-file-upload \
     python3-google-cloud-speech (>=2.40.0) \
     python3-google-cloud-texttospeech (>=2.37.0) \
 "
 
 ALLOW_EMPTY:${PN}-google-drive = "1"
 RDEPENDS:${PN}-google-drive = "\
+    ${PN}-application-credentials \
     python3-python-google-drive-api (>=0.2.1) \
 "
 
 ALLOW_EMPTY:${PN}-google-generative-ai-conversation = "1"
 RDEPENDS:${PN}-google-generative-ai-conversation = "\
+    ${PN}-conversation \
     python3-google-genai (>=2.25.0) \
 "
 
 ALLOW_EMPTY:${PN}-google-mail = "1"
 RDEPENDS:${PN}-google-mail = "\
+    ${PN}-application-credentials \
     python3-google-api-python-client (>=2.71.0) \
 "
 
@@ -2582,6 +2801,7 @@ RDEPENDS:${PN}-google-maps = "\
 
 ALLOW_EMPTY:${PN}-google-photos = "1"
 RDEPENDS:${PN}-google-photos = "\
+    ${PN}-application-credentials \
     python3-google-photos-library-api (>=0.12.1) \
 "
 
@@ -2592,11 +2812,13 @@ RDEPENDS:${PN}-google-pubsub = "\
 
 ALLOW_EMPTY:${PN}-google-sheets = "1"
 RDEPENDS:${PN}-google-sheets = "\
+    ${PN}-application-credentials \
     python3-gspread (>=6.2.1) \
 "
 
 ALLOW_EMPTY:${PN}-google-tasks = "1"
 RDEPENDS:${PN}-google-tasks = "\
+    ${PN}-application-credentials \
     python3-google-api-python-client (>=2.71.0) \
 "
 
@@ -2617,11 +2839,13 @@ RDEPENDS:${PN}-google-wifi = "\
 
 ALLOW_EMPTY:${PN}-govee-ble = "1"
 RDEPENDS:${PN}-govee-ble = "\
+    ${PN}-bluetooth-adapters \
     python3-govee-ble (>=1.4.0) \
 "
 
 ALLOW_EMPTY:${PN}-govee-light-local = "1"
 RDEPENDS:${PN}-govee-light-local = "\
+    ${PN}-network \
     python3-govee-local-api (>=3.3.1) \
 "
 
@@ -2631,11 +2855,15 @@ RDEPENDS:${PN}-gpsd = "\
 "
 
 ALLOW_EMPTY:${PN}-gpslogger = "1"
+RDEPENDS:${PN}-gpslogger = "\
+    ${PN}-webhook \
+"
 
 ALLOW_EMPTY:${PN}-graphite = "1"
 
 ALLOW_EMPTY:${PN}-gree = "1"
 RDEPENDS:${PN}-gree = "\
+    ${PN}-network \
     python3-greeclimate (>=3.5.2) \
 "
 
@@ -2664,6 +2892,9 @@ RDEPENDS:${PN}-guardian = "\
 ALLOW_EMPTY:${PN}-haas-sohn = "1"
 
 ALLOW_EMPTY:${PN}-hardkernel = "1"
+RDEPENDS:${PN}-hardkernel = "\
+    ${PN}-hardware \
+"
 
 ALLOW_EMPTY:${PN}-hardware = "1"
 RDEPENDS:${PN}-hardware = "\
@@ -2674,6 +2905,9 @@ ALLOW_EMPTY:${PN}-harvey = "1"
 
 ALLOW_EMPTY:${PN}-hassio = "1"
 RDEPENDS:${PN}-hassio = "\
+    ${PN}-http \
+    ${PN}-network \
+    ${PN}-repairs \
     python3-aiohasupervisor (>=0.8.1) \
 "
 
@@ -2694,8 +2928,15 @@ ALLOW_EMPTY:${PN}-hexaom = "1"
 ALLOW_EMPTY:${PN}-hi-kumo = "1"
 
 ALLOW_EMPTY:${PN}-history = "1"
+RDEPENDS:${PN}-history = "\
+    ${PN}-http \
+    ${PN}-recorder \
+"
 
 ALLOW_EMPTY:${PN}-history-stats = "1"
+RDEPENDS:${PN}-history-stats = "\
+    ${PN}-recorder \
+"
 
 ALLOW_EMPTY:${PN}-hitron-coda = "1"
 
@@ -2707,16 +2948,21 @@ ALLOW_EMPTY:${PN}-homeassistant-alerts = "1"
 
 ALLOW_EMPTY:${PN}-homeassistant-connect-zbt2 = "1"
 RDEPENDS:${PN}-homeassistant-connect-zbt2 += "\
+    ${PN}-hardware \
     ${PN}-homeassistant-hardware \
+    ${PN}-usb \
 "
 
 ALLOW_EMPTY:${PN}-homeassistant-green = "1"
 RDEPENDS:${PN}-homeassistant-green += "\
+    ${PN}-hardware \
     ${PN}-homeassistant-hardware \
 "
 
 ALLOW_EMPTY:${PN}-homeassistant-hardware = "1"
 RDEPENDS:${PN}-homeassistant-hardware = "\
+    ${PN}-repairs \
+    ${PN}-usb \
     python3-ha-silabs-firmware-client (>=0.4.0) \
     python3-pygbl (>=1.2.0) \
     python3-universal-silabs-flasher (>=1.3.0) \
@@ -2724,16 +2970,23 @@ RDEPENDS:${PN}-homeassistant-hardware = "\
 
 ALLOW_EMPTY:${PN}-homeassistant-sky-connect = "1"
 RDEPENDS:${PN}-homeassistant-sky-connect += "\
+    ${PN}-hardware \
     ${PN}-homeassistant-hardware \
+    ${PN}-usb \
 "
 
 ALLOW_EMPTY:${PN}-homeassistant-yellow = "1"
 RDEPENDS:${PN}-homeassistant-yellow += "\
+    ${PN}-hardware \
     ${PN}-homeassistant-hardware \
+    ${PN}-usb \
 "
 
 ALLOW_EMPTY:${PN}-homekit = "1"
 RDEPENDS:${PN}-homekit = "\
+    ${PN}-ffmpeg \
+    ${PN}-http \
+    ${PN}-network \
     python3-base36 (>=0.1.1) \
     python3-fnv-hash-fast (>=2.0.3) \
     python3-hap-python (>=5.0.0) \
@@ -2756,23 +3009,32 @@ ALLOW_EMPTY:${PN}-hurrican-shutters-wholesale = "1"
 
 ALLOW_EMPTY:${PN}-husqvarna-automower-ble = "1"
 RDEPENDS:${PN}-husqvarna-automower-ble = "\
+    ${PN}-bluetooth-adapters \
     python3-automower-ble (>=0.2.9) \
     python3-gardena-bluetooth (>=2.10.1) \
 "
 
 ALLOW_EMPTY:${PN}-ibeacon = "1"
 RDEPENDS:${PN}-ibeacon = "\
+    ${PN}-bluetooth-adapters \
     python3-ibeacon-ble (>=1.2.0) \
 "
 
 ALLOW_EMPTY:${PN}-illuminance = "1"
 
 ALLOW_EMPTY:${PN}-image = "1"
+RDEPENDS:${PN}-image = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-image-processing = "1"
+RDEPENDS:${PN}-image-processing = "\
+    ${PN}-camera \
+"
 
 ALLOW_EMPTY:${PN}-image-upload = "1"
 RDEPENDS:${PN}-image-upload = "\
+    ${PN}-http \
     python3-pillow (>=13.0.0) \
 "
 
@@ -2800,12 +3062,20 @@ ALLOW_EMPTY:${PN}-inspired-shades = "1"
 ALLOW_EMPTY:${PN}-integration = "1"
 
 ALLOW_EMPTY:${PN}-intent = "1"
+RDEPENDS:${PN}-intent = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-intent-script = "1"
 
 ALLOW_EMPTY:${PN}-inventor = "1"
 
 ALLOW_EMPTY:${PN}-ios = "1"
+RDEPENDS:${PN}-ios = "\
+    ${PN}-device-tracker \
+    ${PN}-http \
+    ${PN}-zeroconf \
+"
 
 ALLOW_EMPTY:${PN}-iotorero = "1"
 
@@ -2839,8 +3109,6 @@ RDEPENDS:${PN}-keyboard-remote = "\
 
 ALLOW_EMPTY:${PN}-kitchen-sink = "1"
 RDEPENDS:${PN}-kitchen-sink += "\
-    ${PN}-infrared \
-    ${PN}-radio-frequency \
 "
 
 ALLOW_EMPTY:${PN}-konnected = "1"
@@ -2891,12 +3159,16 @@ ALLOW_EMPTY:${PN}-llm = "1"
 
 ALLOW_EMPTY:${PN}-local-calendar = "1"
 RDEPENDS:${PN}-local-calendar = "\
+    ${PN}-file-upload \
     python3-ical (>=14.3.1) \
 "
 
 ALLOW_EMPTY:${PN}-local-file = "1"
 
 ALLOW_EMPTY:${PN}-local-ip = "1"
+RDEPENDS:${PN}-local-ip = "\
+    ${PN}-network \
+"
 
 ALLOW_EMPTY:${PN}-local-todo = "1"
 RDEPENDS:${PN}-local-todo = "\
@@ -2904,10 +3176,18 @@ RDEPENDS:${PN}-local-todo = "\
 "
 
 ALLOW_EMPTY:${PN}-locative = "1"
+RDEPENDS:${PN}-locative = "\
+    ${PN}-webhook \
+"
 
 ALLOW_EMPTY:${PN}-lock = "1"
 
 ALLOW_EMPTY:${PN}-logbook = "1"
+RDEPENDS:${PN}-logbook = "\
+    ${PN}-frontend \
+    ${PN}-http \
+    ${PN}-recorder \
+"
 
 ALLOW_EMPTY:${PN}-logger = "1"
 
@@ -2922,6 +3202,9 @@ RDEPENDS:${PN}-lorawan = "\
 "
 
 ALLOW_EMPTY:${PN}-lovelace = "1"
+RDEPENDS:${PN}-lovelace = "\
+    ${PN}-onboarding \
+"
 
 ALLOW_EMPTY:${PN}-luftdaten = "1"
 RDEPENDS:${PN}-luftdaten = "\
@@ -2935,8 +3218,15 @@ ALLOW_EMPTY:${PN}-madeco = "1"
 ALLOW_EMPTY:${PN}-manual = "1"
 
 ALLOW_EMPTY:${PN}-manual-mqtt = "1"
+RDEPENDS:${PN}-manual-mqtt = "\
+    ${PN}-mqtt \
+"
 
 ALLOW_EMPTY:${PN}-map-tiles = "1"
+RDEPENDS:${PN}-map-tiles = "\
+    ${PN}-http \
+    ${PN}-websocket-api \
+"
 
 ALLOW_EMPTY:${PN}-marantz = "1"
 
@@ -2944,6 +3234,7 @@ ALLOW_EMPTY:${PN}-martec = "1"
 
 ALLOW_EMPTY:${PN}-matter = "1"
 RDEPENDS:${PN}-matter = "\
+    ${PN}-websocket-api \
     python3-matter-ble-proxy (>=0.7.1) \
     python3-matter-python-client (>=1.5.5) \
 "
@@ -2954,21 +3245,33 @@ ALLOW_EMPTY:${PN}-mazda = "1"
 
 ALLOW_EMPTY:${PN}-mcp = "1"
 RDEPENDS:${PN}-mcp = "\
+    ${PN}-application-credentials \
     python3-mcp (>=2.3.0) \
 "
 
 ALLOW_EMPTY:${PN}-mcp-server = "1"
 RDEPENDS:${PN}-mcp-server = "\
+    ${PN}-conversation \
+    ${PN}-http \
     python3-aiohttp-sse (>=2.2.0) \
     python3-anyio (>=4.15.1) \
     python3-mcp (>=2.3.0) \
 "
 
 ALLOW_EMPTY:${PN}-media-player = "1"
+RDEPENDS:${PN}-media-player = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-media-source = "1"
+RDEPENDS:${PN}-media-source = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-meraki = "1"
+RDEPENDS:${PN}-meraki = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-met = "1"
 RDEPENDS:${PN}-met = "\
@@ -2983,6 +3286,12 @@ ALLOW_EMPTY:${PN}-mjpeg = "1"
 
 ALLOW_EMPTY:${PN}-mobile-app = "1"
 RDEPENDS:${PN}-mobile-app = "\
+    ${PN}-http \
+    ${PN}-intent \
+    ${PN}-person \
+    ${PN}-tag \
+    ${PN}-webhook \
+    ${PN}-websocket-api \
     python3-pynacl (>=1.6.2) \
 "
 
@@ -3005,21 +3314,38 @@ ALLOW_EMPTY:${PN}-motion = "1"
 
 ALLOW_EMPTY:${PN}-mqtt = "1"
 RDEPENDS:${PN}-mqtt = "\
+    ${PN}-file-upload \
+    ${PN}-http \
     ${PN}-infrared \
     python3-paho-mqtt (>=2.1.0) \
 "
 
 ALLOW_EMPTY:${PN}-mqtt-eventstream = "1"
+RDEPENDS:${PN}-mqtt-eventstream = "\
+    ${PN}-mqtt \
+"
 
 ALLOW_EMPTY:${PN}-msteams = "1"
 
 ALLOW_EMPTY:${PN}-mqtt-json = "1"
+RDEPENDS:${PN}-mqtt-json = "\
+    ${PN}-mqtt \
+"
 
 ALLOW_EMPTY:${PN}-mqtt-room = "1"
+RDEPENDS:${PN}-mqtt-room = "\
+    ${PN}-mqtt \
+"
 
 ALLOW_EMPTY:${PN}-mqtt-statestream = "1"
+RDEPENDS:${PN}-mqtt-statestream = "\
+    ${PN}-mqtt \
+"
 
 ALLOW_EMPTY:${PN}-my = "1"
+RDEPENDS:${PN}-my = "\
+    ${PN}-frontend \
+"
 
 ALLOW_EMPTY:${PN}-myq = "1"
 
@@ -3044,6 +3370,7 @@ ALLOW_EMPTY:${PN}-nexity = "1"
 
 ALLOW_EMPTY:${PN}-nmap-tracker = "1"
 RDEPENDS:${PN}-nmap-tracker = "\
+    ${PN}-network \
     python3-aiooui (>=0.1.9) \
     python3-getmac (>=0.9.6) \
     python3-netmap (>=0.7.0.2) \
@@ -3057,6 +3384,9 @@ RDEPENDS:${PN}-norway-air = "\
 "
 
 ALLOW_EMPTY:${PN}-notify = "1"
+RDEPENDS:${PN}-notify = "\
+    ${PN}-repairs \
+"
 
 ALLOW_EMPTY:${PN}-number = "1"
 
@@ -3081,6 +3411,10 @@ RDEPENDS:${PN}-ohmconnect = "\
 ALLOW_EMPTY:${PN}-olimpia-splendid = "1"
 
 ALLOW_EMPTY:${PN}-onboarding = "1"
+RDEPENDS:${PN}-onboarding = "\
+    ${PN}-auth \
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-oncue = "1"
 
@@ -3088,6 +3422,7 @@ ALLOW_EMPTY:${PN}-onida-infrared = "1"
 
 ALLOW_EMPTY:${PN}-openai-conversation = "1"
 RDEPENDS:${PN}-openai-conversation = "\
+    ${PN}-conversation \
     python3-openai (>=3.26.0) \
 "
 
@@ -3104,10 +3439,14 @@ RDEPENDS:${PN}-otp = "\
 
 ALLOW_EMPTY:${PN}-owntracks = "1"
 RDEPENDS:${PN}-owntracks = "\
+    ${PN}-webhook \
     python3-pynacl (>=1.6.2) \
 "
 
 ALLOW_EMPTY:${PN}-panel-custom = "1"
+RDEPENDS:${PN}-panel-custom = "\
+    ${PN}-frontend \
+"
 
 ALLOW_EMPTY:${PN}-pcs-lighting = "1"
 
@@ -3130,6 +3469,11 @@ ALLOW_EMPTY:${PN}-permobil = "1"
 ALLOW_EMPTY:${PN}-persistent-notification = "1"
 
 ALLOW_EMPTY:${PN}-person = "1"
+RDEPENDS:${PN}-person = "\
+    ${PN}-http \
+    ${PN}-image-upload \
+    ${PN}-zone \
+"
 
 ALLOW_EMPTY:${PN}-pge = "1"
 
@@ -3156,6 +3500,7 @@ ALLOW_EMPTY:${PN}-power = "1"
 
 ALLOW_EMPTY:${PN}-private-ble-device = "1"
 RDEPENDS:${PN}-private-ble-device = "\
+    ${PN}-bluetooth-adapters \
     python3-bluetooth-data-tools (>=1.29.24) \
 "
 
@@ -3164,6 +3509,10 @@ ALLOW_EMPTY:${PN}-pro-breeze = "1"
 ALLOW_EMPTY:${PN}-profilo = "1"
 
 ALLOW_EMPTY:${PN}-proximity = "1"
+RDEPENDS:${PN}-proximity = "\
+    ${PN}-device-tracker \
+    ${PN}-zone \
+"
 
 ALLOW_EMPTY:${PN}-proxy = "1"
 RDEPENDS:${PN}-proxy = "\
@@ -3180,6 +3529,9 @@ RDEPENDS:${PN}-pulseaudio-loopback = "\
 "
 
 ALLOW_EMPTY:${PN}-push = "1"
+RDEPENDS:${PN}-push = "\
+    ${PN}-webhook \
+"
 
 ALLOW_EMPTY:${PN}-pushsafer = "1"
 
@@ -3197,13 +3549,17 @@ RDEPENDS:${PN}-radio-browser = "\
 
 ALLOW_EMPTY:${PN}-radio-frequency = "1"
 RDEPENDS:${PN}-radio-frequency = "\
+    ${PN}-websocket-api \
     python3-rf-protocols (>=4.3.0) \
 "
 
 ALLOW_EMPTY:${PN}-random = "1"
 
 ALLOW_EMPTY:${PN}-raspberry-pi = "1"
-RDEPENDS:${PN}-raspberry-pi += "${PN}-homeassistant-hardware"
+RDEPENDS:${PN}-raspberry-pi += "\
+    ${PN}-hardware \
+    ${PN}-homeassistant-hardware \
+"
 
 ALLOW_EMPTY:${PN}-raven-rock-mfg = "1"
 
@@ -3224,6 +3580,9 @@ RDEPENDS:${PN}-remote-calendar = "\
 "
 
 ALLOW_EMPTY:${PN}-repairs = "1"
+RDEPENDS:${PN}-repairs = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-rest = "1"
 RDEPENDS:${PN}-rest = "\
@@ -3236,6 +3595,9 @@ ALLOW_EMPTY:${PN}-rest-command = "1"
 ALLOW_EMPTY:${PN}-rexel = "1"
 
 ALLOW_EMPTY:${PN}-rhasspy = "1"
+RDEPENDS:${PN}-rhasspy = "\
+    ${PN}-intent \
+"
 
 ALLOW_EMPTY:${PN}-rotenso = "1"
 
@@ -3245,11 +3607,15 @@ RDEPENDS:${PN}-route53 = "\
 "
 
 ALLOW_EMPTY:${PN}-rss-feed-template = "1"
+RDEPENDS:${PN}-rss-feed-template = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-rtorrent = "1"
 
 ALLOW_EMPTY:${PN}-ruuvi-gateway = "1"
 RDEPENDS:${PN}-ruuvi-gateway = "\
+    ${PN}-bluetooth \
     python3-aioruuvigateway (>=0.1.0) \
 "
 
@@ -3270,8 +3636,15 @@ RDEPENDS:${PN}-scrape = "\
 ALLOW_EMPTY:${PN}-screenaway = "1"
 
 ALLOW_EMPTY:${PN}-script = "1"
+RDEPENDS:${PN}-script = "\
+    ${PN}-blueprint \
+    ${PN}-trace \
+"
 
 ALLOW_EMPTY:${PN}-search = "1"
+RDEPENDS:${PN}-search = "\
+    ${PN}-websocket-api \
+"
 
 ALLOW_EMPTY:${PN}-select = "1"
 
@@ -3301,6 +3674,7 @@ RDEPENDS:${PN}-seven-segments = "\
 
 ALLOW_EMPTY:${PN}-sftp-storage = "1"
 RDEPENDS:${PN}-sftp-storage = "\
+    ${PN}-file-upload \
     python3-asyncssh (>=2.24.0) \
 "
 
@@ -3308,11 +3682,17 @@ ALLOW_EMPTY:${PN}-shell-command = "1"
 
 ALLOW_EMPTY:${PN}-shelly = "1"
 RDEPENDS:${PN}-shelly = "\
+    ${PN}-bluetooth \
+    ${PN}-http \
     ${PN}-infrared \
+    ${PN}-network \
     python3-aioshelly (>=14.0.1) \
 "
 
 ALLOW_EMPTY:${PN}-shopping-list = "1"
+RDEPENDS:${PN}-shopping-list = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-siemens = "1"
 
@@ -3328,6 +3708,9 @@ ALLOW_EMPTY:${PN}-simu = "1"
 ALLOW_EMPTY:${PN}-siren = "1"
 
 ALLOW_EMPTY:${PN}-sleep-as-android = "1"
+RDEPENDS:${PN}-sleep-as-android = "\
+    ${PN}-webhook \
+"
 
 ALLOW_EMPTY:${PN}-smart-blinds = "1"
 
@@ -3339,6 +3722,7 @@ ALLOW_EMPTY:${PN}-smarther = "1"
 
 ALLOW_EMPTY:${PN}-smartthings = "1"
 RDEPENDS:${PN}-smartthings = "\
+    ${PN}-application-credentials \
     python3-pysmartthings (>=4.0.3) \
 "
 
@@ -3362,6 +3746,9 @@ RDEPENDS:${PN}-sony-projector = "\
 "
 
 ALLOW_EMPTY:${PN}-spaceapi = "1"
+RDEPENDS:${PN}-spaceapi = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-speedtestdotnet = "1"
 RDEPENDS:${PN}-speedtestdotnet = "\
@@ -3372,6 +3759,7 @@ ALLOW_EMPTY:${PN}-spider = "1"
 
 ALLOW_EMPTY:${PN}-spotify = "1"
 RDEPENDS:${PN}-spotify = "\
+    ${PN}-application-credentials \
     python3-spotifyaio (>=2.1.0) \
 "
 
@@ -3383,6 +3771,7 @@ RDEPENDS:${PN}-sql = "\
 
 ALLOW_EMPTY:${PN}-ssdp = "1"
 RDEPENDS:${PN}-ssdp = "\
+    ${PN}-network \
     python3-async-upnp-client (>=0.49.0) \
 "
 
@@ -3402,12 +3791,16 @@ ALLOW_EMPTY:${PN}-steinway-lyngdorf = "1"
 
 ALLOW_EMPTY:${PN}-stream = "1"
 RDEPENDS:${PN}-stream = "\
+    ${PN}-http \
     python3-av (>=19.0.0) \
     python3-numpy (>=2.3.2) \
     python3-pyturbojpeg (>=1.8.3) \
 "
 
 ALLOW_EMPTY:${PN}-stt = "1"
+RDEPENDS:${PN}-stt = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-sun = "1"
 
@@ -3428,6 +3821,7 @@ ALLOW_EMPTY:${PN}-switch-as-x = "1"
 
 ALLOW_EMPTY:${PN}-switchbot = "1"
 RDEPENDS:${PN}-switchbot = "\
+    ${PN}-bluetooth-adapters \
     python3-pyswitchbot (>=3.1.0) \
 "
 
@@ -3438,6 +3832,9 @@ ALLOW_EMPTY:${PN}-synology-chat = "1"
 ALLOW_EMPTY:${PN}-syslog = "1"
 
 ALLOW_EMPTY:${PN}-system-health = "1"
+RDEPENDS:${PN}-system-health = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-system-log = "1"
 
@@ -3463,6 +3860,9 @@ ALLOW_EMPTY:${PN}-telnet = "1"
 ALLOW_EMPTY:${PN}-temperature = "1"
 
 ALLOW_EMPTY:${PN}-template = "1"
+RDEPENDS:${PN}-template = "\
+    ${PN}-blueprint \
+"
 
 ALLOW_EMPTY:${PN}-text = "1"
 
@@ -3472,6 +3872,7 @@ ALLOW_EMPTY:${PN}-thermoplus = "1"
 
 ALLOW_EMPTY:${PN}-thethingsnetwork-lorawan = "1"
 RDEPENDS:${PN}-thethingsnetwork-lorawan = "\
+    ${PN}-lorawan \
     python3-lorawan-connection (>=1.3.2) \
 "
 
@@ -3481,6 +3882,8 @@ ALLOW_EMPTY:${PN}-threshold = "1"
 
 ALLOW_EMPTY:${PN}-tibber = "1"
 RDEPENDS:${PN}-tibber = "\
+    ${PN}-application-credentials \
+    ${PN}-recorder \
     python3-pytibber (>=0.39.1) \
 "
 
@@ -3493,10 +3896,16 @@ ALLOW_EMPTY:${PN}-timer = "1"
 ALLOW_EMPTY:${PN}-tod = "1"
 
 ALLOW_EMPTY:${PN}-todo = "1"
+RDEPENDS:${PN}-todo = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-tomato = "1"
 
 ALLOW_EMPTY:${PN}-torque = "1"
+RDEPENDS:${PN}-torque = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-toshiba-lifestyle = "1"
 
@@ -3533,17 +3942,26 @@ RDEPENDS:${PN}-trend = "\
 
 ALLOW_EMPTY:${PN}-tts = "1"
 RDEPENDS:${PN}-tts = "\
+    ${PN}-ffmpeg \
+    ${PN}-http \
     python3-mutagen (>=1.48.1) \
 "
 
 ALLOW_EMPTY:${PN}-twilio = "1"
 RDEPENDS:${PN}-twilio = "\
+    ${PN}-webhook \
     python3-twilio (>=6.32.0) \
 "
 
 ALLOW_EMPTY:${PN}-twilio-call = "1"
+RDEPENDS:${PN}-twilio-call = "\
+    ${PN}-twilio \
+"
 
 ALLOW_EMPTY:${PN}-twilio-sms = "1"
+RDEPENDS:${PN}-twilio-sms = "\
+    ${PN}-twilio \
+"
 
 ALLOW_EMPTY:${PN}-ubiwizz = "1"
 
@@ -3559,6 +3977,8 @@ ALLOW_EMPTY:${PN}-update = "1"
 
 ALLOW_EMPTY:${PN}-upnp = "1"
 RDEPENDS:${PN}-upnp = "\
+    ${PN}-network \
+    ${PN}-ssdp \
     python3-async-upnp-client (>=0.49.0) \
     python3-getmac (>=0.9.6) \
 "
@@ -3568,9 +3988,14 @@ ALLOW_EMPTY:${PN}-uprise-smart-shades = "1"
 ALLOW_EMPTY:${PN}-uptime = "1"
 
 ALLOW_EMPTY:${PN}-usage-prediction = "1"
+RDEPENDS:${PN}-usage-prediction = "\
+    ${PN}-http \
+    ${PN}-recorder \
+"
 
 ALLOW_EMPTY:${PN}-usb = "1"
 RDEPENDS:${PN}-usb = "\
+    ${PN}-websocket-api \
     python3-aiousbwatcher (>=1.1.2) \
     python3-serialx (>=1.15.1) \
 "
@@ -3615,8 +4040,14 @@ ALLOW_EMPTY:${PN}-weather = "1"
 ALLOW_EMPTY:${PN}-web-rtc = "1"
 
 ALLOW_EMPTY:${PN}-webhook = "1"
+RDEPENDS:${PN}-webhook = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-websocket-api = "1"
+RDEPENDS:${PN}-websocket-api = "\
+    ${PN}-http \
+"
 
 ALLOW_EMPTY:${PN}-whisper = "1"
 
@@ -3636,14 +4067,20 @@ ALLOW_EMPTY:${PN}-worxlandroid = "1"
 ALLOW_EMPTY:${PN}-x10 = "1"
 
 ALLOW_EMPTY:${PN}-xiaomi = "1"
+RDEPENDS:${PN}-xiaomi = "\
+    ${PN}-ffmpeg \
+"
 
 ALLOW_EMPTY:${PN}-yale = "1"
 RDEPENDS:${PN}-yale = "\
+    ${PN}-application-credentials \
+    ${PN}-cloud \
     python3-yalexs (>=9.2.13) \
     python3-yalexs-ble (>=4.1.2) \
 "
 ALLOW_EMPTY:${PN}-yalexs-ble = "1"
 RDEPENDS:${PN}-yalexs-ble = "\
+    ${PN}-bluetooth-adapters \
     python3-yalexs-ble (>=4.1.2) \
 "
 
@@ -3660,13 +4097,17 @@ ALLOW_EMPTY:${PN}-zengge = "1"
 
 ALLOW_EMPTY:${PN}-zeroconf = "1"
 RDEPENDS:${PN}-zeroconf = "\
+    ${PN}-api \
+    ${PN}-network \
     python3-zeroconf (>=0.152.0) \
 "
 
 ALLOW_EMPTY:${PN}-zha = "1"
 RDEPENDS:${PN}-zha = "\
+    ${PN}-file-upload \
     ${PN}-homeassistant-hardware \
     ${PN}-infrared \
+    ${PN}-usb \
     python3-zha (>=2.4.3) \
     python3-zha-quirks (>=2.4.1) \
 "
@@ -3684,6 +4125,10 @@ RDEPENDS:${PN}-zoneminder = "\
 
 ALLOW_EMPTY:${PN}-zwave-js = "1"
 RDEPENDS:${PN}-zwave-js = "\
+    ${PN}-http \
+    ${PN}-repairs \
+    ${PN}-usb \
+    ${PN}-websocket-api \
     python3-zwave-js-server-python (>=0.74.0) \
 "
 
