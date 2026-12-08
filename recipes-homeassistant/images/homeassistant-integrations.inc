@@ -507,6 +507,7 @@ IMAGE_INSTALL:append = "\
     python3-homeassistant-madeco \
     python3-homeassistant-manual \
     python3-homeassistant-manual-mqtt \
+    python3-homeassistant-map-tiles \
     python3-homeassistant-marantz \
     python3-homeassistant-martec \
     python3-homeassistant-matter \

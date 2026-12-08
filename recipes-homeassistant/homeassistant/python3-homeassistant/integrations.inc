@@ -540,6 +540,7 @@ INTEGRATIONS = "\
     ${PN}-madeco \
     ${PN}-manual \
     ${PN}-manual-mqtt \
+    ${PN}-map-tiles \
     ${PN}-marantz \
     ${PN}-martec \
     ${PN}-matter \
@@ -2934,6 +2935,8 @@ ALLOW_EMPTY:${PN}-madeco = "1"
 ALLOW_EMPTY:${PN}-manual = "1"
 
 ALLOW_EMPTY:${PN}-manual-mqtt = "1"
+
+ALLOW_EMPTY:${PN}-map-tiles = "1"
 
 ALLOW_EMPTY:${PN}-marantz = "1"
 
