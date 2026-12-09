@@ -57,9 +57,9 @@
         },
         "openembedded-core": {
             "git-remote": {
-                "uri": "https://github.com/thomas-roos/openembedded-core.git",
-                "branch": "ha-2026.11",
-                "rev": "27824fe9eda4be4ca737d47e0011cf3ccc8b4fae"
+                "uri": "https://git.openembedded.org/openembedded-core",
+                "branch": "master",
+                "rev": "5247d0d8862c3402ac061fede5844da4d5c4be4c"
             }
         },
         "yocto-docs": {
