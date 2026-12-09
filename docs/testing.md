@@ -105,10 +105,13 @@ Automated CI validation has these outcomes:
    planned. Lint findings are advisory and do not block image validation.
 2. Dependency ptest images are built and tested. These checks are advisory:
    dependency failures do not block a pull request by themselves.
-3. `core-image-homeassistant-full` is built and boot-tested in QEMU. This
+3. Component integration ptests run in the dedicated
+   `meta-homeassistant-image-ptest-python3-homeassistant` image with the
+   `integration-tests` package configuration enabled. This check is advisory.
+4. `core-image-homeassistant-full` is built and boot-tested in QEMU. This
    image validation is required. A successful build alone is not enough; CI
    requires the runtime-test task and a successful OEQA summary.
-4. A validation report and CI job logs are available for pull-request review.
+5. A validation report and CI job logs are available for pull-request review.
    Inspect them for the affected package or image and the exact failure.
 
 CI uses the project wrapper and host-specific build configuration. The wrapper

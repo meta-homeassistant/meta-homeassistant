@@ -84,8 +84,24 @@ jobs:
         shell: bash
         run: uv run --locked ha-ci-validate image --state-root "$CI_STATE_ROOT"
 
-      # Future advisory integration stages belong here as separate steps
-      # with continue-on-error: true. They must not gate baseline promotion.
+      - name: Build and test Home Assistant component integration ptests
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -eo pipefail
+          setup_dir="$CI_STATE_ROOT/bitbake-builds/homeassistant-x86"
+          integration_conf="$(mktemp)"
+          trap 'rm -f "$integration_conf"' EXIT
+          printf '%s\n' \
+            'PACKAGECONFIG:append:pn-python3-homeassistant = " integration-tests"' \
+            > "$integration_conf"
+          set +u
+          source "$setup_dir/build/init-build-env"
+          set -u
+          bitbake -R "$integration_conf" \
+            meta-homeassistant-image-ptest-python3-homeassistant
+
       - name: Record required validation result
         if: ${{ always() && steps.plan.outcome == 'success' }}
         shell: bash
