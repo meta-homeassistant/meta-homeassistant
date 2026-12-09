@@ -91,7 +91,7 @@ jobs:
         run: |
           set -eo pipefail
           setup_dir="$CI_STATE_ROOT/bitbake-builds/homeassistant-x86"
-          integration_conf="$(mktemp)"
+          integration_conf="$(mktemp --suffix=.conf)"
           trap 'rm -f "$integration_conf"' EXIT
           printf '%s\n' \
             'PACKAGECONFIG:append:pn-python3-homeassistant = " integration-tests"' \
