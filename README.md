@@ -57,7 +57,7 @@ Choose the task set for the checkout that owns the build:
 | Run the Core upgrade workflow | VS Code task `Upgrade Home Assistant Release`; see [Core upgrade workflow](docs/core-upgrade.md) for the command-line form. |
 
 - `Test Plain Pytest Tests` runs a package's already-built dedicated ptest image over SSH; use `--target` for another image. See [testing](docs/testing.md#run-home-assistant-cores-ptest).
-- The [Core upgrade workflow](docs/core-upgrade.md) stages changes, validates dependency ptest images, validates Core's dedicated ptest image, then runs full-image runtime checks without repeating Core ptests.
+- The [Core upgrade workflow](docs/core-upgrade.md) stages changes, validates dependency ptest images and Core's dedicated ptest image, runs the required project component integration ptests, then runs full-image runtime checks without repeating Core ptests.
 - Upgrades preserve existing fragment state and devtool workspaces, write review reports, and suggest finish commands without executing them.
 - Python tools are separate uv workspace members under `tools/upgrade`, `tools/inventory`, and `tools/ci`, each with `src/` and `tests/`.
 - Running `ha-upgrade` for the currently selected Core release refreshes integration metadata and the upgrade log; see [Core upgrade](docs/core-upgrade.md#refresh-an-existing-release).

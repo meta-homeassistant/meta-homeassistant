@@ -33,6 +33,12 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="Optional enclosing-project testimage helper; builds and tests the selected image in base mode",
     )
+    parser.add_argument(
+        "--integration-ptest-helper",
+        type=Path,
+        required=True,
+        help="Required Home Assistant component integration ptest helper accepting --setup-dir, --wrapper and --target",
+    )
     return parser
 
 
@@ -54,4 +60,5 @@ def main(argv: Sequence[str] | None = None) -> int:
         target=args.target,
         dependency_ptest_helper=args.dependency_ptest_helper,
         image_test_helper=args.image_test_helper,
+        integration_ptest_helper=args.integration_ptest_helper,
     )

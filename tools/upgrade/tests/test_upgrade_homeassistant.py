@@ -1714,6 +1714,8 @@ class UpgradeWorkflowTests(unittest.TestCase):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.layer = self.root / "layer with spaces"
         self.setup = self.root / "setup with spaces"
+        self.integration_ptest_helper = self.root / "homeassistant-integration-ptest.sh"
+        self.integration_ptest_helper.touch()
         metadata = (
             self.setup / "build/workspace/recipes/python3-homeassistant/python3-homeassistant"
         )
@@ -1832,7 +1834,7 @@ class UpgradeWorkflowTests(unittest.TestCase):
             return ["Image runtime validation failed"]
         return []
 
-    def run_workflow(self, image_test_helper=None):
+    def run_workflow(self, image_test_helper=None, integration_ptest_helper=None):
         return run_upgrade(
             release="2026.3.1",
             layer_dir=self.layer,
@@ -1840,6 +1842,7 @@ class UpgradeWorkflowTests(unittest.TestCase):
             wrapper="selected-wrapper",
             target="selected-image",
             image_test_helper=image_test_helper,
+            integration_ptest_helper=(integration_ptest_helper or self.integration_ptest_helper),
         )
 
     def test_success_preserves_gate_order_and_only_suggests_finish(self):
@@ -1854,6 +1857,18 @@ class UpgradeWorkflowTests(unittest.TestCase):
                 "dependency ptests",
                 "bitbake python3-homeassistant",
                 "Core ptest",
+                shlex.join(
+                    [
+                        "bash",
+                        str(self.integration_ptest_helper),
+                        "--setup-dir",
+                        str(self.setup),
+                        "--wrapper",
+                        "selected-wrapper",
+                        "--target",
+                        "selected-image",
+                    ]
+                ),
                 "bitbake selected-image",
             ],
         )
@@ -1862,10 +1877,30 @@ class UpgradeWorkflowTests(unittest.TestCase):
         self.assertIn("devtool finish python3-provider", report)
         self.assertIn("devtool finish python3-homeassistant", report)
         self.assertIn("## Integrations not yet supported\n\n- None", report)
+        self.assertIn(
+            "Home Assistant component integration ptests passed for selected-image.", report
+        )
         self.assertTrue(self.recipe.is_file())
         log = (self.layer / "upgrade-logs/2026.3.1.md").read_text()
         self.assertIn("upgrade is ready for manual review", log)
+        self.assertIn("Home Assistant component integration ptests passed for selected-image.", log)
         self.assertEqual(self.events.count("Core ptest"), 1)
+
+    def test_missing_component_ptest_helper_blocks_the_upgrade(self):
+        self.assertEqual(
+            run_upgrade(
+                release="2026.3.1",
+                layer_dir=self.layer,
+                setup_dir=self.setup,
+                wrapper="selected-wrapper",
+                target="selected-image",
+            ),
+            1,
+        )
+
+        log = (self.layer / "upgrade-logs/2026.3.1.md").read_text()
+        self.assertIn("Home Assistant component integration ptest helper is required", log)
+        self.assertEqual(self.events, [])
 
     def test_stages_resolvable_integrations_and_reports_unresolved_without_installing_them(self):
         source = self.setup / "build/workspace/sources/python3-homeassistant"
@@ -2135,6 +2170,29 @@ class UpgradeWorkflowTests(unittest.TestCase):
         log = (self.layer / "upgrade-logs/2026.3.1.md").read_text()
         self.assertIn("Core ptest image failed", log)
         self.assertIn("exit 7", log)
+
+    def test_component_ptest_failure_stops_before_image_validation(self):
+        helper_command = shlex.join(
+            [
+                "bash",
+                str(self.integration_ptest_helper),
+                "--setup-dir",
+                str(self.setup),
+                "--wrapper",
+                "selected-wrapper",
+                "--target",
+                "selected-image",
+            ]
+        )
+        self.failed_command = helper_command
+
+        self.assertEqual(self.run_workflow(), 1)
+
+        self.assertEqual(self.events[-1], self.failed_command)
+        self.assertNotIn("bitbake selected-image", self.events)
+        log = (self.layer / "upgrade-logs/2026.3.1.md").read_text()
+        self.assertIn("Home Assistant component integration ptests failed", log)
+        self.assertIn("Component integration ptests failed for selected-image", log)
 
     def test_interruption_preserves_workspace_and_writes_log(self):
         with patch(

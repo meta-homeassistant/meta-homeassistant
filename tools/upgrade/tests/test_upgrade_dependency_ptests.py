@@ -151,10 +151,13 @@ class DependencyPtestHarnessTests(unittest.TestCase):
                 str(self.root / "helper.sh"),
                 "--image-test-helper",
                 str(self.root / "project-testimage.sh"),
+                "--integration-ptest-helper",
+                str(self.root / "integration-ptest.sh"),
             ]
         )
         self.assertEqual(args.dependency_ptest_helper, self.root / "helper.sh")
         self.assertEqual(args.image_test_helper, self.root / "project-testimage.sh")
+        self.assertEqual(args.integration_ptest_helper, self.root / "integration-ptest.sh")
 
     def run_core_ptest(self, helper=None):
         return _run_dependency_ptests(

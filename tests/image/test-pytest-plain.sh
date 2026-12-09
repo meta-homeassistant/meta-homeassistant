@@ -235,7 +235,7 @@ if [[ ! -f "${ptest_dir}/run-ptest" ]]; then
     exit 1
 fi
 cd "${ptest_dir}"
-sed 's/--automake//g' run-ptest | sh
+sed 's/--automake//g' run-ptest | sh -e
 REMOTE
 
 echo "Plain pytest output saved to ${PYTEST_LOG}"

@@ -70,6 +70,7 @@ def run_upgrade(
     target: str,
     dependency_ptest_helper: Path | None = None,
     image_test_helper: Path | None = None,
+    integration_ptest_helper: Path | None = None,
     runner: CommandRunner = _run,
 ) -> int:
     refresh_log = RunLog(release=release)
@@ -112,6 +113,7 @@ def run_upgrade(
         target=target,
         dependency_ptest_helper=dependency_ptest_helper,
         image_test_helper=image_test_helper,
+        integration_ptest_helper=integration_ptest_helper,
         runner=runner,
     ).run()
 
@@ -127,6 +129,7 @@ class UpgradeWorkflow:
     target: str
     dependency_ptest_helper: Path | None = None
     image_test_helper: Path | None = None
+    integration_ptest_helper: Path | None = None
     runner: CommandRunner = _run
 
     def run(self) -> int:
@@ -148,14 +151,23 @@ class UpgradeWorkflow:
                     raise FileNotFoundError(
                         f"Image test helper not found: {self.image_test_helper}"
                     )
+            if self.integration_ptest_helper is not None:
+                self.integration_ptest_helper = self.integration_ptest_helper.expanduser().resolve()
+                if not self.integration_ptest_helper.is_file():
+                    raise FileNotFoundError(
+                        f"Integration ptest helper not found: {self.integration_ptest_helper}"
+                    )
             report_path, log_path = _ensure_fresh_artifacts(self.layer_dir, self.release)
             log.planned_actions.extend(
                 [
                     f"Resolve Home Assistant Core release {self.release} to an exact upstream commit.",
                     f"Verify wrapper {self.wrapper} at {self.setup_dir} and image target {self.target}.",
+                    f"Run Home Assistant component integration ptests for {self.target}.",
                 ]
             )
             _prepare_run_log(log_path)
+            if self.integration_ptest_helper is None:
+                raise RuntimeError("Home Assistant component integration ptest helper is required")
             # 1. Validate the caller's existing setup before changing workspace files.
             revision, layer_paths = self._preflight(log)
             core = self._stage_core(revision, log, metadata_changes)
@@ -613,6 +625,38 @@ class UpgradeWorkflow:
         _stop_if_blocked(core_ptest_blockers, "Run Core ptest image")
         log.outcomes.append(
             "Core ptest image passed; this is the configured ptest suite, not complete Home Assistant regression coverage."
+        )
+
+        integration_ptest_command = shlex.join(
+            [
+                "bash",
+                str(self.integration_ptest_helper),
+                "--setup-dir",
+                str(self.setup_dir),
+                "--wrapper",
+                self.wrapper,
+                "--target",
+                self.target,
+            ]
+        )
+        integration_ptest = _run_logged(
+            "Run Home Assistant component integration ptests",
+            integration_ptest_command,
+            self.setup_dir,
+            self.runner,
+            log,
+        )
+        if integration_ptest.returncode:
+            log.outcomes.append(
+                "Home Assistant component integration ptests failed "
+                f"for {self.target} (exit {integration_ptest.returncode})."
+            )
+            _stop_if_blocked(
+                [f"Component integration ptests failed for {self.target}"],
+                "Run Home Assistant component integration ptests",
+            )
+        log.outcomes.append(
+            f"Home Assistant component integration ptests passed for {self.target}."
         )
 
         log.recipe(self.target).devtool_upgrade = "not applicable (image target)"
