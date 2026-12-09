@@ -150,7 +150,6 @@ RDEPENDS:${PN}-ptest += "\
     python3-pytest-cov (>=7.1.0) \
     python3-pytest-freezer (>=0.4.9) \
     python3-pytest-picked (>=0.5.1) \
-    ${@bb.utils.contains('PACKAGECONFIG', 'integration-tests', 'python3-pytest-rerunfailures', '', d)} \
     python3-pytest-socket (>=0.8.1) \
     python3-pytest-sugar (>=1.1.1) \
     python3-pytest-timeout (>=2.4.0) \

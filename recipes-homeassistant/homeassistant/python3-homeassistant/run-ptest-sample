@@ -1,4 +1,5 @@
 #!/bin/sh
+set -e
 
 # The test helpers are shipped next to the tests instead of being installed,
 # so put this directory on the path and load the plugin explicitly for every

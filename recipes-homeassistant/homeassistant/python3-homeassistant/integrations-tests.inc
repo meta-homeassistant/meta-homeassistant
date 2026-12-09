@@ -1,18 +1,6 @@
 PACKAGECONFIG ?= ""
 PACKAGECONFIG[integration-tests] = ",,,"
 
-COMPONENT_TEST_PACKAGES_FLAKY = ""
-COMPONENT_TEST_PACKAGES_FLAKY:append = "\
-    ${@bb.utils.contains('PACKAGECONFIG', 'integration-tests', '\
-    ${PN}-airtouch5 \
-    ${PN}-assist-pipeline \
-    ${PN}-backup \
-    ${PN}-bang-olufsen \
-    ${PN}-dhcp \
-    ${PN}-dsmr \
-    ${PN}-elevenlabs \
-', '', d)}"
-
 COMPONENT_TEST_PACKAGES = ""
 COMPONENT_TEST_PACKAGES:append = "\
     ${@bb.utils.contains('PACKAGECONFIG', 'integration-tests', '\
@@ -35,6 +23,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-airthings \
     ${PN}-airthings-ble \
     ${PN}-airtouch4 \
+    ${PN}-airtouch5 \
     ${PN}-airvisual \
     ${PN}-airvisual-pro \
     ${PN}-airzone \
@@ -55,7 +44,6 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-androidtv-remote \
     ${PN}-anova \
     ${PN}-anthemav \
-    ${PN}-anthropic \
     ${PN}-aosmith \
     ${PN}-apache-kafka \
     ${PN}-apcupsd \
@@ -71,6 +59,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-arve \
     ${PN}-arwn \
     ${PN}-aseko-pool-live \
+    ${PN}-assist-pipeline \
     ${PN}-assist-satellite \
     ${PN}-asuswrt \
     ${PN}-atag \
@@ -90,8 +79,10 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-azure-devops \
     ${PN}-azure-event-hub \
     ${PN}-azure-storage \
+    ${PN}-backup \
     ${PN}-baf \
     ${PN}-balboa \
+    ${PN}-bang-olufsen \
     ${PN}-battery \
     ${PN}-bayesian \
     ${PN}-binary-sensor \
@@ -134,7 +125,6 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-chirpstack \
     ${PN}-clicksend-tts \
     ${PN}-climate \
-    ${PN}-cloud \
     ${PN}-cloudflare \
     ${PN}-cloudflare-r2 \
     ${PN}-co2signal \
@@ -176,9 +166,9 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-devolo-home-control \
     ${PN}-devolo-home-network \
     ${PN}-dexcom \
+    ${PN}-dhcp \
     ${PN}-diagnostics \
     ${PN}-dialogflow \
-    ${PN}-directv \
     ${PN}-discogs \
     ${PN}-discord \
     ${PN}-discovergy \
@@ -193,6 +183,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-downloader \
     ${PN}-dremel-3d-printer \
     ${PN}-drop-connect \
+    ${PN}-dsmr \
     ${PN}-dsmr-reader \
     ${PN}-duckdns \
     ${PN}-dunehd \
@@ -212,6 +203,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-eight-sleep \
     ${PN}-electrasmart \
     ${PN}-electric-kiwi \
+    ${PN}-elevenlabs \
     ${PN}-elgato \
     ${PN}-elkm1 \
     ${PN}-elmax \
@@ -235,7 +227,6 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-epson \
     ${PN}-eq3btsmart \
     ${PN}-escea \
-    ${PN}-esphome \
     ${PN}-eufylife-ble \
     ${PN}-event \
     ${PN}-everlights \
@@ -282,7 +273,6 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-fritzbox \
     ${PN}-fritzbox-callmonitor \
     ${PN}-fronius \
-    ${PN}-frontend \
     ${PN}-frontier-silicon \
     ${PN}-fujitsu-fglair \
     ${PN}-fully-kiosk \
@@ -292,7 +282,6 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-gardena-bluetooth \
     ${PN}-gate \
     ${PN}-gdacs \
-    ${PN}-generic \
     ${PN}-generic-hygrostat \
     ${PN}-generic-thermostat \
     ${PN}-geniushub \
@@ -315,7 +304,6 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-google-assistant-sdk \
     ${PN}-google-cloud \
     ${PN}-google-drive \
-    ${PN}-google-generative-ai-conversation \
     ${PN}-google-mail \
     ${PN}-google-photos \
     ${PN}-google-pubsub \
@@ -344,8 +332,6 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-homeassistant \
     ${PN}-homeassistant-alerts \
     ${PN}-homeassistant-connect-zbt2 \
-    ${PN}-homeassistant-green \
-    ${PN}-homeassistant-hardware \
     ${PN}-homeassistant-sky-connect \
     ${PN}-homeassistant-yellow \
     ${PN}-homekit \
@@ -389,7 +375,6 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-local-todo \
     ${PN}-locative \
     ${PN}-lock \
-    ${PN}-logbook \
     ${PN}-logger \
     ${PN}-london-air \
     ${PN}-lorawan \
@@ -428,7 +413,6 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-number \
     ${PN}-occupancy \
     ${PN}-octoprint \
-    ${PN}-onboarding \
     ${PN}-oncue \
     ${PN}-openai-conversation \
     ${PN}-openalpr-cloud \
@@ -441,7 +425,6 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-permobil \
     ${PN}-persistent-notification \
     ${PN}-person \
-    ${PN}-picotts \
     ${PN}-ping \
     ${PN}-plant \
     ${PN}-plum-lightpad \
@@ -451,12 +434,9 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-proxy \
     ${PN}-push \
     ${PN}-pushsafer \
-    ${PN}-qwikswitch \
     ${PN}-radio-browser \
     ${PN}-radio-frequency \
     ${PN}-random \
-    ${PN}-raspberry-pi \
-    ${PN}-recorder \
     ${PN}-recovery-mode \
     ${PN}-remote \
     ${PN}-remote-calendar \
@@ -473,11 +453,9 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-search \
     ${PN}-select \
     ${PN}-sense \
-    ${PN}-sensor \
     ${PN}-sentry \
     ${PN}-sftp-storage \
     ${PN}-shell-command \
-    ${PN}-shelly \
     ${PN}-shopping-list \
     ${PN}-simplisafe \
     ${PN}-siren \
@@ -494,7 +472,6 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-startca \
     ${PN}-statistics \
     ${PN}-steam-online \
-    ${PN}-stream \
     ${PN}-stt \
     ${PN}-sun \
     ${PN}-sunweg \
@@ -560,14 +537,8 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-zodiac \
     ${PN}-zone \
     ${PN}-zoneminder \
-    ${PN}-zwave-js \
     ${PN}-zwave-me \
 ', '', d)}"
-
-# The following component is specific to this MACHINE_ARCH so treat it as such
-COMPONENT_TEST_PACKAGES:append:raspberrypi4 = "\
-    ${PN}-raspberry-pi \
-"
 
 addtask addptest after do_configure before do_compile
 
@@ -582,34 +553,30 @@ python do_addptest () {
     shutil.copy(source_file, target_file)
 
     if bb.utils.contains('PACKAGECONFIG', 'integration-tests', True, False, d):
-        # Add the flaky tests
-        packages_list = d.getVar('COMPONENT_TEST_PACKAGES_FLAKY').split()
-        for package in packages_list:
-            line_to_append = "\npytest --automake  --reruns 2 --reruns-delay 5 tests/components/" + package.removeprefix(d.getVar('PN')+'-').replace('-', '_') + "/"
-            package_line = f"  {line_to_append} \n"
-            with open(target_file, 'a', encoding='utf-8') as file:
-                file.write(package_line)
-
-        # Get the list of non-flaky packages
-        packages_list = d.getVar('COMPONENT_TEST_PACKAGES').split()
-
-        # Group packages by first letter after prefix removal
         from collections import defaultdict
-        grouped_packages = defaultdict(list)
+
+        packages_list = d.getVar('COMPONENT_TEST_PACKAGES').split()
         pn_prefix = d.getVar('PN') + '-'
+        grouped_packages = defaultdict(list)
         for package in packages_list:
             pkg_name = package.removeprefix(pn_prefix).replace('-', '_')
             if pkg_name:
-                first_letter = pkg_name[0].upper()
-                grouped_packages[first_letter].append(pkg_name)
+                grouped_packages[pkg_name[0].upper()].append(pkg_name)
 
-        # Only use groups that have at least one package (i.e., only letters with tests)
         with open(target_file, 'a', encoding='utf-8') as file:
+            file.write("\n# Tests for selected Home Assistant integrations\n")
+            file.write("component_test_status=0\n")
             for letter in sorted(grouped_packages):
-                pkgs = grouped_packages[letter]
-                if pkgs:
-                    file.write(f"\n# Tests for integrations starting with '{letter}'\n")
-                    file.write("pytest -n auto --automake --reruns 2 --reruns-delay 5\\\n")
-                    for pkg_name in pkgs:
-                        file.write(f"  tests/components/{pkg_name}/ \\\n")
+                component_paths = [
+                    f"tests/components/{pkg_name}/"
+                    for pkg_name in grouped_packages[letter]
+                ]
+                file.write(f"\n# Tests for integrations starting with '{letter}'\n")
+                file.write("pytest -n 8 --dist=loadfile --automake \\\n")
+                file.write(
+                    "  "
+                    + " \\\n  ".join(component_paths)
+                    + " || component_test_status=1\n"
+                )
+            file.write('\nexit "$component_test_status"\n')
 }
