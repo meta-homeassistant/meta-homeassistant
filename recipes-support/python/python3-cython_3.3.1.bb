@@ -1,5 +1,6 @@
 SUMMARY = "The Cython language"
 HOMEPAGE = "https://pypi.org/project/Cython/"
+# nooelint: oelint.var.order.DESCRIPTION
 DESCRIPTION = "Cython is a language specially designed for writing Python extension modules. \
 It's designed to bridge the gap between the nice, high-level, easy-to-use world of Python \
 and the messy, low-level world of C."
@@ -20,6 +21,7 @@ SRC_URI += "file://0001-Replace-not-predictable-build-path-prefix-with-hardc.pat
 PARALLEL_MAKE = ""
 
 # No need to depend on self
+# nooelint: oelint.var.order.DEPENDS
 DEPENDS:remove = "python3-cython-native"
 
 do_install:append() {
@@ -29,6 +31,7 @@ do_install:append() {
     mv ${D}${bindir}/cygdb ${D}${bindir}/cygdb3
 }
 
+# nooelint: oelint.vars.overrideappend
 RDEPENDS:${PN}:class-target += "\
     python3-misc \
     python3-netserver \
@@ -39,6 +42,7 @@ RDEPENDS:${PN}:class-target += "\
     python3-xml \
 "
 
+# nooelint: oelint.vars.overrideappend
 RDEPENDS:${PN}:class-nativesdk += "\
     nativesdk-python3-misc \
     nativesdk-python3-netserver \
