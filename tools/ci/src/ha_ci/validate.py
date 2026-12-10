@@ -19,7 +19,12 @@ CONFIGURATION = "homeassistant-x86"
 TARGET = "core-image-homeassistant-full"
 PTEST_VALIDATION_CACHE_VERSION = 3
 IMAGE_VALIDATION_CACHE_VERSION = 2
+INTEGRATION_PTEST_VALIDATION_CACHE_VERSION = 1
 TEST_FRAGMENTS = ("homeassistant/enable-testing-base",)
+INTEGRATION_PTEST_TARGET = "meta-homeassistant-image-ptest-python3-homeassistant"
+INTEGRATION_PTEST_CONFIGURATION = (
+    'PACKAGECONFIG:append:pn-python3-homeassistant = " integration-tests"\n'
+)
 
 
 def write_json(path: Path, value: dict) -> None:
@@ -240,10 +245,22 @@ def get_variable(repo: Path, setup: Path, recipe: str, name: str) -> str:
     ).strip()
 
 
-def validate(repo: Path, setup: Path, target: str) -> None:
+def validate(
+    repo: Path,
+    setup: Path,
+    target: str,
+    *,
+    extra_configuration: str = "",
+) -> None:
     with tempfile.TemporaryDirectory(prefix="ha-ci-image-") as temporary:
         directory = Path(temporary)
-        run_testimage_batch(repo, setup, [target], directory)
+        run_testimage_batch(
+            repo,
+            setup,
+            [target],
+            directory,
+            extra_configuration=extra_configuration,
+        )
         result = directory / target
         status = result.read_text() if result.is_file() else "pending"
         if status != "passed":
@@ -269,12 +286,14 @@ def run_testimage_batch(
     directory: Path,
     *,
     keep_going: bool = False,
+    extra_configuration: str = "",
 ) -> int:
     configuration = directory / "results.conf"
     configuration.write_text(
         f"HA_CI_PTEST_RESULTS = {json.dumps(str(directory))}\n"
         f"BBPATH:prepend = {json.dumps(str(directory) + ':')}\n"
         'INHERIT += "ha-ci-ptest-results"\n'
+        f"{extra_configuration}"
     )
     classes = directory / "classes"
     classes.mkdir()
@@ -425,7 +444,13 @@ def ptest_environment(repo: Path, setup: Path, state: Path, revision: str) -> di
     }
 
 
-def image_signatures(repo: Path, setup: Path, targets: list[str]) -> dict[str, str]:
+def image_signatures(
+    repo: Path,
+    setup: Path,
+    targets: list[str],
+    *,
+    extra_configuration: str = "",
+) -> dict[str, str]:
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="ha-ci-signatures-") as temporary:
         directory = Path(temporary)
@@ -435,6 +460,7 @@ def image_signatures(repo: Path, setup: Path, targets: list[str]) -> dict[str, s
             'INHERIT += "ha_ci_signatures"\n'
             f"HA_CI_SIGNATURE_TARGETS = {json.dumps(' '.join(targets))}\n"
             f"HA_CI_SIGNATURE_OUTPUT = {json.dumps(str(output))}\n"
+            f"{extra_configuration}"
         )
         subprocess.run(
             build_command(
@@ -583,6 +609,105 @@ def validate_image(repo: Path, setup: Path, state: Path, report: dict) -> None:
         },
     )
     report["image_validation"] = {"fingerprint": fingerprint, "status": "built"}
+
+
+def integration_ptest_fingerprint(
+    repo: Path,
+    setup: Path,
+    state: Path,
+    revision: str,
+) -> tuple[str, dict]:
+    environment = ptest_environment(repo, setup, state, revision)
+    signatures = image_signatures(
+        repo,
+        setup,
+        [INTEGRATION_PTEST_TARGET],
+        extra_configuration=INTEGRATION_PTEST_CONFIGURATION,
+    )
+    if ptest_environment(repo, setup, state, revision) != environment:
+        raise RuntimeError("Build environment changed during signature calculation")
+    fingerprint = hashlib.sha256(
+        json.dumps(
+            [environment, signatures[INTEGRATION_PTEST_TARGET]],
+            sort_keys=True,
+        ).encode()
+    ).hexdigest()
+    return fingerprint, environment
+
+
+def integration_ptest_cache_path(state: Path, run_scope: dict, fingerprint: str) -> Path:
+    cache_scope = {key: run_scope[key] for key in ("repository", "configuration")}
+    namespace = hashlib.sha256(json.dumps(cache_scope, sort_keys=True).encode()).hexdigest()
+    return state / "integration-ptest-validation-cache" / namespace / f"{fingerprint}.json"
+
+
+def reusable_integration_ptest(path: Path, fingerprint: str) -> dict | None:
+    if not path.exists():
+        return None
+    if not path.is_file():
+        raise RuntimeError(f"Invalid component integration ptest cache entry: {path}")
+    try:
+        result = json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError) as error:
+        raise RuntimeError(
+            f"Cannot read component integration ptest cache entry {path}: {error}"
+        ) from error
+    if (
+        not isinstance(result, dict)
+        or result.get("version") != INTEGRATION_PTEST_VALIDATION_CACHE_VERSION
+        or result.get("target") != INTEGRATION_PTEST_TARGET
+        or result.get("fingerprint") != fingerprint
+        or result.get("status") != "passed"
+    ):
+        raise RuntimeError(f"Invalid component integration ptest cache entry: {path}")
+    return result
+
+
+def integration_ptests(repo: Path, setup: Path, state: Path, report: dict) -> None:
+    fingerprint, environment = integration_ptest_fingerprint(repo, setup, state, report["revision"])
+    cache = integration_ptest_cache_path(state, report["scope"], fingerprint)
+    cached = reusable_integration_ptest(cache, fingerprint)
+    if cached:
+        report["integration_ptest_validation"] = {
+            "fingerprint": fingerprint,
+            "status": "reused",
+            "validated_revision": cached["revision"],
+        }
+        print(
+            f"Reusing successful component integration ptest from {cached['revision']}",
+            flush=True,
+        )
+        return
+
+    report["integration_ptest_validation"] = {
+        "fingerprint": fingerprint,
+        "status": "running",
+    }
+    write_json(state / "run.json", report)
+    validate(
+        repo,
+        setup,
+        INTEGRATION_PTEST_TARGET,
+        extra_configuration=INTEGRATION_PTEST_CONFIGURATION,
+    )
+    if ptest_environment(repo, setup, state, report["revision"]) != environment:
+        raise RuntimeError(
+            "Build environment changed during component integration ptests; result not cached"
+        )
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    write_json(
+        cache,
+        {
+            "version": INTEGRATION_PTEST_VALIDATION_CACHE_VERSION,
+            "target": INTEGRATION_PTEST_TARGET,
+            "fingerprint": fingerprint,
+            "status": "passed",
+            "revision": report["revision"],
+            "run": json.loads(owner()),
+            "ref": report["scope"]["ref"],
+        },
+    )
+    report["integration_ptest_validation"] = {"fingerprint": fingerprint, "status": "built"}
 
 
 def reusable_ptest_results(cache: Path, environment_key: str, fingerprints: dict[str, str]) -> dict:
@@ -738,6 +863,32 @@ def validation_summary(report: dict) -> str:
         (f"| `core-image-homeassistant-full` image and runtime tests | {image_status} |"),
         (f"| Dependency ptests (`meta-homeassistant-image-ptest-*`) | {ptest_status} |"),
     ]
+    integration_result = results.get("integration-ptests", "not run").upper()
+    integration = report.get("integration_ptest_validation", {})
+    if integration_result == "PASSED":
+        integration_result = f"**PASSED** ({integration.get('status', 'validated')})"
+    elif integration_result == "FAILED":
+        integration_result = "**FAILED**"
+    else:
+        integration_result = "**NOT RUN**"
+    lines.extend(
+        [
+            "",
+            "## Optional validation",
+            "",
+            "| Validation | Result |",
+            "|---|---|",
+            f"| Home Assistant component integration ptests | {integration_result} |",
+        ]
+    )
+    if integration.get("validated_revision"):
+        lines.extend(
+            [
+                f"Component integration ptest validation reused from "
+                f"`{integration['validated_revision']}`.",
+                "",
+            ]
+        )
     lines.append("")
     if failed_ptests:
         lines.extend(
@@ -883,6 +1034,8 @@ def execute(stage: str, repo: Path, state: Path) -> None:
         ptests(repo, setup, state, report)
     elif stage == "image":
         validate_image(repo, setup, state, report)
+    elif stage == "integration-ptests":
+        integration_ptests(repo, setup, state, report)
     report["results"][stage] = "passed"
     write_json(state / "run.json", report)
 
@@ -891,7 +1044,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "stage",
-        choices=("acquire", "plan", "prepare", "ptests", "image", "finish", "release"),
+        choices=(
+            "acquire",
+            "plan",
+            "prepare",
+            "ptests",
+            "image",
+            "integration-ptests",
+            "finish",
+            "release",
+        ),
     )
     parser.add_argument("--state-root", type=Path, required=True)
     args = parser.parse_args()

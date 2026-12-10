@@ -66,7 +66,7 @@ class ValidationTests(unittest.TestCase):
         signatures = patch.object(
             ci,
             "image_signatures",
-            side_effect=lambda repo, setup, targets: {
+            side_effect=lambda repo, setup, targets, **kwargs: {
                 target: self.signature_inputs.get(target, "signature") for target in targets
             },
         )
@@ -1323,6 +1323,77 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(saved["image_validation"]["status"], "built")
         ci.release(self.state)
 
+    def test_successful_component_integration_ptests_are_reused_for_matching_inputs(self):
+        ci.acquire(self.state, timeout=0)
+        fingerprint = "a" * 64
+        environment = self.environment_inputs
+        report = self.report(results={"prepare": "passed"})
+        ci.write_json(self.state / "run.json", report)
+        with (
+            patch.object(
+                ci, "integration_ptest_fingerprint", return_value=(fingerprint, environment)
+            ),
+            patch.object(ci, "validate") as testimage,
+        ):
+            ci.execute("integration-ptests", self.repo, self.state)
+            testimage.assert_called_once()
+            self.assertEqual(
+                testimage.call_args.kwargs["extra_configuration"],
+                ci.INTEGRATION_PTEST_CONFIGURATION,
+            )
+            cache = ci.integration_ptest_cache_path(self.state, report["scope"], fingerprint)
+            self.assertEqual(json.loads(cache.read_text())["status"], "passed")
+
+            next_report = self.report(results={"prepare": "passed"})
+            ci.write_json(self.state / "run.json", next_report)
+            testimage.reset_mock()
+            ci.execute("integration-ptests", self.repo, self.state)
+            testimage.assert_not_called()
+            reused = json.loads((self.state / "run.json").read_text())
+            self.assertEqual(
+                reused["integration_ptest_validation"]["status"],
+                "reused",
+            )
+            self.assertEqual(
+                reused["integration_ptest_validation"]["validated_revision"],
+                self.initial,
+            )
+
+            changed_report = self.report(results={"prepare": "passed"})
+            ci.write_json(self.state / "run.json", changed_report)
+            testimage.reset_mock()
+            with patch.object(
+                ci,
+                "integration_ptest_fingerprint",
+                return_value=("b" * 64, environment),
+            ):
+                ci.execute("integration-ptests", self.repo, self.state)
+            testimage.assert_called_once()
+        ci.release(self.state)
+
+    def test_component_integration_signature_includes_integration_configuration(self):
+        signatures = patch.object(
+            ci,
+            "image_signatures",
+            return_value={ci.INTEGRATION_PTEST_TARGET: "signature"},
+        )
+        with (
+            patch.object(ci, "ptest_environment", return_value=self.environment_inputs),
+            signatures as signature_scan,
+        ):
+            ci.integration_ptest_fingerprint(
+                self.repo,
+                self.root,
+                self.state,
+                self.initial,
+            )
+        signature_scan.assert_called_once_with(
+            self.repo,
+            self.root,
+            [ci.INTEGRATION_PTEST_TARGET],
+            extra_configuration=ci.INTEGRATION_PTEST_CONFIGURATION,
+        )
+
     def test_prepare_initializes_then_updates_shared_wrapper(self):
         ci.acquire(self.state, timeout=0)
         directory = self.repo / "configurations"
@@ -1742,7 +1813,16 @@ class ValidationTests(unittest.TestCase):
         workflow = (
             Path(__file__).resolve().parents[3] / ".gitea/workflows/build-HA.yaml"
         ).read_text()
-        for stage in ("acquire", "plan", "prepare", "ptests", "image", "finish", "release"):
+        for stage in (
+            "acquire",
+            "plan",
+            "prepare",
+            "ptests",
+            "image",
+            "integration-ptests",
+            "finish",
+            "release",
+        ):
             self.assertIn(f"ha-ci-validate {stage} ", workflow)
         self.assertNotIn("ha-ci-validate cleanup ", workflow)
         self.assertIn("!cancelled() && steps.prepare.outcome == 'success'", workflow)

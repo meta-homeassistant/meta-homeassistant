@@ -85,22 +85,11 @@ jobs:
         run: uv run --locked ha-ci-validate image --state-root "$CI_STATE_ROOT"
 
       - name: Build and test Home Assistant component integration ptests
+        id: integration-ptests
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         continue-on-error: true
         shell: bash
-        run: |
-          set -eo pipefail
-          setup_dir="$CI_STATE_ROOT/bitbake-builds/homeassistant-x86"
-          integration_conf="$(mktemp --suffix=.conf)"
-          trap 'rm -f "$integration_conf"' EXIT
-          printf '%s\n' \
-            'PACKAGECONFIG:append:pn-python3-homeassistant = " integration-tests"' \
-            > "$integration_conf"
-          set +u
-          source "$setup_dir/build/init-build-env"
-          set -u
-          bitbake -R "$integration_conf" \
-            meta-homeassistant-image-ptest-python3-homeassistant
+        run: uv run --locked ha-ci-validate integration-ptests --state-root "$CI_STATE_ROOT"
 
       - name: Record required validation result
         if: ${{ always() && steps.plan.outcome == 'success' }}
