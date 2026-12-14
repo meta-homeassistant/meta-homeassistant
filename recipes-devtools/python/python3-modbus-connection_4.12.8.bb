@@ -6,7 +6,7 @@ LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd57"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "794556c938e7c34ae7edeb03cae46a5e777009163e7ca866625f091b398b805b"
+SRC_URI[sha256sum] = "f85988a409d8fbd7d1ff89db9eddab5b443ce456a4e0838291dff0bdfcca2b1c"
 
 inherit pypi python_hatchling ptest-python-pytest
 
