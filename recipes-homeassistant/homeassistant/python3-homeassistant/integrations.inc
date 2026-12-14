@@ -14,6 +14,7 @@ INTEGRATIONS = "\
     ${PN}-aemet \
     ${PN}-aep-ohio \
     ${PN}-aep-texas \
+    ${PN}-aerosmart \
     ${PN}-aftership \
     ${PN}-agent-dvr \
     ${PN}-ai-task \
@@ -880,6 +881,13 @@ RDEPENDS:${PN}-aemet = "\
 ALLOW_EMPTY:${PN}-aep-ohio = "1"
 
 ALLOW_EMPTY:${PN}-aep-texas = "1"
+
+ALLOW_EMPTY:${PN}-aerosmart = "1"
+RDEPENDS:${PN}-aerosmart = "\
+    ${PN}-modbus \
+    ${PN}-usb \
+    python3-aerosmart-modbus (>=0.3.2) \
+"
 
 ALLOW_EMPTY:${PN}-aftership = "1"
 RDEPENDS:${PN}-aftership = "\

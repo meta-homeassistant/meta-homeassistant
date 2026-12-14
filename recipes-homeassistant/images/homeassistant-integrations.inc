@@ -14,6 +14,7 @@ IMAGE_INSTALL:append = "\
     python3-homeassistant-adguard \
     python3-homeassistant-advantage-air \
     python3-homeassistant-aemet \
+    python3-homeassistant-aerosmart \
     python3-homeassistant-aftership \
     python3-homeassistant-agent-dvr \
     python3-homeassistant-ai-task \
