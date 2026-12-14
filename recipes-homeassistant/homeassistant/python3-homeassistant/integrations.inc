@@ -116,6 +116,7 @@ INTEGRATIONS = "\
     ${PN}-bauknecht \
     ${PN}-bayesian \
     ${PN}-bbox \
+    ${PN}-besen \
     ${PN}-beverly \
     ${PN}-bge \
     ${PN}-binary-sensor \
@@ -1382,6 +1383,12 @@ ALLOW_EMPTY:${PN}-bayesian = "1"
 ALLOW_EMPTY:${PN}-bbox = "1"
 RDEPENDS:${PN}-bbox = "\
     python3-pybbox (>=0.0.5-alpha) \
+"
+
+ALLOW_EMPTY:${PN}-besen = "1"
+RDEPENDS:${PN}-besen = "\
+    ${PN}-bluetooth-adapters \
+    python3-besen (>=0.6.1) \
 "
 
 ALLOW_EMPTY:${PN}-beverly = "1"

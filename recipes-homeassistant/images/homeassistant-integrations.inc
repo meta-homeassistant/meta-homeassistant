@@ -110,6 +110,7 @@ IMAGE_INSTALL:append = "\
     python3-homeassistant-bauknecht \
     python3-homeassistant-bayesian \
     python3-homeassistant-bbox \
+    python3-homeassistant-besen \
     python3-homeassistant-bge \
     python3-homeassistant-binary-sensor \
     python3-homeassistant-bitcoin \
