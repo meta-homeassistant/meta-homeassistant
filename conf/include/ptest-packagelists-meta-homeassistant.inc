@@ -22,7 +22,6 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-aiohttp-sse \
     python3-aiointercept \
     python3-aioipp \
-    python3-aioapcaccess \
     python3-aiorun \
     python3-aioruuvigateway \
     python3-aioshelly \
