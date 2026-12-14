@@ -1,4 +1,4 @@
-From b93162beaedbdbf819bdc0e749249b4b46dfd5d2 Mon Sep 17 00:00:00 2001
+From 8c6dd8e5f237258545f1f47fd1b9744c3efcfbd2 Mon Sep 17 00:00:00 2001
 From: Tom Geelen <t.f.g.geelen@gmail.com>
 Date: Sat, 31 May 2025 21:57:29 +0200
 Subject: [PATCH] relax build deps
@@ -10,7 +10,7 @@ Upstream-Status: Pending
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/pyproject.toml b/pyproject.toml
-index 23d0be8..ede644c 100644
+index 5684561..5d5ec9e 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
 @@ -1,5 +1,5 @@
