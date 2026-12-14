@@ -18,6 +18,7 @@ IMAGE_INSTALL:append = "\
     python3-homeassistant-aftership \
     python3-homeassistant-agent-dvr \
     python3-homeassistant-ai-task \
+    python3-homeassistant-aidot \
     python3-homeassistant-air-quality \
     python3-homeassistant-airgradient \
     python3-homeassistant-airly \

@@ -18,6 +18,7 @@ INTEGRATIONS = "\
     ${PN}-aftership \
     ${PN}-agent-dvr \
     ${PN}-ai-task \
+    ${PN}-aidot \
     ${PN}-air-quality \
     ${PN}-airgradient \
     ${PN}-airly \
@@ -903,6 +904,11 @@ ALLOW_EMPTY:${PN}-ai-task = "1"
 RDEPENDS:${PN}-ai-task = "\
     ${PN}-conversation \
     ${PN}-media-source \
+"
+
+ALLOW_EMPTY:${PN}-aidot = "1"
+RDEPENDS:${PN}-aidot = "\
+    python3-python-aidot (>=0.3.59) \
 "
 
 ALLOW_EMPTY:${PN}-air-quality = "1"
