@@ -7,6 +7,7 @@
 #
 PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-accuweather \
+    python3-actron-neo-api \
     python3-adext \
     python3-aioabrp \
     python3-aioairq \
