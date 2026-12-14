@@ -45,13 +45,13 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-asusrouter \
     python3-async-upnp-client \
     python3-asyncio-dgram \
+    python3-atomicwrites-homeassistant \
     python3-atpublic \
     python3-audioop-lts \
     python3-aurorapy \
     python3-autocommand \
     python3-automower-ble \
     python3-axis \
-    python3-atomicwrites-homeassistant \
     python3-bellows \
     python3-blinkpy \
     python3-bluecurrent-api \
@@ -60,8 +60,8 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-broadlink-async \
     python3-btsocket \
     python3-bx-py-utils \
-    python3-ciso8601 \
     python3-ciscomobilityexpress \
+    python3-ciso8601 \
     python3-click-log \
     python3-cookidoo-api \
     python3-crccheck \
@@ -168,8 +168,8 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-pyemoncms \
     python3-pyfibaro \
     python3-pyflume \
-    python3-pyfronius \
     python3-pyfritzhome \
+    python3-pyfronius \
     python3-pygbl \
     python3-pygithub \
     python3-pylint-per-file-ignores \
