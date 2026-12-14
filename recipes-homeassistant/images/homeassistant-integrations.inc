@@ -9,6 +9,7 @@ IMAGE_INSTALL:append = "\
     python3-homeassistant-acmeda \
     python3-homeassistant-acomax \
     python3-homeassistant-actiontec \
+    python3-homeassistant-actron-air \
     python3-homeassistant-adax \
     python3-homeassistant-adguard \
     python3-homeassistant-advantage-air \

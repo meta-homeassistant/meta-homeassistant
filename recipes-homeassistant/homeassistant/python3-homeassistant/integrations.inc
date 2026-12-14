@@ -7,6 +7,7 @@ INTEGRATIONS = "\
     ${PN}-acmeda \
     ${PN}-acomax \
     ${PN}-actiontec \
+    ${PN}-actron-air \
     ${PN}-adax \
     ${PN}-adguard \
     ${PN}-advantage-air \
@@ -849,6 +850,11 @@ RDEPENDS:${PN}-acmeda = "\
 ALLOW_EMPTY:${PN}-acomax = "1"
 
 ALLOW_EMPTY:${PN}-actiontec = "1"
+
+ALLOW_EMPTY:${PN}-actron-air = "1"
+RDEPENDS:${PN}-actron-air = "\
+    python3-actron-neo-api (>=0.5.16) \
+"
 
 ALLOW_EMPTY:${PN}-adax = "1"
 RDEPENDS:${PN}-adax = "\
