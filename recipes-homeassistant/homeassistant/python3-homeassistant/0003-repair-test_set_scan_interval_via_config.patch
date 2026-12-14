@@ -1,4 +1,4 @@
-From e8b1c63e240b2348f941e7f70f888648650fedab Mon Sep 17 00:00:00 2001
+From 192efb075c6dc7919ef8d683b29cb6fb989417eb Mon Sep 17 00:00:00 2001
 From: Tom Geelen <t.f.g.geelen@gmail.com>
 Date: Sun, 7 Jun 2026 22:18:33 +0200
 Subject: [PATCH] repair test_set_scan_interval_via_config

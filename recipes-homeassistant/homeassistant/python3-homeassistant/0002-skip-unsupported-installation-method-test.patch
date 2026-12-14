@@ -1,4 +1,4 @@
-From cb711b94b49daf0ff0d6b6f8006b2faa4cab326e Mon Sep 17 00:00:00 2001
+From c75af576ca7967e26b76b22424310e13561289d5 Mon Sep 17 00:00:00 2001
 From: Tom Geelen <t.f.g.geelen@gmail.com>
 Date: Sun, 7 Jun 2026 14:48:39 +0200
 Subject: [PATCH] skip unsupported installation method test

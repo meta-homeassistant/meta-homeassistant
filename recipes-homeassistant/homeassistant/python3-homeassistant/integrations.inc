@@ -35,6 +35,7 @@ INTEGRATIONS = "\
     ${PN}-alarmdecoder \
     ${PN}-alert \
     ${PN}-alexa \
+    ${PN}-alpha-bidet-infrared \
     ${PN}-alpha-vantage \
     ${PN}-altruist \
     ${PN}-amazon-polly \
@@ -219,6 +220,7 @@ INTEGRATIONS = "\
     ${PN}-datetime \
     ${PN}-ddwrt \
     ${PN}-deako \
+    ${PN}-debug-console \
     ${PN}-debugpy \
     ${PN}-deconz \
     ${PN}-decora-wifi \
@@ -269,6 +271,7 @@ INTEGRATIONS = "\
     ${PN}-duquesne-light \
     ${PN}-dwd-weather-warnings \
     ${PN}-dynalite \
+    ${PN}-dyson-infrared \
     ${PN}-eafm \
     ${PN}-eastron \
     ${PN}-easyenergy \
@@ -281,6 +284,7 @@ INTEGRATIONS = "\
     ${PN}-ecospar \
     ${PN}-ecovacs \
     ${PN}-ecowitt \
+    ${PN}-edifier-infrared \
     ${PN}-edimax \
     ${PN}-edl21 \
     ${PN}-efergy \
@@ -438,6 +442,7 @@ INTEGRATIONS = "\
     ${PN}-gpslogger \
     ${PN}-graphite \
     ${PN}-gree \
+    ${PN}-gree-infrared \
     ${PN}-greeneye-monitor \
     ${PN}-group \
     ${PN}-growatt-server \
@@ -468,6 +473,7 @@ INTEGRATIONS = "\
     ${PN}-homeassistant-sky-connect \
     ${PN}-homeassistant-yellow \
     ${PN}-homekit \
+    ${PN}-honeywell-string-lights \
     ${PN}-http \
     ${PN}-hue \
     ${PN}-humidifier \
@@ -504,6 +510,7 @@ INTEGRATIONS = "\
     ${PN}-kentuckypower \
     ${PN}-keyboard-remote \
     ${PN}-kitchen-sink \
+    ${PN}-klik-aan-klik-uit \
     ${PN}-konnected \
     ${PN}-konnected-esphome \
     ${PN}-krispol \
@@ -511,9 +518,11 @@ INTEGRATIONS = "\
     ${PN}-labs \
     ${PN}-lannouncer \
     ${PN}-lawn-mower \
+    ${PN}-led-infrared \
     ${PN}-legrand \
     ${PN}-letpot \
     ${PN}-levoit \
+    ${PN}-lg-infrared \
     ${PN}-life360 \
     ${PN}-lifx-cloud \
     ${PN}-light \
@@ -521,7 +530,9 @@ INTEGRATIONS = "\
     ${PN}-linkedgo \
     ${PN}-linksys-smart \
     ${PN}-linx \
+    ${PN}-litellm \
     ${PN}-little-swan \
+    ${PN}-llama-cpp \
     ${PN}-llamalab-automate \
     ${PN}-llm \
     ${PN}-local-calendar \
@@ -542,6 +553,8 @@ INTEGRATIONS = "\
     ${PN}-manual-mqtt \
     ${PN}-map-tiles \
     ${PN}-marantz \
+    ${PN}-marantz-infrared \
+    ${PN}-marketplace \
     ${PN}-martec \
     ${PN}-matter \
     ${PN}-maytag \
@@ -581,6 +594,7 @@ INTEGRATIONS = "\
     ${PN}-no-ip \
     ${PN}-norway-air \
     ${PN}-notify \
+    ${PN}-novy-cooker-hood \
     ${PN}-number \
     ${PN}-nutrichef \
     ${PN}-occupancy \
@@ -596,7 +610,9 @@ INTEGRATIONS = "\
     ${PN}-openalpr-cloud \
     ${PN}-openhardwaremonitor \
     ${PN}-oru-opower \
+    ${PN}-osram-infrared \
     ${PN}-otp \
+    ${PN}-ovhcloud-ai-endpoints \
     ${PN}-owntracks \
     ${PN}-panel-custom \
     ${PN}-pcs-lighting \
@@ -605,9 +621,11 @@ INTEGRATIONS = "\
     ${PN}-peco-opower \
     ${PN}-pepco \
     ${PN}-permobil \
+    ${PN}-persang-infrared \
     ${PN}-persistent-notification \
     ${PN}-person \
     ${PN}-pge \
+    ${PN}-philips-infrared \
     ${PN}-picotts \
     ${PN}-pinecil \
     ${PN}-ping \
@@ -649,6 +667,7 @@ INTEGRATIONS = "\
     ${PN}-rtorrent \
     ${PN}-ruuvi-gateway \
     ${PN}-samsam \
+    ${PN}-samsung-infrared \
     ${PN}-scene \
     ${PN}-schedule \
     ${PN}-scl \
@@ -668,6 +687,7 @@ INTEGRATIONS = "\
     ${PN}-shelly \
     ${PN}-shopping-list \
     ${PN}-siemens \
+    ${PN}-silvercrest-infrared \
     ${PN}-simplisafe \
     ${PN}-simply-automated \
     ${PN}-simu \
@@ -958,6 +978,11 @@ ALLOW_EMPTY:${PN}-alert = "1"
 ALLOW_EMPTY:${PN}-alexa = "1"
 RDEPENDS:${PN}-alexa = "\
     ${PN}-http \
+"
+
+ALLOW_EMPTY:${PN}-alpha-bidet-infrared = "1"
+RDEPENDS:${PN}-alpha-bidet-infrared = "\
+    ${PN}-infrared \
 "
 
 ALLOW_EMPTY:${PN}-alpha-vantage = "1"
@@ -1788,6 +1813,11 @@ RDEPENDS:${PN}-deako = "\
     python3-pydeako (>=0.6.0) \
 "
 
+ALLOW_EMPTY:${PN}-debug-console = "1"
+RDEPENDS:${PN}-debug-console = "\
+    ${PN}-websocket-api \
+"
+
 ALLOW_EMPTY:${PN}-debugpy = "1"
 RDEPENDS:${PN}-debugpy = "\
     python3-debugpy (>=1.8.22) \
@@ -2034,6 +2064,11 @@ RDEPENDS:${PN}-dynalite = "\
     python3-dynalite-panel (>=0.0.4) \
 "
 
+ALLOW_EMPTY:${PN}-dyson-infrared = "1"
+RDEPENDS:${PN}-dyson-infrared = "\
+    ${PN}-infrared \
+"
+
 ALLOW_EMPTY:${PN}-eafm = "1"
 RDEPENDS:${PN}-eafm = "\
     python3-aioeafm (>=0.1.2) \
@@ -2088,6 +2123,11 @@ ALLOW_EMPTY:${PN}-ecowitt = "1"
 RDEPENDS:${PN}-ecowitt = "\
     ${PN}-webhook \
     python3-aioecowitt (>=2026.6.0) \
+"
+
+ALLOW_EMPTY:${PN}-edifier-infrared = "1"
+RDEPENDS:${PN}-edifier-infrared = "\
+    ${PN}-infrared \
 "
 
 ALLOW_EMPTY:${PN}-edimax = "1"
@@ -2589,7 +2629,7 @@ RDEPENDS:${PN}-frontend = "\
     ${PN}-search \
     ${PN}-system-log \
     ${PN}-websocket-api \
-    python3-home-assistant-frontend (>=20261028.6) \
+    python3-home-assistant-frontend (>=20261028.8) \
 "
 
 ALLOW_EMPTY:${PN}-frontier-silicon = "1"
@@ -2867,6 +2907,11 @@ RDEPENDS:${PN}-gree = "\
     python3-greeclimate (>=3.5.2) \
 "
 
+ALLOW_EMPTY:${PN}-gree-infrared = "1"
+RDEPENDS:${PN}-gree-infrared = "\
+    ${PN}-infrared \
+"
+
 ALLOW_EMPTY:${PN}-greeneye-monitor = "1"
 RDEPENDS:${PN}-greeneye-monitor = "\
     python3-greeneye-monitor (>=3.0.3) \
@@ -2994,6 +3039,11 @@ RDEPENDS:${PN}-homekit = "\
     python3-pyqrcode (>=1.2.1) \
 "
 
+ALLOW_EMPTY:${PN}-honeywell-string-lights = "1"
+RDEPENDS:${PN}-honeywell-string-lights = "\
+    ${PN}-radio-frequency \
+"
+
 ALLOW_EMPTY:${PN}-http = "1"
 
 ALLOW_EMPTY:${PN}-hue = "1"
@@ -3109,6 +3159,13 @@ RDEPENDS:${PN}-keyboard-remote = "\
 
 ALLOW_EMPTY:${PN}-kitchen-sink = "1"
 RDEPENDS:${PN}-kitchen-sink += "\
+    ${PN}-infrared \
+    ${PN}-radio-frequency \
+"
+
+ALLOW_EMPTY:${PN}-klik-aan-klik-uit = "1"
+RDEPENDS:${PN}-klik-aan-klik-uit = "\
+    ${PN}-radio-frequency \
 "
 
 ALLOW_EMPTY:${PN}-konnected = "1"
@@ -3128,6 +3185,11 @@ ALLOW_EMPTY:${PN}-lannouncer = "1"
 
 ALLOW_EMPTY:${PN}-lawn-mower = "1"
 
+ALLOW_EMPTY:${PN}-led-infrared = "1"
+RDEPENDS:${PN}-led-infrared = "\
+    ${PN}-infrared \
+"
+
 ALLOW_EMPTY:${PN}-legrand = "1"
 
 ALLOW_EMPTY:${PN}-letpot = "1"
@@ -3136,6 +3198,11 @@ RDEPENDS:${PN}-letpot = "\
 "
 
 ALLOW_EMPTY:${PN}-levoit = "1"
+
+ALLOW_EMPTY:${PN}-lg-infrared = "1"
+RDEPENDS:${PN}-lg-infrared = "\
+    ${PN}-infrared \
+"
 
 ALLOW_EMPTY:${PN}-life360 = "1"
 
@@ -3151,7 +3218,19 @@ ALLOW_EMPTY:${PN}-linksys-smart = "1"
 
 ALLOW_EMPTY:${PN}-linx = "1"
 
+ALLOW_EMPTY:${PN}-litellm = "1"
+RDEPENDS:${PN}-litellm = "\
+    ${PN}-conversation \
+    python3-openai (>=3.26.0) \
+"
+
 ALLOW_EMPTY:${PN}-little-swan = "1"
+
+ALLOW_EMPTY:${PN}-llama-cpp = "1"
+RDEPENDS:${PN}-llama-cpp = "\
+    ${PN}-conversation \
+    python3-openai (>=3.26.0) \
+"
 
 ALLOW_EMPTY:${PN}-llamalab-automate = "1"
 
@@ -3230,6 +3309,21 @@ RDEPENDS:${PN}-map-tiles = "\
 
 ALLOW_EMPTY:${PN}-marantz = "1"
 
+ALLOW_EMPTY:${PN}-marantz-infrared = "1"
+RDEPENDS:${PN}-marantz-infrared = "\
+    ${PN}-infrared \
+"
+
+ALLOW_EMPTY:${PN}-marketplace = "1"
+RDEPENDS:${PN}-marketplace = "\
+    ${PN}-frontend \
+    ${PN}-http \
+    ${PN}-lovelace \
+    ${PN}-repairs \
+    ${PN}-websocket-api \
+    python3-aiogithubapi (>=26.0.0) \
+"
+
 ALLOW_EMPTY:${PN}-martec = "1"
 
 ALLOW_EMPTY:${PN}-matter = "1"
@@ -3297,7 +3391,7 @@ RDEPENDS:${PN}-mobile-app = "\
 
 ALLOW_EMPTY:${PN}-modbus = "1"
 RDEPENDS:${PN}-modbus = "\
-    python3-modbus-connection (>=4.12.7) \
+    python3-modbus-connection (>=4.12.8) \
     python3-pymodbus (>=3.13.1) \
     python3-tmodbus (>=1.1.0) \
 "
@@ -3388,6 +3482,11 @@ RDEPENDS:${PN}-notify = "\
     ${PN}-repairs \
 "
 
+ALLOW_EMPTY:${PN}-novy-cooker-hood = "1"
+RDEPENDS:${PN}-novy-cooker-hood = "\
+    ${PN}-radio-frequency \
+"
+
 ALLOW_EMPTY:${PN}-number = "1"
 
 ALLOW_EMPTY:${PN}-nutrichef = "1"
@@ -3432,9 +3531,20 @@ ALLOW_EMPTY:${PN}-openhardwaremonitor = "1"
 
 ALLOW_EMPTY:${PN}-oru-opower = "1"
 
+ALLOW_EMPTY:${PN}-osram-infrared = "1"
+RDEPENDS:${PN}-osram-infrared = "\
+    ${PN}-infrared \
+"
+
 ALLOW_EMPTY:${PN}-otp = "1"
 RDEPENDS:${PN}-otp = "\
     python3-pyotp (>=2.10.0) \
+"
+
+ALLOW_EMPTY:${PN}-ovhcloud-ai-endpoints = "1"
+RDEPENDS:${PN}-ovhcloud-ai-endpoints = "\
+    ${PN}-conversation \
+    python3-openai (>=3.26.0) \
 "
 
 ALLOW_EMPTY:${PN}-owntracks = "1"
@@ -3466,6 +3576,11 @@ ALLOW_EMPTY:${PN}-pepco = "1"
 
 ALLOW_EMPTY:${PN}-permobil = "1"
 
+ALLOW_EMPTY:${PN}-persang-infrared = "1"
+RDEPENDS:${PN}-persang-infrared = "\
+    ${PN}-infrared \
+"
+
 ALLOW_EMPTY:${PN}-persistent-notification = "1"
 
 ALLOW_EMPTY:${PN}-person = "1"
@@ -3476,6 +3591,11 @@ RDEPENDS:${PN}-person = "\
 "
 
 ALLOW_EMPTY:${PN}-pge = "1"
+
+ALLOW_EMPTY:${PN}-philips-infrared = "1"
+RDEPENDS:${PN}-philips-infrared = "\
+    ${PN}-infrared \
+"
 
 ALLOW_EMPTY:${PN}-picotts = "1"
 
@@ -3621,6 +3741,11 @@ RDEPENDS:${PN}-ruuvi-gateway = "\
 
 ALLOW_EMPTY:${PN}-samsam = "1"
 
+ALLOW_EMPTY:${PN}-samsung-infrared = "1"
+RDEPENDS:${PN}-samsung-infrared = "\
+    ${PN}-infrared \
+"
+
 ALLOW_EMPTY:${PN}-scene = "1"
 
 ALLOW_EMPTY:${PN}-schedule = "1"
@@ -3695,6 +3820,11 @@ RDEPENDS:${PN}-shopping-list = "\
 "
 
 ALLOW_EMPTY:${PN}-siemens = "1"
+
+ALLOW_EMPTY:${PN}-silvercrest-infrared = "1"
+RDEPENDS:${PN}-silvercrest-infrared = "\
+    ${PN}-infrared \
+"
 
 ALLOW_EMPTY:${PN}-simplisafe = "1"
 RDEPENDS:${PN}-simplisafe = "\

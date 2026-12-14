@@ -4,6 +4,8 @@ PACKAGECONFIG[integration-tests] = ",,,"
 COMPONENT_TEST_PACKAGES = ""
 COMPONENT_TEST_PACKAGES:append = "\
     ${@bb.utils.contains('PACKAGECONFIG', 'integration-tests', '\
+    ${PN}-abode \
+    ${PN}-abrp \
     ${PN}-acaia \
     ${PN}-accuweather \
     ${PN}-acmeda \
@@ -33,6 +35,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-alarmdecoder \
     ${PN}-alert \
     ${PN}-alexa \
+    ${PN}-alpha-bidet-infrared \
     ${PN}-altruist \
     ${PN}-amberelectric \
     ${PN}-ambient-network \
@@ -44,6 +47,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-androidtv-remote \
     ${PN}-anova \
     ${PN}-anthemav \
+    ${PN}-anthropic \
     ${PN}-aosmith \
     ${PN}-apache-kafka \
     ${PN}-apcupsd \
@@ -125,6 +129,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-chirpstack \
     ${PN}-clicksend-tts \
     ${PN}-climate \
+    ${PN}-cloud \
     ${PN}-cloudflare \
     ${PN}-cloudflare-r2 \
     ${PN}-co2signal \
@@ -151,6 +156,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-date \
     ${PN}-datetime \
     ${PN}-deako \
+    ${PN}-debug-console \
     ${PN}-debugpy \
     ${PN}-deconz \
     ${PN}-decora-wifi \
@@ -169,6 +175,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-dhcp \
     ${PN}-diagnostics \
     ${PN}-dialogflow \
+    ${PN}-directv \
     ${PN}-discogs \
     ${PN}-discord \
     ${PN}-discovergy \
@@ -190,6 +197,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-duotecno \
     ${PN}-dwd-weather-warnings \
     ${PN}-dynalite \
+    ${PN}-dyson-infrared \
     ${PN}-eafm \
     ${PN}-easyenergy \
     ${PN}-ecobee \
@@ -197,6 +205,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-econet \
     ${PN}-ecovacs \
     ${PN}-ecowitt \
+    ${PN}-edifier-infrared \
     ${PN}-edl21 \
     ${PN}-efergy \
     ${PN}-eheimdigital \
@@ -227,6 +236,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-epson \
     ${PN}-eq3btsmart \
     ${PN}-escea \
+    ${PN}-esphome \
     ${PN}-eufylife-ble \
     ${PN}-event \
     ${PN}-everlights \
@@ -273,6 +283,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-fritzbox \
     ${PN}-fritzbox-callmonitor \
     ${PN}-fronius \
+    ${PN}-frontend \
     ${PN}-frontier-silicon \
     ${PN}-fujitsu-fglair \
     ${PN}-fully-kiosk \
@@ -282,6 +293,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-gardena-bluetooth \
     ${PN}-gate \
     ${PN}-gdacs \
+    ${PN}-generic \
     ${PN}-generic-hygrostat \
     ${PN}-generic-thermostat \
     ${PN}-geniushub \
@@ -304,6 +316,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-google-assistant-sdk \
     ${PN}-google-cloud \
     ${PN}-google-drive \
+    ${PN}-google-generative-ai-conversation \
     ${PN}-google-mail \
     ${PN}-google-photos \
     ${PN}-google-pubsub \
@@ -318,6 +331,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-gpslogger \
     ${PN}-graphite \
     ${PN}-gree \
+    ${PN}-gree-infrared \
     ${PN}-greeneye-monitor \
     ${PN}-group \
     ${PN}-growatt-server \
@@ -332,9 +346,12 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-homeassistant \
     ${PN}-homeassistant-alerts \
     ${PN}-homeassistant-connect-zbt2 \
+    ${PN}-homeassistant-green \
+    ${PN}-homeassistant-hardware \
     ${PN}-homeassistant-sky-connect \
     ${PN}-homeassistant-yellow \
     ${PN}-homekit \
+    ${PN}-honeywell-string-lights \
     ${PN}-http \
     ${PN}-hue \
     ${PN}-humidifier \
@@ -361,13 +378,18 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-juicenet \
     ${PN}-keyboard-remote \
     ${PN}-kitchen-sink \
+    ${PN}-klik-aan-klik-uit \
     ${PN}-konnected \
     ${PN}-labs \
     ${PN}-lawn-mower \
+    ${PN}-led-infrared \
     ${PN}-letpot \
+    ${PN}-lg-infrared \
     ${PN}-life360 \
     ${PN}-lifx-cloud \
     ${PN}-light \
+    ${PN}-litellm \
+    ${PN}-llama-cpp \
     ${PN}-llm \
     ${PN}-local-calendar \
     ${PN}-local-file \
@@ -375,6 +397,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-local-todo \
     ${PN}-locative \
     ${PN}-lock \
+    ${PN}-logbook \
     ${PN}-logger \
     ${PN}-london-air \
     ${PN}-lorawan \
@@ -382,6 +405,9 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-luftdaten \
     ${PN}-manual \
     ${PN}-manual-mqtt \
+    ${PN}-map-tiles \
+    ${PN}-marantz-infrared \
+    ${PN}-marketplace \
     ${PN}-matter \
     ${PN}-mazda \
     ${PN}-mcp \
@@ -410,21 +436,28 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-nmap-tracker \
     ${PN}-no-ip \
     ${PN}-notify \
+    ${PN}-novy-cooker-hood \
     ${PN}-number \
     ${PN}-occupancy \
     ${PN}-octoprint \
+    ${PN}-onboarding \
     ${PN}-oncue \
     ${PN}-openai-conversation \
     ${PN}-openalpr-cloud \
     ${PN}-openhardwaremonitor \
+    ${PN}-osram-infrared \
     ${PN}-otp \
+    ${PN}-ovhcloud-ai-endpoints \
     ${PN}-owntracks \
     ${PN}-panel-custom \
     ${PN}-peblar \
     ${PN}-peco \
     ${PN}-permobil \
+    ${PN}-persang-infrared \
     ${PN}-persistent-notification \
     ${PN}-person \
+    ${PN}-philips-infrared \
+    ${PN}-picotts \
     ${PN}-ping \
     ${PN}-plant \
     ${PN}-plum-lightpad \
@@ -434,9 +467,12 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-proxy \
     ${PN}-push \
     ${PN}-pushsafer \
+    ${PN}-qwikswitch \
     ${PN}-radio-browser \
     ${PN}-radio-frequency \
     ${PN}-random \
+    ${PN}-raspberry-pi \
+    ${PN}-recorder \
     ${PN}-recovery-mode \
     ${PN}-remote \
     ${PN}-remote-calendar \
@@ -446,6 +482,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-rhasspy \
     ${PN}-rss-feed-template \
     ${PN}-ruuvi-gateway \
+    ${PN}-samsung-infrared \
     ${PN}-scene \
     ${PN}-schedule \
     ${PN}-scrape \
@@ -453,10 +490,13 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-search \
     ${PN}-select \
     ${PN}-sense \
+    ${PN}-sensor \
     ${PN}-sentry \
     ${PN}-sftp-storage \
     ${PN}-shell-command \
+    ${PN}-shelly \
     ${PN}-shopping-list \
+    ${PN}-silvercrest-infrared \
     ${PN}-simplisafe \
     ${PN}-siren \
     ${PN}-sleep-as-android \
@@ -472,6 +512,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-startca \
     ${PN}-statistics \
     ${PN}-steam-online \
+    ${PN}-stream \
     ${PN}-stt \
     ${PN}-sun \
     ${PN}-sunweg \
@@ -505,6 +546,8 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-trafikverket-weatherstation \
     ${PN}-trend \
     ${PN}-tts \
+    ${PN}-twilio \
+    ${PN}-twilio-call \
     ${PN}-uk-transport \
     ${PN}-universal \
     ${PN}-update \
@@ -537,6 +580,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-zodiac \
     ${PN}-zone \
     ${PN}-zoneminder \
+    ${PN}-zwave-js \
     ${PN}-zwave-me \
 ', '', d)}"
 

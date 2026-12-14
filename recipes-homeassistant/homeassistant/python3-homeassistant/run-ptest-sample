@@ -25,7 +25,7 @@ pytest() {
 #   newer httpx2 in meta-python, httpcore2 uses the system CA store on Linux
 #   instead of truststore, so Home Assistant's certifi replacement is not
 #   used. https://github.com/home-assistant/core/pull/188837
-pytest -n auto --dist=loadfile --automake --ignore=tests/components/ \
+pytest -n auto --dist=loadfile --automake --disable-warnings --ignore=tests/components/ \
     -k "not test_set_scan_interval_via_platform" \
     --deselect tests/script/test_gen_recorder_db_versions.py \
     --deselect tests/script/hassfest/test_cli.py::test_core_plugin_selection \
