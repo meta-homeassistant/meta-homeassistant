@@ -54,6 +54,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-automower-ble \
     python3-axis \
     python3-bellows \
+    python3-besen \
     python3-blinkpy \
     python3-bluecurrent-api \
     python3-bluetooth-adapters \
