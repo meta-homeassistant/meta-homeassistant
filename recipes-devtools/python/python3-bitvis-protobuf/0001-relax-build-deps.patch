@@ -1,0 +1,22 @@
+From e3727c552db1af11890344b8ea776734679b396d Mon Sep 17 00:00:00 2001
+From: Tom Geelen <t.f.g.geelen@gmail.com>
+Date: Tue, 15 Dec 2026 15:16:41 +0100
+Subject: [PATCH] relax build deps
+
+Signed-off-by: Tom Geelen <t.f.g.geelen@gmail.com>
+Upstream-Status: Inappropriate [oe-specific]
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 43e6a08..6cbaefb 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,5 +1,5 @@
+ [build-system]
+-requires = ["setuptools>=68.0", "wheel", "grpcio-tools>=1.64.0,<=1.80.0"]
++requires = ["setuptools>=68.0", "wheel", "grpcio-tools>=1.64.0"]
+ build-backend = "setuptools.build_meta"
+ 
+ [project]
