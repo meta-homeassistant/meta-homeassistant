@@ -121,6 +121,7 @@ INTEGRATIONS = "\
     ${PN}-bge \
     ${PN}-binary-sensor \
     ${PN}-bitcoin \
+    ${PN}-bitvis \
     ${PN}-bizkaibus \
     ${PN}-blackbird \
     ${PN}-blebox \
@@ -1402,6 +1403,11 @@ ALLOW_EMPTY:${PN}-binary-sensor = "1"
 ALLOW_EMPTY:${PN}-bitcoin = "1"
 RDEPENDS:${PN}-bitcoin = "\
     python3-blockchain (>=1.4.4) \
+"
+
+ALLOW_EMPTY:${PN}-bitvis = "1"
+RDEPENDS:${PN}-bitvis = "\
+    python3-bitvis-protobuf (>=2.0.5) \
 "
 
 ALLOW_EMPTY:${PN}-bizkaibus = "1"

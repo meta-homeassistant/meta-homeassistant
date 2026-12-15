@@ -114,6 +114,7 @@ IMAGE_INSTALL:append = "\
     python3-homeassistant-bge \
     python3-homeassistant-binary-sensor \
     python3-homeassistant-bitcoin \
+    python3-homeassistant-bitvis \
     python3-homeassistant-bizkaibus \
     python3-homeassistant-blackbird \
     python3-homeassistant-blebox \
