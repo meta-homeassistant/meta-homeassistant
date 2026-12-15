@@ -1457,7 +1457,6 @@ RDEPENDS:${PN}-bluesound = "\
     python3-pyblu (>=2.2.0) \
 "
 
-# python3-dbus-fast (>=2.44.3)
 ALLOW_EMPTY:${PN}-bluetooth = "1"
 RDEPENDS:${PN}-bluetooth = "\
     ${PN}-usb \
