@@ -55,6 +55,11 @@ PTEST_EXCLUDED_PACKAGES = {
 
 
 def _verify_local_source_mapping(layer_dir: Path) -> None:
+    """Verify an enclosing project's local layer mapping when present.
+
+    Inputs: selected Home Assistant layer directory.
+    Returns: None; raises if an existing mapping selects a different checkout.
+    """
     for candidate in layer_dir.parents:
         mapping_path = candidate / "configurations/local-sources.json"
         if not mapping_path.is_file():

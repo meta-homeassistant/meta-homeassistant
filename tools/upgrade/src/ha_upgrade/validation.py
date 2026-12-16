@@ -23,6 +23,11 @@ def _testing_fragment(
     blockers: list[str],
     label: str,
 ) -> Iterator[bool]:
+    """Temporarily enable testing without disabling an existing fragment.
+
+    Inputs: setup, runner/log, mutable blockers, and a diagnostic label.
+    Yields: readiness; restores only fragment state introduced by this context.
+    """
     fragment = "homeassistant/enable-testing-base"
     toolcfg = setup_dir / "build/conf/toolcfg.conf"
     enabled = set()
@@ -69,6 +74,11 @@ def _run_image_runtime_tests(
     runner: CommandRunner,
     log: RunLog,
 ) -> list[str]:
+    """Validate an image's base runtime checks without repeating ptests.
+
+    Inputs: image target, wrapper directory, command runner, and run log.
+    Returns: blocking runtime/build diagnostics.
+    """
     return ImageValidator(setup_dir=setup_dir, runner=runner, log=log).runtime(target=target)
 
 
@@ -84,6 +94,11 @@ def _run_dependency_ptests(
     wrapper: str | None = None,
     required: bool = False,
 ) -> list[str]:
+    """Validate available ptest images for staged recipes.
+
+    Inputs: staged recipes, paths, build results, optional helper, and test policy.
+    Returns: blocking diagnostics and updates per-recipe ptest status in the log.
+    """
     return ImageValidator(setup_dir=setup_dir, runner=runner, log=log).ptests(
         staged_dependencies=staged_dependencies,
         layer_dir=layer_dir,
@@ -103,6 +118,11 @@ def _verify_wrapper(
     runner: CommandRunner,
     log: RunLog,
 ) -> tuple[list[Path], list[str]]:
+    """Verify the selected wrapper owns the layer and can parse the target.
+
+    Inputs: layer/setup paths, wrapper/target names, command runner, and run log.
+    Returns: active layer paths and target blockers; invalid wrappers raise.
+    """
     init_script = setup_dir / "build/init-build-env"
     if not init_script.is_file():
         raise RuntimeError(f"Build wrapper {wrapper!r} has no init script: {init_script}")
@@ -138,6 +158,11 @@ class ImageValidator:
     log: RunLog
 
     def runtime(self, target: str) -> list[str]:
+        """Build and boot-test an image with ptest execution disabled.
+
+        Inputs: image target and this validator's wrapper, runner, and run log.
+        Returns: build/runtime blockers, restoring temporary testing fragments.
+        """
         blockers: list[str] = []
         with _testing_fragment(
             self.setup_dir, self.runner, self.log, blockers, "image runtime"
@@ -170,6 +195,11 @@ class ImageValidator:
         wrapper: str | None = None,
         required: bool = False,
     ) -> list[str]:
+        """Run supported staged recipe ptests and report explicit coverage gaps.
+
+        Inputs: staged recipes, layer path, build results, helper, and requiredness.
+        Returns: blockers; updates per-recipe test availability and outcomes.
+        """
         group_file = layer_dir / "conf/include/ptest-packagelists-meta-homeassistant.inc"
         if not group_file.is_file():
             for recipe in tracked_recipes:

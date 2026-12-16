@@ -21,17 +21,32 @@ CommandRunner = Callable[[str, Sequence[str], Path], subprocess.CompletedProcess
 
 class WorkflowBlocked(RuntimeError):
     def __init__(self, phase: str, blockers: Sequence[str]):
+        """Capture a workflow's actionable stopping conditions.
+
+        Inputs: phase label and blocking diagnostics.
+        Returns: None; initializes the exception and retained blocker list.
+        """
         self.phase = phase
         self.blockers = list(blockers)
         super().__init__(f"{phase} stopped: " + "; ".join(self.blockers))
 
 
 def _stop_if_blocked(blockers: Sequence[str], phase: str) -> None:
+    """Stop a workflow at a named validation gate.
+
+    Inputs: blocking diagnostics and the current phase label.
+    Returns: None; raises WorkflowBlocked when diagnostics are present.
+    """
     if blockers:
         raise WorkflowBlocked(phase, blockers)
 
 
 def _run(command: str, args: Sequence[str], cwd: Path) -> subprocess.CompletedProcess[str]:
+    """Stream a child process while retaining its combined output.
+
+    Inputs: executable, arguments, and working directory.
+    Returns: the completed process with decoded stdout; interruptions propagate.
+    """
     process_args = [command, *args]
     process = subprocess.Popen(
         process_args,
@@ -75,12 +90,22 @@ def _run_in_setup(
     runner: CommandRunner,
     quiet_success: bool = False,
 ) -> subprocess.CompletedProcess[str]:
+    """Execute a shell command inside an initialized wrapper.
+
+    Inputs: setup directory, shell command, runner, and output-quieting policy.
+    Returns: the completed command result.
+    """
     return BuildEnvironment(setup_dir=setup_dir, runner=runner).run(
         command=command, quiet_success=quiet_success
     )
 
 
 def _git_output(args: Sequence[str], cwd: Path, runner: CommandRunner) -> str:
+    """Run Git and require a successful result.
+
+    Inputs: Git arguments, working directory, and command runner.
+    Returns: stripped command output; raises on failure.
+    """
     result = runner("git", args, cwd)
     if result.returncode:
         raise RuntimeError((result.stdout or "git command failed").strip())
@@ -94,6 +119,11 @@ def _run_logged(
     runner: CommandRunner,
     log: RunLog,
 ) -> subprocess.CompletedProcess[str]:
+    """Run a labeled build command and record its diagnostics.
+
+    Inputs: label, command, wrapper directory, runner, and mutable run log.
+    Returns: the completed command result.
+    """
     return BuildEnvironment(setup_dir=setup_dir, runner=runner).logged(
         label=label, command=command, log=log
     )
@@ -107,6 +137,11 @@ class BuildEnvironment:
     runner: CommandRunner
 
     def run(self, command: str, quiet_success: bool = False) -> subprocess.CompletedProcess[str]:
+        """Source the wrapper and execute a command without changing caller state.
+
+        Inputs: shell command and whether successful output should be suppressed.
+        Returns: the runner's completed process, preserving failure diagnostics.
+        """
         init_script = self.setup_dir / "build/init-build-env"
         print(f"\n[wrapper] {command}", flush=True)
         if quiet_success:
@@ -122,6 +157,11 @@ class BuildEnvironment:
         return self.runner("bash", ["-lc", shell_command], self.setup_dir / "build")
 
     def logged(self, label: str, command: str, log: RunLog) -> subprocess.CompletedProcess[str]:
+        """Execute a command with phase markers and failure-log capture.
+
+        Inputs: phase label, shell command, and mutable run log.
+        Returns: the completed process and appends start/completion outcomes.
+        """
         print(f"\n=== {label} ===", flush=True)
         log.outcomes.append(f"Started: {label}")
         result = _run_in_setup(self.setup_dir, command, self.runner)

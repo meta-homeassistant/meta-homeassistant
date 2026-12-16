@@ -12,6 +12,11 @@ from .workflow import run_upgrade
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Define the existing upgrade command-line interface.
+
+    Inputs: none.
+    Returns: an argument parser with release, wrapper, and helper options.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--release", required=True, help="Explicit Home Assistant Core release tag")
     parser.add_argument(
@@ -43,6 +48,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Validate CLI arguments and run the selected release workflow.
+
+    Inputs: optional argument sequence, otherwise process argv.
+    Returns: the workflow exit code; malformed arguments cause a parser error.
+    """
     parser = build_parser()
     args = parser.parse_args(argv)
     release = args.release.strip()

@@ -28,6 +28,11 @@ INTEGRATION_PTEST_CONFIGURATION = (
 
 
 def write_json(path: Path, value: dict) -> None:
+    """Atomically replace a JSON state file.
+
+    Inputs: destination in an existing directory and a JSON-compatible mapping.
+    Returns: None; flushes data before replacing the destination.
+    """
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as stream:
         temporary = Path(stream.name)
     try:
@@ -42,6 +47,11 @@ def write_json(path: Path, value: dict) -> None:
 
 
 def owner() -> str:
+    """Identify the workflow that owns shared state.
+
+    Inputs: CI_REPOSITORY, CI_RUN_ID, and optional CI_RUN_ATTEMPT environment values.
+    Returns: their serialized lock-owner identity.
+    """
     return json.dumps(
         [
             os.environ["CI_REPOSITORY"],
@@ -52,6 +62,11 @@ def owner() -> str:
 
 
 def acquire(state: Path, timeout: float = 21600) -> None:
+    """Wait for exclusive access to the persistent build.
+
+    Inputs: state directory and maximum wait in seconds.
+    Returns: None with the lock held; raises on timeout.
+    """
     state.mkdir(parents=True, exist_ok=True)
     deadline = time.monotonic() + timeout
     print("Waiting for exclusive access to the shared CI build", flush=True)
@@ -71,11 +86,21 @@ def acquire(state: Path, timeout: float = 21600) -> None:
 
 
 def assert_owner(state: Path) -> None:
+    """Require the current workflow to own the build lock.
+
+    Inputs: shared state directory and the current workflow identity.
+    Returns: None; raises if the lock is absent or belongs to another run.
+    """
     if (state / "build.lock").read_text() != owner():
         raise RuntimeError("This workflow does not own the shared build lock")
 
 
 def release(state: Path) -> None:
+    """Release only this workflow's build lock.
+
+    Inputs: shared state directory and the current workflow identity.
+    Returns: None; leaves missing locks and other workflows' locks untouched.
+    """
     path = state / "build.lock"
     if path.exists() and path.read_text() == owner():
         path.unlink()
@@ -83,6 +108,11 @@ def release(state: Path) -> None:
 
 
 def scope() -> dict:
+    """Describe the current branch's validation scope.
+
+    Inputs: CI repository/ref environment values and the configured build name.
+    Returns: repository, ref, and configuration identifiers.
+    """
     return {
         "repository": os.environ["CI_REPOSITORY"],
         "ref": os.environ["CI_REF"],
@@ -91,11 +121,21 @@ def scope() -> dict:
 
 
 def baseline_path(state: Path) -> Path:
+    """Locate the current branch's validated baseline.
+
+    Inputs: shared state directory and the current validation scope.
+    Returns: the deterministic baseline JSON path.
+    """
     key = hashlib.sha256(json.dumps(scope(), sort_keys=True).encode()).hexdigest()
     return state / "baselines" / f"{key}.json"
 
 
 def make_plan(repo: Path, state: Path) -> None:
+    """Persist accumulated checkout changes for later CI stages.
+
+    Inputs: clean repository and shared state directory.
+    Returns: None; writes run.json with the revision, scope, and change plan.
+    """
     revision = planner.checkout_revision(repo)
     baseline = planner.find_baseline(repo, state / "baselines", scope(), revision)
     report = planner.plan(repo, baseline, revision)
@@ -106,6 +146,11 @@ def make_plan(repo: Path, state: Path) -> None:
 
 
 def prepare(repo: Path, state: Path, bootstrap: Path) -> Path:
+    """Create or update the shared wrapper and verify configured layer pins.
+
+    Inputs: layer checkout, locked state directory, and bootstrap BitBake checkout.
+    Returns: the initialized setup directory; setup or provenance errors propagate.
+    """
     assert_owner(state)
     config = json.loads((repo / "configurations/homeassistant.conf.json").read_text())
     config["sources"]["meta-homeassistant"] = {"local": {"path": str(repo)}}
@@ -225,6 +270,11 @@ def prepare(repo: Path, state: Path, bootstrap: Path) -> Path:
 
 
 def build_command(setup: Path, arguments: list[str]) -> list[str]:
+    """Wrap a command in the setup's initialized build environment.
+
+    Inputs: setup directory and command arguments.
+    Returns: Bash argv preserving arguments across init-build-env.
+    """
     # init-build-env may replace the shell's positional arguments.
     return [
         "bash",
@@ -238,6 +288,11 @@ def build_command(setup: Path, arguments: list[str]) -> list[str]:
 
 
 def get_variable(repo: Path, setup: Path, recipe: str, name: str) -> str:
+    """Query one resolved BitBake variable.
+
+    Inputs: layer checkout, setup directory, recipe, and variable name.
+    Returns: the stripped variable value, excluding environment banners.
+    """
     return subprocess.check_output(
         build_command(setup, ["bitbake-getvar", "-r", recipe, "--value", name]),
         cwd=repo,
@@ -252,6 +307,11 @@ def validate(
     *,
     extra_configuration: str = "",
 ) -> None:
+    """Build and require successful runtime validation of one image.
+
+    Inputs: repository, setup, target, and optional BitBake configuration.
+    Returns: None; raises unless a completed successful OEQA summary was recorded.
+    """
     with tempfile.TemporaryDirectory(prefix="ha-ci-image-") as temporary:
         directory = Path(temporary)
         run_testimage_batch(
@@ -268,6 +328,11 @@ def validate(
 
 
 def testimage_status_from_log(target: str, logfile: str) -> str:
+    """Verify the runtime-test summary rather than trusting task exit alone.
+
+    Inputs: image target and its testimage task log.
+    Returns: passed or failed; raises for unreadable or incomplete logs.
+    """
     try:
         output = Path(logfile).read_text(errors="replace")
     except OSError as error:
@@ -288,6 +353,11 @@ def run_testimage_batch(
     keep_going: bool = False,
     extra_configuration: str = "",
 ) -> int:
+    """Build images together and collect independently verified test results.
+
+    Inputs: checkout, setup, targets, empty result directory, and execution policy.
+    Returns: BitBake's exit status; writes a status file for each completed target.
+    """
     configuration = directory / "results.conf"
     configuration.write_text(
         f"HA_CI_PTEST_RESULTS = {json.dumps(str(directory))}\n"
@@ -348,10 +418,20 @@ python ha_ci_ptest_result() {
 
 
 def run_ptest_batch(repo: Path, setup: Path, targets: list[str], directory: Path) -> int:
+    """Run dependency images without stopping at the first failure.
+
+    Inputs: repository, setup, target names, and an empty result directory.
+    Returns: the keep-going BitBake status, with per-target result files.
+    """
     return run_testimage_batch(repo, setup, targets, directory, keep_going=True)
 
 
 def configuration_inputs(repo: Path, setup: Path, directories: tuple[Path, ...]) -> dict:
+    """Read generated build inputs while excluding Git internals.
+
+    Inputs: repository/setup paths and configuration directories to traverse.
+    Returns: setup-relative filenames and contents with checkout paths normalized.
+    """
     inputs = {}
     for directory in directories:
         for path in sorted(directory.rglob("*")):
@@ -363,6 +443,11 @@ def configuration_inputs(repo: Path, setup: Path, directories: tuple[Path, ...])
 
 
 def ptest_environment(repo: Path, setup: Path, state: Path, revision: str) -> dict:
+    """Verify and fingerprint inputs that invalidate every validation result.
+
+    Inputs: repository, prepared setup, shared state, and planned revision.
+    Returns: external layer provenance, global configuration, and runner identity.
+    """
     config = json.loads((state / "configuration.conf.json").read_text())
     resolved = json.loads((setup / "config/sources-fixed-revisions.json").read_text())["sources"]
     layers = {}
@@ -451,6 +536,11 @@ def image_signatures(
     *,
     extra_configuration: str = "",
 ) -> dict[str, str]:
+    """Resolve image test inputs without compiling packages or booting QEMU.
+
+    Inputs: checkout, setup, image targets, and optional BitBake configuration.
+    Returns: target-to-digest mappings including transitive dependency task hashes.
+    """
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="ha-ci-signatures-") as temporary:
         directory = Path(temporary)
@@ -508,6 +598,11 @@ def image_signatures(
 
 
 def ptest_cache_path(state: Path, run_scope: dict, environment_key: str) -> Path:
+    """Locate dependency results shared across branches.
+
+    Inputs: state directory, run scope, and global environment digest.
+    Returns: the repository/configuration-specific ptest cache directory.
+    """
     cache_scope = {key: run_scope[key] for key in ("repository", "configuration")}
     namespace = hashlib.sha256(json.dumps(cache_scope, sort_keys=True).encode()).hexdigest()
     return state / "ptest-cache" / namespace / environment_key
@@ -519,6 +614,11 @@ def image_validation_fingerprint(
     state: Path,
     revision: str,
 ) -> str:
+    """Fingerprint the full image's actual build and runtime-test inputs.
+
+    Inputs: checkout, setup, state, and revision; reuses a matching run's scan.
+    Returns: an environment-and-signature digest, not a whole-checkout digest.
+    """
     environment = ptest_environment(repo, setup, state, revision)
     objects = planner.metadata_objects(repo, revision)
     image_inputs = {
@@ -547,12 +647,22 @@ def image_validation_fingerprint(
 
 
 def image_validation_cache_path(state: Path, run_scope: dict, fingerprint: str) -> Path:
+    """Locate a full-image success entry shared across branches.
+
+    Inputs: state directory, run scope, and image validation digest.
+    Returns: the namespaced cache JSON path.
+    """
     cache_scope = {key: run_scope[key] for key in ("repository", "configuration")}
     namespace = hashlib.sha256(json.dumps(cache_scope, sort_keys=True).encode()).hexdigest()
     return state / "image-validation-cache" / namespace / f"{fingerprint}.json"
 
 
 def reusable_image_validation(path: Path, fingerprint: str) -> dict | None:
+    """Load a verified successful full-image validation.
+
+    Inputs: cache entry path and expected digest.
+    Returns: the matching success or None if absent; invalid entries raise.
+    """
     if not path.exists():
         return None
     if not path.is_file():
@@ -575,6 +685,11 @@ def reusable_image_validation(path: Path, fingerprint: str) -> dict | None:
 
 
 def validate_image(repo: Path, setup: Path, state: Path, report: dict) -> None:
+    """Reuse or perform required full-image build and runtime checks.
+
+    Inputs: repository, setup, state, and mutable run report.
+    Returns: None; records the outcome and caches only verified successes.
+    """
     fingerprint = image_validation_fingerprint(repo, setup, state, report["revision"])
     cache = image_validation_cache_path(state, report["scope"], fingerprint)
     cached = reusable_image_validation(cache, fingerprint)
@@ -617,6 +732,11 @@ def integration_ptest_fingerprint(
     state: Path,
     revision: str,
 ) -> tuple[str, dict]:
+    """Fingerprint the independently advisory component test mode.
+
+    Inputs: repository, prepared setup, state directory, and planned revision.
+    Returns: the integration signature digest and verified environment mapping.
+    """
     environment = ptest_environment(repo, setup, state, revision)
     signatures = image_signatures(
         repo,
@@ -636,12 +756,22 @@ def integration_ptest_fingerprint(
 
 
 def integration_ptest_cache_path(state: Path, run_scope: dict, fingerprint: str) -> Path:
+    """Locate a component-test success entry.
+
+    Inputs: state directory, run scope, and integration validation digest.
+    Returns: the branch-independent cache JSON path.
+    """
     cache_scope = {key: run_scope[key] for key in ("repository", "configuration")}
     namespace = hashlib.sha256(json.dumps(cache_scope, sort_keys=True).encode()).hexdigest()
     return state / "integration-ptest-validation-cache" / namespace / f"{fingerprint}.json"
 
 
 def reusable_integration_ptest(path: Path, fingerprint: str) -> dict | None:
+    """Load a verified successful integration validation.
+
+    Inputs: cache entry path and expected digest.
+    Returns: the matching success or None if absent; invalid entries raise.
+    """
     if not path.exists():
         return None
     if not path.is_file():
@@ -664,6 +794,11 @@ def reusable_integration_ptest(path: Path, fingerprint: str) -> dict | None:
 
 
 def integration_ptests(repo: Path, setup: Path, state: Path, report: dict) -> None:
+    """Run or reuse components without repeating required Core tests.
+
+    Inputs: repository, shared setup/state, and mutable run report.
+    Returns: None; records and caches successes independently of Core validation.
+    """
     fingerprint, environment = integration_ptest_fingerprint(repo, setup, state, report["revision"])
     cache = integration_ptest_cache_path(state, report["scope"], fingerprint)
     cached = reusable_integration_ptest(cache, fingerprint)
@@ -711,6 +846,11 @@ def integration_ptests(repo: Path, setup: Path, state: Path, report: dict) -> No
 
 
 def reusable_ptest_results(cache: Path, environment_key: str, fingerprints: dict[str, str]) -> dict:
+    """Select successful dependency results with matching provenance.
+
+    Inputs: cache directory, environment digest, and recipe-to-digest mapping.
+    Returns: reusable recipe results; failures and missing results are retried.
+    """
     results = {}
     for recipe, fingerprint in fingerprints.items():
         path = cache / f"{fingerprint}.json"
@@ -731,6 +871,11 @@ def reusable_ptest_results(cache: Path, environment_key: str, fingerprints: dict
 
 
 def ptests(repo: Path, setup: Path, state: Path, report: dict) -> None:
+    """Validate only dependency and Core images whose inputs lack a success.
+
+    Inputs: repository, setup, state, and mutable run report.
+    Returns: None; persists per-image outcomes and raises for incomplete failures.
+    """
     enabled = sorted(
         set(
             get_variable(
@@ -817,6 +962,11 @@ def ptests(repo: Path, setup: Path, state: Path, report: dict) -> None:
 
 
 def validation_summary(report: dict) -> str:
+    """Render required and advisory results for workflow artifacts.
+
+    Inputs: the run report, including any partial validation results.
+    Returns: a Markdown summary with failures, reuse counts, and scan timing.
+    """
     results = report.get("results", {})
     image = report.get("image_validation", {})
     image_result = results.get("image", "not run")
@@ -948,6 +1098,11 @@ def validation_summary(report: dict) -> str:
 
 
 def finish(repo: Path, state: Path, report: dict) -> None:
+    """Publish the report and promote only a validated checkout baseline.
+
+    Inputs: repository, locked state, and completed or partial run report.
+    Returns: None; writes report/baseline files or raises if required checks failed.
+    """
     required = ("prepare", "image")
     passed = all(report["results"].get(stage) == "passed" for stage in required)
     print("Required validation stages:", flush=True)
@@ -995,6 +1150,11 @@ def finish(repo: Path, state: Path, report: dict) -> None:
 
 
 def execute(stage: str, repo: Path, state: Path) -> None:
+    """Dispatch an existing CI stage against serialized shared state.
+
+    Inputs: stage name, repository, state directory, and CI environment.
+    Returns: None; persists failure before execution and success after completion.
+    """
     if stage == "acquire":
         acquire(state)
         return
@@ -1041,6 +1201,11 @@ def execute(stage: str, repo: Path, state: Path) -> None:
 
 
 def main() -> None:
+    """Execute the requested CLI stage and expose failures to the workflow.
+
+    Inputs: process argv and CI environment variables.
+    Returns: None; exits with status one after reporting supported stage errors.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "stage",

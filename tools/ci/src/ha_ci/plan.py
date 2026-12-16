@@ -12,16 +12,31 @@ POLICY = 2
 
 
 def git(repo: Path, *args: str) -> str:
+    """Run a checked Git command.
+
+    Inputs: repository directory and Git arguments.
+    Returns: stripped standard output; command failures propagate.
+    """
     return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
 
 
 def checkout_revision(repo: Path) -> str:
+    """Identify a clean tracked checkout.
+
+    Inputs: repository directory.
+    Returns: HEAD's commit ID; raises if tracked files are modified.
+    """
     if git(repo, "status", "--porcelain", "--untracked-files=no", "--ignore-submodules"):
         raise RuntimeError("CI requires a clean tracked Home Assistant checkout")
     return git(repo, "rev-parse", "HEAD")
 
 
 def is_ancestor(repo: Path, older: str, newer: str) -> bool:
+    """Check commit ancestry without hiding Git errors.
+
+    Inputs: repository and older/newer commit IDs.
+    Returns: whether older is an ancestor of newer.
+    """
     result = subprocess.run(
         ["git", "-C", str(repo), "merge-base", "--is-ancestor", older, newer],
         check=False,
@@ -32,6 +47,11 @@ def is_ancestor(repo: Path, older: str, newer: str) -> bool:
 
 
 def find_baseline(repo: Path, directory: Path, scope: dict, revision: str) -> dict | None:
+    """Find a compatible validated ancestor and reject superseded runs.
+
+    Inputs: repository, baseline directory, validation scope, and current revision.
+    Returns: this branch's baseline or the nearest available ancestor, if any.
+    """
     candidates = []
     paths = sorted(directory.glob("*.json")) + sorted((directory / "history").glob("*.json"))
     for path in paths:
@@ -76,10 +96,19 @@ def find_baseline(repo: Path, directory: Path, scope: dict, revision: str) -> di
 
 
 def recipe_name(path: str) -> str:
-    return Path(path).stem.split("_", 1)[0]
+    """Extract a recipe name from a Git metadata path.
+
+    Inputs: a recipe or append path, optionally containing a version suffix.
+    Returns: the unversioned recipe name.
+    """
 
 
 def recipe_changes(repo: Path, revision: str, changed: list[str]) -> list[str]:
+    """Map changed metadata and recipe-local files to recipe names.
+
+    Inputs: repository, current revision, and changed Git paths.
+    Returns: sorted affected recipes, following literal include/require chains.
+    """
     files = git(repo, "ls-tree", "-r", "--name-only", revision).splitlines()
     recipes = [name for name in files if name.endswith((".bb", ".bbappend"))]
     affected = set()
@@ -145,6 +174,11 @@ def recipe_changes(repo: Path, revision: str, changed: list[str]) -> list[str]:
 
 
 def metadata_objects(repo: Path, revision: str) -> dict[str, str]:
+    """Read versioned file identities without opening working-tree files.
+
+    Inputs: repository and revision.
+    Returns: Git paths mapped to file-mode and object-ID pairs.
+    """
     tree = git(repo, "ls-tree", "-r", revision)
     return {
         fields[3]: f"{fields[0]}:{fields[2]}"
@@ -154,6 +188,11 @@ def metadata_objects(repo: Path, revision: str) -> dict[str, str]:
 
 
 def recipe_fingerprints(repo: Path, revision: str, recipes: list[str]) -> dict[str, str]:
+    """Fingerprint each recipe's own checked-in metadata and local files.
+
+    Inputs: repository, revision, and recipe names.
+    Returns: per-recipe SHA-256 digests; BitBake handles transitive dependencies.
+    """
     if not recipes:
         return {}
     objects = metadata_objects(repo, revision)
@@ -185,6 +224,11 @@ def recipe_fingerprints(repo: Path, revision: str, recipes: list[str]) -> dict[s
 
 
 def plan(repo: Path, baseline: dict | None, revision: str) -> dict:
+    """Describe accumulated changes since successful image validation.
+
+    Inputs: repository, optional validated baseline, and current revision.
+    Returns: the change report used by the existing validation stages.
+    """
     changed = []
     if baseline:
         changed = git(

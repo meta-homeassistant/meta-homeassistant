@@ -41,7 +41,11 @@ def try_refresh_current_release(
     runner: CommandRunner,
     log: RunLog,
 ) -> bool:
-    """Refresh the selected layer recipe, or leave staged/new releases to devtool."""
+    """Refresh the selected layer recipe, or leave staged/new releases to devtool.
+
+    Inputs: release, layer/wrapper paths, target, command runner, and run log.
+    Returns: whether the existing release was refreshed; errors stop the workflow.
+    """
     if not (setup_dir / "build/init-build-env").is_file():
         raise RuntimeError(f"Build wrapper {wrapper!r} has no init script")
     selected = _run_in_setup(
@@ -117,7 +121,11 @@ def refresh_integrations(
     runner: CommandRunner,
     log: RunLog,
 ) -> None:
-    """Reconcile existing packages only, without staging or building recipes."""
+    """Reconcile existing packages only, without staging or building recipes.
+
+    Inputs: verified release/source, layer/wrapper paths, target, runner, and log.
+    Returns: None; updates integration metadata and records the refresh inventory.
+    """
     recipe = layer_dir / f"recipes-homeassistant/homeassistant/python3-homeassistant_{release}.bb"
     recipe_text = recipe.read_text(encoding="utf-8")
     revision_match = re.search(r'(?m)^SRCREV\s*=\s*"([0-9a-f]{40})"\s*$', recipe_text)

@@ -73,6 +73,11 @@ def run_upgrade(
     integration_ptest_helper: Path | None = None,
     runner: CommandRunner = _run,
 ) -> int:
+    """Refresh an existing release or run the fail-fast staged upgrade.
+
+    Inputs: release, layer/wrapper paths, target, optional test helpers, and runner.
+    Returns: the workflow exit code; preserves staged work and writes run logs.
+    """
     refresh_log = RunLog(release=release)
     try:
         refreshed = try_refresh_current_release(
@@ -133,6 +138,11 @@ class UpgradeWorkflow:
     runner: CommandRunner = _run
 
     def run(self) -> int:
+        """Execute all upgrade gates and retain actionable failure diagnostics.
+
+        Inputs: this workflow's release, wrapper, helper, and runner settings.
+        Returns: zero on validated completion, one on failure, or 130 on interruption.
+        """
         log = RunLog(release=self.release)
         report_path: Path | None = None
         log_path: Path | None = None
@@ -211,6 +221,11 @@ class UpgradeWorkflow:
         return return_code
 
     def _preflight(self, log: RunLog) -> tuple[str, list[Path]]:
+        """Check the release, local mapping, active layers, and target.
+
+        Inputs: mutable run log and this workflow's configuration.
+        Returns: upstream release commit and active layer paths; blockers raise.
+        """
         blockers: list[str] = []
         print("[phase] Preflight release, mapping, wrapper layers, and target", flush=True)
         _verify_local_source_mapping(self.layer_dir)
@@ -235,6 +250,11 @@ class UpgradeWorkflow:
     def _stage_core(
         self, revision: str, log: RunLog, metadata_changes: list[str]
     ) -> tuple[Path, Path, Path, Path]:
+        """Stage or safely resume Core and redirect its copied metadata.
+
+        Inputs: release commit, mutable run log, and accumulated metadata diff.
+        Returns: source, staged recipe, integration include, and test include paths.
+        """
         workspace_status = _run_logged(
             "Inspect devtool workspace before upgrade",
             "devtool status",
@@ -324,6 +344,11 @@ class UpgradeWorkflow:
         log: RunLog,
         metadata_changes: list[str],
     ) -> tuple[str, list[tuple[str, Path | None]]]:
+        """Reconcile Core/integration metadata and stage insufficient providers.
+
+        Inputs: staged Core paths, release commit, active layers, log, and diff list.
+        Returns: baseline inventory Markdown and staged dependency/owner pairs.
+        """
         source_dir, staged_recipe, integrations_file, tests_file = core
         upstream_integrations, upstream_test_domains, source_errors = read_upstream_integrations(
             source_dir
@@ -386,6 +411,11 @@ class UpgradeWorkflow:
         checked_output_packages: dict[str, str | None] = {}
 
         def output_package_error(recipe: str) -> str | None:
+            """Memoize output-package validation across integration requirements.
+
+            Inputs: recipe name and the enclosing wrapper/log context.
+            Returns: a cached mismatch diagnostic or None for a valid provider.
+            """
             if recipe not in checked_output_packages:
                 checked_output_packages[recipe] = _check_recipe_output_package(
                     recipe, self.setup_dir, self.runner, log
@@ -555,6 +585,11 @@ class UpgradeWorkflow:
         return inventory, staged_dependencies
 
     def _validate(self, staged_dependencies: list[tuple[str, Path | None]], log: RunLog) -> None:
+        """Require dependency, Core, component, and image validation in order.
+
+        Inputs: staged dependency/owner pairs and mutable run log.
+        Returns: None; raises at the first blocking gate, preserving staged work.
+        """
         blockers: list[str] = []
         print("[phase] Build changed dependency recipes", flush=True)
         compilation_results: dict[str, bool] = {}
@@ -712,6 +747,11 @@ class UpgradeWorkflow:
         report_path: Path,
         log: RunLog,
     ) -> int:
+        """Write review artifacts without finishing any devtool workspace.
+
+        Inputs: staged dependencies, inventory, metadata diff, report path, and log.
+        Returns: zero after writing the report and suggested manual finish commands.
+        """
         log.outcomes.append(
             "Required builds and available ptests passed; upgrade is ready for manual review."
         )

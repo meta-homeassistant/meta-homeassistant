@@ -27,6 +27,11 @@ from .constants import (
 
 
 def _requirement_floor(raw_requirement: str) -> tuple[str, str]:
+    """Convert an unconditional Python requirement into a recipe version floor.
+
+    Inputs: an upstream requirement string.
+    Returns: normalized recipe name and strongest lower bound, or an empty bound.
+    """
     try:
         requirement = Requirement(raw_requirement)
     except InvalidRequirement as error:
@@ -53,6 +58,11 @@ def _requirement_floor(raw_requirement: str) -> tuple[str, str]:
 
 
 def _read_test_requirements(source_dir: Path) -> list[str]:
+    """Read direct test requirements without comments or recursive directives.
+
+    Inputs: Core checkout containing requirements_test.txt.
+    Returns: nonempty requirement lines.
+    """
     requirements = []
     for raw_line in (source_dir / "requirements_test.txt").read_text(encoding="utf-8").splitlines():
         line = raw_line.strip()
@@ -67,6 +77,11 @@ def _reconcile_core_recipe(
     source_dir: Path,
     active_recipes: dict[str, str],
 ) -> list[str]:
+    """Reconcile staged Core runtime and ptest requirements against upstream.
+
+    Inputs: staged recipe, Core checkout, and active provider versions.
+    Returns: blockers; updates the recipe only when reconciliation is possible.
+    """
     return CoreRecipeReconciler(source_dir=source_dir, active_recipes=active_recipes).reconcile(
         recipe_path=recipe_path
     )
@@ -78,6 +93,11 @@ def _remove_removed_integrations(
     image_integrations_path: Path,
     upstream_domains: set[str],
 ) -> list[str]:
+    """Remove obsolete integrations from recipe, test, and image metadata.
+
+    Inputs: integration/test/image include paths and upstream domain names.
+    Returns: sorted removed domains; updates all three metadata files.
+    """
     integrations_text = integrations_path.read_text(encoding="utf-8")
     supported, _, _ = parse_layer_metadata(integrations_text, "")
     image_integrations_text = image_integrations_path.read_text(encoding="utf-8")
@@ -103,6 +123,11 @@ def _remove_removed_integrations(
         raise ValueError("Could not locate the INTEGRATIONS package list")
 
     def remove_integration_package(match: re.Match[str]) -> str:
+        """Filter one package-list entry for a removed integration.
+
+        Inputs: a package-entry regex match and the enclosing removed-domain set.
+        Returns: the original entry or an empty replacement.
+        """
         domain = match.group(1).replace("-", "_")
         return "" if domain in removed else match.group(0)
 
@@ -118,6 +143,11 @@ def _remove_removed_integrations(
     )
 
     def is_removed_metadata(match: re.Match[str]) -> bool:
+        """Check whether a dependency stanza belongs to a removed domain.
+
+        Inputs: a metadata regex match and the enclosing removed-domain set.
+        Returns: whether the stanza should be removed.
+        """
         return match.group(1).replace("-", "_") in removed
 
     integrations_text = re.sub(
@@ -161,7 +191,11 @@ def _add_resolvable_integrations(
     output_package_error: Callable[[str], str | None],
     source_errors: dict[str, list[str]] | None = None,
 ) -> tuple[set[str], dict[str, list[str]]]:
-    """Stage new dependency bundles only when their requirements are understood."""
+    """Stage new dependency bundles only when their requirements are understood.
+
+    Inputs: metadata/source paths, domain requirements, provider checks, and errors.
+    Returns: added domains and skipped-domain reasons; writes safe additions.
+    """
     additions: set[str] = set()
     skipped: dict[str, list[str]] = {}
     candidates: dict[str, set[str]] = {}
@@ -266,6 +300,11 @@ def _replace_integration_dependencies(
     supported: set[str],
     active_recipes: dict[str, str],
 ) -> list[str]:
+    """Reconcile per-integration requirements while preserving local dependencies.
+
+    Inputs: integration include, upstream requirements, domains, and active recipes.
+    Returns: sorted blockers; writes replacement stanzas only without blockers.
+    """
     text = integrations_path.read_text(encoding="utf-8")
     _, current_dependencies, _ = parse_layer_metadata(text, "")
     blockers: list[str] = []
@@ -355,7 +394,11 @@ def _replace_integration_dependencies(
 def _reconcile_manifest_integration_dependencies(
     integrations_path: Path, source_dir: Path, supported: set[str]
 ) -> list[str]:
-    """Merge required integration package edges into each integration's RDEPENDS."""
+    """Merge required integration package edges into each integration's RDEPENDS.
+
+    Inputs: integration include, Core source directory, and supported domains.
+    Returns: missing-dependency blockers; writes reconciled edges when valid.
+    """
     begin = "# BEGIN generated manifest integration dependencies"
     end = "# END generated manifest integration dependencies"
     text = integrations_path.read_text(encoding="utf-8")
@@ -440,6 +483,11 @@ def _add_new_regular_tests(
     newly_tested: set[str],
     listed_tests: set[str],
 ) -> None:
+    """Add newly available supported component tests to the regular test list.
+
+    Inputs: test include path, upstream tested domains, and already listed domains.
+    Returns: None; preserves conditional structure and sorts the updated list.
+    """
     additions = sorted(newly_tested - listed_tests)
     if not additions:
         return
@@ -478,6 +526,11 @@ class CoreRecipeReconciler:
     active_recipes: dict[str, str]
 
     def reconcile(self, recipe_path: Path) -> list[str]:
+        """Update Core dependency blocks from verified upstream requirements.
+
+        Inputs: staged Core recipe and this reconciler's source/provider context.
+        Returns: sorted blockers; writes the recipe only if providers are usable.
+        """
         recipe_text = recipe_path.read_text(encoding="utf-8")
         project = tomllib.loads((self.source_dir / "pyproject.toml").read_text(encoding="utf-8"))[
             "project"
@@ -550,6 +603,11 @@ class CoreRecipeReconciler:
             return sorted(set(blockers))
 
         def replace_block(pattern: str, lines: list[tuple[str, str]], label: str) -> None:
+            """Replace a required dependency block in the in-memory recipe.
+
+            Inputs: block regex, package/floor pairs, and diagnostic label.
+            Returns: None; updates recipe_text or raises for a missing block.
+            """
             nonlocal recipe_text
             match = re.search(pattern, recipe_text, re.DOTALL | re.MULTILINE)
             if not match:

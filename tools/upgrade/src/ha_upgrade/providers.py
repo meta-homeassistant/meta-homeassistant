@@ -16,6 +16,11 @@ from .workspace import _discard_pristine_failed_upgrade, _load_upgrade_state, _s
 
 
 def _parse_active_recipe_versions(output: str) -> dict[str, str]:
+    """Parse Python providers from a BitBake recipe catalog.
+
+    Inputs: bitbake -s output.
+    Returns: recipe-to-version mappings without revision suffixes.
+    """
     versions: dict[str, str] = {}
     for line in output.splitlines():
         fields = line.split()
@@ -27,6 +32,11 @@ def _parse_active_recipe_versions(output: str) -> dict[str, str]:
 
 
 def _parse_devtool_workspace_recipes(output: str) -> set[str]:
+    """Identify staged recipes without treating devtool messages as entries.
+
+    Inputs: devtool status output.
+    Returns: the set of workspace recipe names.
+    """
     recipes = set()
     for line in output.splitlines():
         match = re.match(r"^\s*([A-Za-z0-9][A-Za-z0-9_.+-]*):\s+\S", line)
@@ -41,7 +51,18 @@ def _check_recipe_output_package(
     runner: CommandRunner,
     log: RunLog,
 ) -> str | None:
+    """Verify a recipe declares an output package matching its name.
+
+    Inputs: recipe, setup directory, command runner, and run log.
+    Returns: a mismatch diagnostic or None when the package mapping is usable.
+    """
+
     def get_variable(variable: str) -> str:
+        """Read one output-package variable with checked command execution.
+
+        Inputs: BitBake variable name and the enclosing recipe context.
+        Returns: the stripped variable value; query failures raise.
+        """
         command = shlex.join(
             ["bitbake-getvar", "-r", recipe, "--value", "--ignore-undefined", variable]
         )
@@ -66,6 +87,11 @@ def _check_provider_versions(
     supported: set[str],
     active_recipes: dict[str, str],
 ) -> list[str]:
+    """Check that supported integrations have sufficiently new exact providers.
+
+    Inputs: upstream requirements, supported domains, and active recipe versions.
+    Returns: sorted unique provider blockers.
+    """
     blockers = []
     checked: set[tuple[str, str]] = set()
     for domain in sorted(supported & upstream.keys()):
@@ -94,6 +120,11 @@ def _required_recipe_versions(
     supported: set[str],
     core_recipe_path: Path,
 ) -> dict[str, str]:
+    """Combine the strongest dependency floors from Core and integrations.
+
+    Inputs: upstream requirements, supported domains, and staged Core recipe.
+    Returns: recipe-to-minimum-version mappings.
+    """
     required: dict[str, str] = {}
     for domain in supported & upstream.keys():
         for recipe, version in upstream[domain].items():
@@ -113,6 +144,11 @@ def _provider_plan_actions(
     required: dict[str, str],
     active_recipes: dict[str, str],
 ) -> list[str]:
+    """Describe which providers can be reused or need staging.
+
+    Inputs: required and active recipe-version mappings.
+    Returns: deterministic human-readable plan actions.
+    """
     sufficient: list[str] = []
     below_floor: list[str] = []
     unresolved: list[str] = []
@@ -147,6 +183,11 @@ def _provider_plan_actions(
 
 
 def _active_layer_paths(show_layers_output: str) -> list[Path]:
+    """Resolve existing layer directories from BitBake's layer listing.
+
+    Inputs: bitbake-layers show-layers output.
+    Returns: unique absolute paths, longest first for ownership matching.
+    """
     paths = []
     for line in show_layers_output.splitlines():
         fields = line.split()
@@ -165,9 +206,18 @@ def _resolve_provider_srcrev(
     runner: CommandRunner,
     log: RunLog,
 ) -> tuple[str | None, str | None, str | None]:
-    """Return (revision, source branch, blocker) for a Git-sourced provider."""
+    """Resolve a requested Git-backed provider version without guessing revisions.
+
+    Inputs: recipe, requested version, setup directory, command runner, and log.
+    Returns: revision, source branch, and blocker; non-Git recipes need no revision.
+    """
 
     def get_variable(name: str) -> str | None:
+        """Read a provider's source metadata and retain query diagnostics.
+
+        Inputs: BitBake variable name and the enclosing provider context.
+        Returns: the stripped value, or None after a logged command failure.
+        """
         command = f"bitbake-getvar {name} --value --ignore-undefined -r {shlex.quote(recipe)}"
         result = _run_in_setup(setup_dir, command, runner)
         log.record(f"Read {name} for {recipe}", ["bash", "-lc", command], result)
@@ -258,6 +308,11 @@ def _stage_insufficient_providers(
     runner: CommandRunner,
     log: RunLog,
 ) -> tuple[list[tuple[str, Path | None]], list[str]]:
+    """Stage providers that do not yet meet required version floors.
+
+    Inputs: version maps, setup/release, active layers, command runner, and log.
+    Returns: staged recipe/owner pairs and blocking diagnostics.
+    """
     return ProviderStager(
         setup_dir=setup_dir, release=release, layer_paths=layer_paths, runner=runner, log=log
     ).stage(required=required, active_recipes=active_recipes)
@@ -276,6 +331,11 @@ class ProviderStager:
     def stage(
         self, required: dict[str, str], active_recipes: dict[str, str]
     ) -> tuple[list[tuple[str, Path | None]], list[str]]:
+        """Stage or resume dependency upgrades without overwriting user work.
+
+        Inputs: required and currently active recipe-version mappings.
+        Returns: staged recipe/owner pairs and blockers, saving resumable state.
+        """
         staged: list[tuple[str, Path | None]] = []
         newly_staged: list[tuple[str, Path]] = []
         blockers: list[str] = []

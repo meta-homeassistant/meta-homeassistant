@@ -13,6 +13,11 @@ from .constants import CORE_RECIPE_FILES_RELATIVE, CORE_RECIPE_RELATIVE, INTEGRA
 
 
 def resolve_release_commit(release: str, cwd: Path, runner: CommandRunner) -> str:
+    """Resolve an upstream release tag, peeling annotated tags.
+
+    Inputs: release tag, working directory, and Git command runner.
+    Returns: the verified commit ID; raises if no exact tag resolves.
+    """
     refs = _git_output(
         [
             "ls-remote",
@@ -36,11 +41,21 @@ def resolve_release_commit(release: str, cwd: Path, runner: CommandRunner) -> st
 
 
 def _upgrade_state_path(setup_dir: Path, release: str) -> Path:
+    """Locate release-specific resume state without unsafe filename characters.
+
+    Inputs: setup directory and release identifier.
+    Returns: the workspace state JSON path.
+    """
     safe_release = re.sub(r"[^A-Za-z0-9._+-]", "_", release)
     return setup_dir / "build/workspace" / f".ha-upgrade-{safe_release}.json"
 
 
 def _load_upgrade_state(setup_dir: Path, release: str) -> dict[str, object]:
+    """Read and validate a release's saved provider staging state.
+
+    Inputs: setup directory and expected release.
+    Returns: saved state or initial empty staging state when absent.
+    """
     path = _upgrade_state_path(setup_dir, release)
     if not path.is_file():
         return {"release": release, "staged_dependencies": {}}
@@ -56,6 +71,11 @@ def _load_upgrade_state(setup_dir: Path, release: str) -> dict[str, object]:
 
 
 def _save_upgrade_state(setup_dir: Path, release: str, state: dict[str, object]) -> None:
+    """Atomically save resumable provider staging state.
+
+    Inputs: setup directory, release, and JSON-compatible state mapping.
+    Returns: None; replaces the release's state file.
+    """
     path = _upgrade_state_path(setup_dir, release)
     path.parent.mkdir(parents=True, exist_ok=True)
     # Replace atomically so an interrupted write cannot corrupt resume state.
@@ -65,6 +85,11 @@ def _save_upgrade_state(setup_dir: Path, release: str, state: dict[str, object])
 
 
 def _staged_integration_metadata_paths(setup_dir: Path) -> tuple[Path, Path]:
+    """Require devtool's copied runtime and component-test metadata.
+
+    Inputs: setup directory containing a staged Core recipe.
+    Returns: integration and integration-test include paths, in that order.
+    """
     metadata_dir = setup_dir / CORE_RECIPE_RELATIVE / CORE_RECIPE_FILES_RELATIVE
     paths = tuple(metadata_dir / name for name in INTEGRATION_METADATA_FILES)
     missing = [str(path) for path in paths if not path.is_file()]
@@ -76,6 +101,11 @@ def _staged_integration_metadata_paths(setup_dir: Path) -> tuple[Path, Path]:
 
 
 def _redirect_staged_integration_requires(recipe_path: Path) -> str:
+    """Make staged Core requires consume staged rather than original includes.
+
+    Inputs: staged recipe path with one require per integration include.
+    Returns: the original recipe text; writes redirected requires when needed.
+    """
     # BBPATH-based requires would still read the original layer includes rather
     # than devtool's copied files, silently ignoring staged reconciliation.
     recipe_text = recipe_path.read_text(encoding="utf-8")
@@ -100,7 +130,11 @@ def _discard_pristine_failed_upgrade(
     requested: str,
     runner: CommandRunner,
 ) -> str | None:
-    """Discard only a clean, unregistered partial tree at devtool's base tag."""
+    """Discard only a clean, unregistered partial tree at devtool's base tag.
+
+    Inputs: partial source directory, requested version, and command runner.
+    Returns: a preservation diagnostic or None after safely removing the tree.
+    """
     if source_dir.is_symlink():
         return f"Existing source workspace at {source_dir} is a symlink; preserved for review"
     status = runner(
@@ -137,6 +171,11 @@ def _staged_source_matches_release(
     layer_dir: Path,
     runner: CommandRunner,
 ) -> bool:
+    """Verify a clean workspace contains only the release and declared patches.
+
+    Inputs: source tree, release commit, staged recipe, layer, and command runner.
+    Returns: whether reversing declared patches yields the requested release.
+    """
     # devtool HEAD includes applied recipe patches, not just the upstream tag.
     # Reuse only a clean tree that equals the release once the declared
     # patches are reversed. Reverse them together, last patch first, in a
@@ -183,6 +222,11 @@ def _existing_stage_matches(
     layer_dir: Path,
     runner: CommandRunner,
 ) -> bool:
+    """Check that an existing staged recipe is resumable for this release.
+
+    Inputs: source tree, release commit, recipe path, layer, and command runner.
+    Returns: whether both SRCREV and the patched clean source match.
+    """
     if not recipe_path.is_file():
         return False
     recipe_text = recipe_path.read_text(encoding="utf-8")

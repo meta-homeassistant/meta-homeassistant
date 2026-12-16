@@ -20,11 +20,20 @@ INTEGRATION_TESTS_FILE = Path(
 
 
 def _domain_from_package(package_name):
+    """Translate a layer integration package suffix to an upstream domain.
+
+    Inputs: package-name suffix.
+    Returns: the domain with hyphens normalized to underscores.
+    """
     return package_name.replace("-", "_")
 
 
 def parse_requirement(requirement):
-    """Return a Yocto package name and exact version pin from a manifest requirement."""
+    """Parse one exact, unconditional upstream manifest requirement.
+
+    Inputs: requirement string with a single non-wildcard version pin.
+    Returns: normalized Yocto package name and pinned version; invalid pins raise.
+    """
     try:
         parsed = Requirement(requirement)
     except (InvalidRequirement, TypeError) as error:
@@ -50,7 +59,11 @@ def parse_requirement(requirement):
 
 
 def parse_layer_metadata(integrations_text, integration_tests_text):
-    """Read supported domains, per-domain runtime requirements, and test lists."""
+    """Read supported domains, per-domain runtime requirements, and test lists.
+
+    Inputs: integration and integration-test include contents.
+    Returns: supported domains, per-domain dependency mappings, and tested domains.
+    """
     integrations_match = re.search(
         r'^INTEGRATIONS\s*=\s*"\\\n(?P<body>.*?)^"',
         integrations_text,
@@ -99,7 +112,11 @@ def parse_layer_metadata(integrations_text, integration_tests_text):
 
 
 def read_upstream_integrations(source_dir):
-    """Read manifest requirements and test presence from a Home Assistant checkout."""
+    """Read manifest requirements and test presence from a Home Assistant checkout.
+
+    Inputs: Core source directory with components and component tests.
+    Returns: domain requirements, tested domains, and explicit source-data errors.
+    """
     source_dir = Path(source_dir)
     components_dir = source_dir / "homeassistant" / "components"
     tests_dir = source_dir / "tests" / "components"
@@ -151,7 +168,11 @@ def read_upstream_integrations(source_dir):
 
 
 def read_required_integrations(source_dir, domains):
-    """Read hard integration dependencies, excluding optional load ordering."""
+    """Read hard integration dependencies, excluding optional load ordering.
+
+    Inputs: Core source directory and domain names to inspect.
+    Returns: domain-to-required-domain sets and manifest validation errors.
+    """
     required = {}
     errors = []
     for domain in sorted(domains):
@@ -180,7 +201,11 @@ def read_required_integrations(source_dir, domains):
 
 
 def parse_integration_package_dependencies(integrations_text):
-    """Read literal integration package edges from assignments and appends."""
+    """Read literal integration package edges from assignments and appends.
+
+    Inputs: integration include text.
+    Returns: domain-to-required-domain sets represented in package metadata.
+    """
     dependencies = {}
     for match in re.finditer(
         r'(?m)^RDEPENDS:\$\{PN\}-([a-z0-9][a-z0-9-]*)\s*(?:\+=|=)\s*"([^"]*)"',
@@ -195,7 +220,11 @@ def parse_integration_package_dependencies(integrations_text):
 
 
 def find_required_integration_differences(source_dir, supported, integrations_text):
-    """Report unrepresented hard dependencies of supported integrations."""
+    """Report unrepresented hard dependencies of supported integrations.
+
+    Inputs: Core source directory, supported domains, and integration include text.
+    Returns: human-readable dependency findings and manifest errors.
+    """
     required, errors = read_required_integrations(source_dir, supported)
     actual = parse_integration_package_dependencies(integrations_text)
     findings = [
@@ -211,7 +240,11 @@ def find_required_integration_differences(source_dir, supported, integrations_te
 def compare_integrations(
     supported, current_dependencies, listed_test_domains, upstream, upstream_test_domains, errors
 ):
-    """Build a deterministic inventory and dependency review result."""
+    """Build a deterministic inventory and dependency review result.
+
+    Inputs: layer/upstream domain sets, dependency mappings, test sets, and errors.
+    Returns: sorted integration, dependency, test-coverage, and error findings.
+    """
     upstream_domains = set(upstream)
     shared_domains = supported & upstream_domains
     dependency_findings = []
@@ -259,7 +292,11 @@ def compare_integrations(
 
 
 def render_report(release, source_revision, result):
-    """Render a stable Markdown report without mutating layer metadata."""
+    """Render a stable Markdown report without mutating layer metadata.
+
+    Inputs: release label, verified source revision, and comparison results.
+    Returns: the complete inventory Markdown.
+    """
     lines = [
         f"# Home Assistant Integration Inventory: {release}",
         "",
@@ -311,7 +348,11 @@ def render_report(release, source_revision, result):
 
 
 def build_report(layer_dir, source_dir, release, source_revision):
-    """Compare a Core checkout with this layer and return the Markdown report."""
+    """Compare a Core checkout with this layer without changing metadata.
+
+    Inputs: layer/source directories, release label, and verified source revision.
+    Returns: the rendered inventory report including dependency and source errors.
+    """
     layer_dir = Path(layer_dir)
     integrations_text = (layer_dir / INTEGRATIONS_FILE).read_text(encoding="utf-8")
     tests_text = (layer_dir / INTEGRATION_TESTS_FILE).read_text(encoding="utf-8")
@@ -338,6 +379,11 @@ def build_report(layer_dir, source_dir, release, source_revision):
 
 
 def main(argv=None):
+    """Write an inventory report through the existing command-line interface.
+
+    Inputs: optional argument list, otherwise process argv.
+    Returns: zero after writing the report or one after reporting an I/O/data error.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--release", required=True, help="Home Assistant release tag or identifier")
     parser.add_argument(
