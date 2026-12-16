@@ -73,7 +73,7 @@ jobs:
         shell: bash
         run: uv run --locked ha-ci-validate prepare --state-root "$CI_STATE_ROOT"
 
-      - name: Build and test changed dependency ptest images
+      - name: Test dependencies and Home Assistant (Core required, components advisory)
         id: ptests
         shell: bash
         run: uv run --locked ha-ci-validate ptests --state-root "$CI_STATE_ROOT"
@@ -83,13 +83,6 @@ jobs:
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         shell: bash
         run: uv run --locked ha-ci-validate image --state-root "$CI_STATE_ROOT"
-
-      - name: Build and test Home Assistant component integration ptests
-        id: integration-ptests
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
-        continue-on-error: true
-        shell: bash
-        run: uv run --locked ha-ci-validate integration-ptests --state-root "$CI_STATE_ROOT"
 
       - name: Record required validation result
         if: ${{ always() && steps.plan.outcome == 'success' }}

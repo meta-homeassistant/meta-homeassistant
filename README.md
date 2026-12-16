@@ -65,11 +65,13 @@ Choose the task set for the checkout that owns the build:
 - Checks: `uv run pytest`, `uv run ruff check`, `uv run ruff format --check`, and `uv run pyright`.
 
 Automated validation reuses and updates its persistent wrapper from the current
-configuration (creating it on the first run), runs selected dependency ptests,
-and builds and tests the full image. BitBake signatures select dependency ptests
-affected by recipe changes, including transitive dependencies; external layer
-updates invalidate all results. Matching successful dependency ptests and
-full-image validations may be reused. See the
+configuration (creating it on the first run). BitBake signatures select affected
+dependency ptests and full-image runtime checks, including transitive recipe
+dependencies, instead of treating every checkout change as an image change.
+Global configuration or external layer changes invalidate all results. Core
+ptests are required; component integration ptests are advisory. Both suites run
+once in the same QEMU session using one integration-enabled image. Only matching
+successful validations are reused. See the
 [testing guide](docs/testing.md#automated-validation) for an overview.
 
 - `scripts/` contains metadata linting; `tests/image/` contains QEMU helpers, and `tests/unit/` contains shared helper tests. See [testing](docs/testing.md).

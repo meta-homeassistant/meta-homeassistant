@@ -17,7 +17,8 @@ DEPENDS += "python3-orjson-native"
 
 SRC_URI = "git://github.com/home-assistant/core.git;protocol=https;branch=master \
            file://homeassistant.service \
-           file://run-ptest-sample \
+           file://run-ptest-core \
+           file://ptest-common.sh \
            file://0001-Relax-setuptools.patch \
            file://0002-skip-unsupported-installation-method-test.patch \
            file://0003-repair-test_set_scan_interval_via_config.patch \
@@ -190,7 +191,7 @@ do_install_ptest() {
     # pyproject.toml puts packages/pylint-home-assistant on pythonpath
     install_ptest_tree ${S}/packages/pylint-home-assistant ${D}${PTEST_PATH}/packages/pylint-home-assistant
     # Upstream installs the test helpers and hassfest as editable packages.
-    # Ship them next to the tests instead; run-ptest loads the pytest plugin
+    # Ship them next to the tests instead; the runners load the pytest plugin
     # with -p, as its pytest11 entry point only exists for an installed
     # distribution.
     install_ptest_tree ${S}/packages/pytest-homeassistant/pytest_homeassistant ${D}${PTEST_PATH}/pytest_homeassistant
@@ -199,7 +200,10 @@ do_install_ptest() {
     # IDs, which then no longer match the names in the snapshot files.
     sed -i '/^\[tool\.pytest\.ini_options\]/a parametrize_long_str_id_strategy = "legacy"' \
         ${D}${PTEST_PATH}/pyproject.toml
-    # Run the tests with the interpreter of the service's venv, as
-    # homeassistant.__main__ refuses to start outside one.
-    sed -i -e 's,@HOMEASSISTANT_VENV@,${HOMEASSISTANT_VENV},g' ${D}${PTEST_PATH}/run-ptest
+    install -m 0755 ${UNPACKDIR}/run-ptest-core ${D}${PTEST_PATH}/run-ptest-core
+    install -m 0644 ${UNPACKDIR}/ptest-common.sh ${D}${PTEST_PATH}/ptest-common.sh
+    if ${@bb.utils.contains('PACKAGECONFIG', 'integration-tests', 'true', 'false', d)}; then
+        install -m 0755 ${UNPACKDIR}/run-ptest-integrations ${D}${PTEST_PATH}/run-ptest-integrations
+    fi
+    sed -i -e 's,@HOMEASSISTANT_VENV@,${HOMEASSISTANT_VENV},g' ${D}${PTEST_PATH}/ptest-common.sh
 }

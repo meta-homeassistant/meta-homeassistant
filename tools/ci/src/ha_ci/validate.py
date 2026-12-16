@@ -17,13 +17,21 @@ from . import plan as planner
 
 CONFIGURATION = "homeassistant-x86"
 TARGET = "core-image-homeassistant-full"
-PTEST_VALIDATION_CACHE_VERSION = 3
-IMAGE_VALIDATION_CACHE_VERSION = 2
-INTEGRATION_PTEST_VALIDATION_CACHE_VERSION = 1
+PTEST_VALIDATION_CACHE_VERSION = 5
+IMAGE_VALIDATION_CACHE_VERSION = 3
 TEST_FRAGMENTS = ("homeassistant/enable-testing-base",)
-INTEGRATION_PTEST_TARGET = "meta-homeassistant-image-ptest-python3-homeassistant"
-INTEGRATION_PTEST_CONFIGURATION = (
+HOMEASSISTANT_PTEST_TARGET = "meta-homeassistant-image-ptest-python3-homeassistant"
+HOMEASSISTANT_PTEST_CONFIGURATION = (
     'PACKAGECONFIG:append:pn-python3-homeassistant = " integration-tests"\n'
+    f'TEST_SUITES:remove:pn-{HOMEASSISTANT_PTEST_TARGET} = "ptest"\n'
+    f"TEST_SUITES:append:pn-{HOMEASSISTANT_PTEST_TARGET} = "
+    '" homeassistant.HomeAssistantPtest.test_suites"\n'
+    f'TESTIMAGE_UPDATE_VARS:append:pn-{HOMEASSISTANT_PTEST_TARGET} = " TEST_LOG_DIR"\n'
+    "do_testimage[file-checksums] += "
+    "\"${@bb.utils.which(d.getVar('BBPATH'), "
+    "'lib/oeqa/runtime/cases/homeassistant.py') + ':True' "
+    f"if d.getVar('PN') == '{HOMEASSISTANT_PTEST_TARGET}' else ''"
+    '}"\n'
 )
 
 
@@ -171,6 +179,7 @@ def prepare(repo: Path, state: Path, bootstrap: Path) -> Path:
         'INHERIT += "rm_work"\n'
         'INHERIT:remove = "create-spdx"\n'
         'TEST_LOG_DIR = "${TOPDIR}/ci-test-logs/${PN}"\n'
+        f"{HOMEASSISTANT_PTEST_CONFIGURATION}"
     )
     setup = top / CONFIGURATION
     pinned_layers = {
@@ -304,12 +313,10 @@ def validate(
     repo: Path,
     setup: Path,
     target: str,
-    *,
-    extra_configuration: str = "",
 ) -> None:
     """Build and require successful runtime validation of one image.
 
-    Inputs: repository, setup, target, and optional BitBake configuration.
+    Inputs: repository, setup, and target.
     Returns: None; raises unless a completed successful OEQA summary was recorded.
     """
     with tempfile.TemporaryDirectory(prefix="ha-ci-image-") as temporary:
@@ -319,7 +326,6 @@ def validate(
             setup,
             [target],
             directory,
-            extra_configuration=extra_configuration,
         )
         result = directory / target
         status = result.read_text() if result.is_file() else "pending"
@@ -351,7 +357,6 @@ def run_testimage_batch(
     directory: Path,
     *,
     keep_going: bool = False,
-    extra_configuration: str = "",
 ) -> int:
     """Build images together and collect independently verified test results.
 
@@ -363,21 +368,31 @@ def run_testimage_batch(
         f"HA_CI_PTEST_RESULTS = {json.dumps(str(directory))}\n"
         f"BBPATH:prepend = {json.dumps(str(directory) + ':')}\n"
         'INHERIT += "ha-ci-ptest-results"\n'
-        f"{extra_configuration}"
     )
     classes = directory / "classes"
     classes.mkdir()
     (classes / "ha-ci-ptest-results.bbclass").write_text("""
 addhandler ha_ci_ptest_result
-ha_ci_ptest_result[eventmask] = "bb.build.TaskSucceeded bb.build.TaskFailed bb.build.TaskFailedSilent"
+ha_ci_ptest_result[eventmask] = "bb.build.TaskStarted bb.build.TaskSucceeded bb.build.TaskFailed bb.build.TaskFailedSilent"
 python ha_ci_ptest_result() {
+    '''Write event status/log JSON; inputs: BitBake event/data; output: None.'''
     import json
+    import shutil
     from pathlib import Path
 
     if e.task != "do_testimage":
         return
+    suites = Path(d.getVar("TEST_LOG_DIR")) / "homeassistant-suites.json"
+    homeassistant = e.pn == "meta-homeassistant-image-ptest-python3-homeassistant"
+    if isinstance(e, bb.build.TaskStarted):
+        if homeassistant:
+            suites.unlink(missing_ok=True)
+        return
+    directory = Path(d.getVar("HA_CI_PTEST_RESULTS"))
+    if homeassistant and suites.is_file():
+        shutil.copyfile(suites, directory / (e.pn + ".suites.json"))
     status = "passed" if isinstance(e, bb.build.TaskSucceeded) else "failed"
-    path = Path(d.getVar("HA_CI_PTEST_RESULTS")) / (e.pn + "." + status + ".json")
+    path = directory / (e.pn + "." + status + ".json")
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps({"status": status, "logfile": e.logfile}))
     temporary.replace(path)
@@ -436,7 +451,7 @@ def configuration_inputs(repo: Path, setup: Path, directories: tuple[Path, ...])
     for directory in directories:
         for path in sorted(directory.rglob("*")):
             if path.is_file() and ".git" not in path.relative_to(directory).parts:
-                inputs[str(path.relative_to(setup))] = (
+                inputs[path.relative_to(setup).as_posix()] = (
                     path.read_text().replace(str(setup), "${SETUP}").replace(str(repo), "${REPO}")
                 )
     return inputs
@@ -481,25 +496,7 @@ def ptest_environment(repo: Path, setup: Path, state: Path, revision: str) -> di
     shared = {
         name: blob
         for name, blob in objects.items()
-        if name != "conf/include/ptest-packagelists-meta-homeassistant.inc"
-        and (
-            name.startswith(
-                (
-                    "conf/",
-                    "classes/",
-                    "classes-recipe/",
-                    "classes-global/",
-                    "lib/",
-                    "tests/image/",
-                    "tools/ci/",
-                )
-            )
-            or name in ("pyproject.toml", "uv.lock")
-            or (
-                not any(part.startswith("recipes-") for part in Path(name).parts)
-                and (name.startswith("dynamic-layers/") or name.endswith((".inc", ".bbclass")))
-            )
-        )
+        if name == "configurations/homeassistant.conf.json" or name.endswith(".conf")
     }
     for name in ("local.conf", "bblayers.conf"):
         path = setup / "build/conf" / name
@@ -533,12 +530,10 @@ def image_signatures(
     repo: Path,
     setup: Path,
     targets: list[str],
-    *,
-    extra_configuration: str = "",
 ) -> dict[str, str]:
     """Resolve image test inputs without compiling packages or booting QEMU.
 
-    Inputs: checkout, setup, image targets, and optional BitBake configuration.
+    Inputs: checkout, setup, and image targets.
     Returns: target-to-digest mappings including transitive dependency task hashes.
     """
     started = time.monotonic()
@@ -550,7 +545,6 @@ def image_signatures(
             'INHERIT += "ha_ci_signatures"\n'
             f"HA_CI_SIGNATURE_TARGETS = {json.dumps(' '.join(targets))}\n"
             f"HA_CI_SIGNATURE_OUTPUT = {json.dumps(str(output))}\n"
-            f"{extra_configuration}"
         )
         subprocess.run(
             build_command(
@@ -620,28 +614,25 @@ def image_validation_fingerprint(
     Returns: an environment-and-signature digest, not a whole-checkout digest.
     """
     environment = ptest_environment(repo, setup, state, revision)
-    objects = planner.metadata_objects(repo, revision)
-    image_inputs = {
-        name: blob
-        for name, blob in objects.items()
-        if name != "README.md" and not name.startswith("docs/")
-    }
-    generated_config = configuration_inputs(
-        repo,
-        setup,
-        (setup / "build/conf", setup / "config"),
-    )
+    environment_key = hashlib.sha256(json.dumps(environment, sort_keys=True).encode()).hexdigest()
+    report_path = state / "run.json"
+    report = json.loads(report_path.read_text()) if report_path.is_file() else {}
+    signature = None
+    if (
+        report.get("revision") == revision
+        and report.get("scope") == scope()
+        and report.get("ptest_environment") == environment_key
+    ):
+        signature = report.get("image_signatures", {}).get(TARGET)
+    if signature is None:
+        signature = image_signatures(repo, setup, [TARGET])[TARGET]
+        if ptest_environment(repo, setup, state, revision) != environment:
+            raise RuntimeError("Build environment changed during signature calculation")
     inputs = {
         "version": IMAGE_VALIDATION_CACHE_VERSION,
         "target": TARGET,
         "environment": environment,
-        "homeassistant_inputs": image_inputs,
-        "generated_config": generated_config,
-        "host": {
-            "system": platform.system(),
-            "release": platform.release(),
-            "machine": platform.machine(),
-        },
+        "signature": signature,
     }
     return hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
 
@@ -726,125 +717,6 @@ def validate_image(repo: Path, setup: Path, state: Path, report: dict) -> None:
     report["image_validation"] = {"fingerprint": fingerprint, "status": "built"}
 
 
-def integration_ptest_fingerprint(
-    repo: Path,
-    setup: Path,
-    state: Path,
-    revision: str,
-) -> tuple[str, dict]:
-    """Fingerprint the independently advisory component test mode.
-
-    Inputs: repository, prepared setup, state directory, and planned revision.
-    Returns: the integration signature digest and verified environment mapping.
-    """
-    environment = ptest_environment(repo, setup, state, revision)
-    signatures = image_signatures(
-        repo,
-        setup,
-        [INTEGRATION_PTEST_TARGET],
-        extra_configuration=INTEGRATION_PTEST_CONFIGURATION,
-    )
-    if ptest_environment(repo, setup, state, revision) != environment:
-        raise RuntimeError("Build environment changed during signature calculation")
-    fingerprint = hashlib.sha256(
-        json.dumps(
-            [environment, signatures[INTEGRATION_PTEST_TARGET]],
-            sort_keys=True,
-        ).encode()
-    ).hexdigest()
-    return fingerprint, environment
-
-
-def integration_ptest_cache_path(state: Path, run_scope: dict, fingerprint: str) -> Path:
-    """Locate a component-test success entry.
-
-    Inputs: state directory, run scope, and integration validation digest.
-    Returns: the branch-independent cache JSON path.
-    """
-    cache_scope = {key: run_scope[key] for key in ("repository", "configuration")}
-    namespace = hashlib.sha256(json.dumps(cache_scope, sort_keys=True).encode()).hexdigest()
-    return state / "integration-ptest-validation-cache" / namespace / f"{fingerprint}.json"
-
-
-def reusable_integration_ptest(path: Path, fingerprint: str) -> dict | None:
-    """Load a verified successful integration validation.
-
-    Inputs: cache entry path and expected digest.
-    Returns: the matching success or None if absent; invalid entries raise.
-    """
-    if not path.exists():
-        return None
-    if not path.is_file():
-        raise RuntimeError(f"Invalid component integration ptest cache entry: {path}")
-    try:
-        result = json.loads(path.read_text())
-    except (OSError, json.JSONDecodeError) as error:
-        raise RuntimeError(
-            f"Cannot read component integration ptest cache entry {path}: {error}"
-        ) from error
-    if (
-        not isinstance(result, dict)
-        or result.get("version") != INTEGRATION_PTEST_VALIDATION_CACHE_VERSION
-        or result.get("target") != INTEGRATION_PTEST_TARGET
-        or result.get("fingerprint") != fingerprint
-        or result.get("status") != "passed"
-    ):
-        raise RuntimeError(f"Invalid component integration ptest cache entry: {path}")
-    return result
-
-
-def integration_ptests(repo: Path, setup: Path, state: Path, report: dict) -> None:
-    """Run or reuse components without repeating required Core tests.
-
-    Inputs: repository, shared setup/state, and mutable run report.
-    Returns: None; records and caches successes independently of Core validation.
-    """
-    fingerprint, environment = integration_ptest_fingerprint(repo, setup, state, report["revision"])
-    cache = integration_ptest_cache_path(state, report["scope"], fingerprint)
-    cached = reusable_integration_ptest(cache, fingerprint)
-    if cached:
-        report["integration_ptest_validation"] = {
-            "fingerprint": fingerprint,
-            "status": "reused",
-            "validated_revision": cached["revision"],
-        }
-        print(
-            f"Reusing successful component integration ptest from {cached['revision']}",
-            flush=True,
-        )
-        return
-
-    report["integration_ptest_validation"] = {
-        "fingerprint": fingerprint,
-        "status": "running",
-    }
-    write_json(state / "run.json", report)
-    validate(
-        repo,
-        setup,
-        INTEGRATION_PTEST_TARGET,
-        extra_configuration=INTEGRATION_PTEST_CONFIGURATION,
-    )
-    if ptest_environment(repo, setup, state, report["revision"]) != environment:
-        raise RuntimeError(
-            "Build environment changed during component integration ptests; result not cached"
-        )
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    write_json(
-        cache,
-        {
-            "version": INTEGRATION_PTEST_VALIDATION_CACHE_VERSION,
-            "target": INTEGRATION_PTEST_TARGET,
-            "fingerprint": fingerprint,
-            "status": "passed",
-            "revision": report["revision"],
-            "run": json.loads(owner()),
-            "ref": report["scope"]["ref"],
-        },
-    )
-    report["integration_ptest_validation"] = {"fingerprint": fingerprint, "status": "built"}
-
-
 def reusable_ptest_results(cache: Path, environment_key: str, fingerprints: dict[str, str]) -> dict:
     """Select successful dependency results with matching provenance.
 
@@ -865,7 +737,10 @@ def reusable_ptest_results(cache: Path, environment_key: str, fingerprints: dict
             raise RuntimeError(f"Invalid cached ptest result for {recipe}")
         if result.get("environment") != environment_key or result.get("fingerprint") != fingerprint:
             raise RuntimeError(f"Cached ptest provenance does not match its key for {recipe}")
-        if result["status"] == "passed":
+        if result["status"] == "passed" and (
+            recipe != "python3-homeassistant"
+            or result.get("integrations", {}).get("status") == "passed"
+        ):
             results[recipe] = result
     return results
 
@@ -942,6 +817,42 @@ def ptests(repo: Path, setup: Path, state: Path, report: dict) -> None:
                 status = result.read_text() if result.is_file() else "pending"
                 if status not in ("passed", "failed", "pending"):
                     raise RuntimeError(f"Invalid ptest task result for {target}: {status!r}")
+                if target == HOMEASSISTANT_PTEST_TARGET:
+                    suites_path = directory / f"{target}.suites.json"
+                    suites = {}
+                    if suites_path.is_file():
+                        try:
+                            suites = json.loads(suites_path.read_text())
+                        except json.JSONDecodeError as error:
+                            raise RuntimeError(
+                                f"Invalid Home Assistant suite results in {suites_path}: {error}"
+                            ) from error
+                        if not isinstance(suites, dict) or any(
+                            suite not in ("core", "integrations") or type(code) is not int
+                            for suite, code in suites.items()
+                        ):
+                            raise RuntimeError(
+                                f"Invalid Home Assistant suite exit statuses in {suites_path}"
+                            )
+                    suite_statuses = {
+                        suite: (
+                            "pending"
+                            if suite not in suites
+                            else "passed"
+                            if suites[suite] == 0
+                            else "failed"
+                        )
+                        for suite in ("core", "integrations")
+                    }
+                    for suite, suite_status in suite_statuses.items():
+                        print(f"Home Assistant {suite} ptests: {suite_status}", flush=True)
+                    results[recipe]["integrations"] = {
+                        "status": suite_statuses["integrations"],
+                    }
+                    if "integrations" in suites:
+                        results[recipe]["integrations"]["exitcode"] = suites["integrations"]
+                    if status == "passed":
+                        status = suite_statuses["core"]
                 results[recipe]["status"] = status
                 if status in ("passed", "failed"):
                     write_json(cache / f"{fingerprints[recipe]}.json", results[recipe])
@@ -1011,14 +922,20 @@ def validation_summary(report: dict) -> str:
         "|---|---|",
         f"| Preparation | {results.get('prepare', 'not run').upper()} |",
         (f"| `core-image-homeassistant-full` image and runtime tests | {image_status} |"),
+        "| Required Home Assistant Core ptests | "
+        f"{ptest_results.get('python3-homeassistant', {}).get('status', 'not run').upper()} |",
         (f"| Dependency ptests (`meta-homeassistant-image-ptest-*`) | {ptest_status} |"),
     ]
-    integration_result = results.get("integration-ptests", "not run").upper()
-    integration = report.get("integration_ptest_validation", {})
+    integration = ptest_results.get("python3-homeassistant", {}).get("integrations", {})
+    integration_result = integration.get("status", "not run").upper()
     if integration_result == "PASSED":
-        integration_result = f"**PASSED** ({integration.get('status', 'validated')})"
+        reused = "python3-homeassistant" in report.get("reused_ptests", [])
+        detail = "reused with Core" if reused else "same QEMU session as Core"
+        integration_result = f"**PASSED** ({detail})"
     elif integration_result == "FAILED":
         integration_result = "**FAILED**"
+    elif integration_result == "PENDING":
+        integration_result = "**INCOMPLETE**"
     else:
         integration_result = "**NOT RUN**"
     lines.extend(
@@ -1031,14 +948,6 @@ def validation_summary(report: dict) -> str:
             f"| Home Assistant component integration ptests | {integration_result} |",
         ]
     )
-    if integration.get("validated_revision"):
-        lines.extend(
-            [
-                f"Component integration ptest validation reused from "
-                f"`{integration['validated_revision']}`.",
-                "",
-            ]
-        )
     lines.append("")
     if failed_ptests:
         lines.extend(
@@ -1129,6 +1038,8 @@ def finish(repo: Path, state: Path, report: dict) -> None:
     )
     if not passed:
         raise RuntimeError("Required image validation did not pass; image baseline unchanged")
+    if results.get("python3-homeassistant", {}).get("status") != "passed":
+        raise RuntimeError("Required Core ptests did not pass; image baseline unchanged")
     if planner.checkout_revision(repo) != report["revision"]:
         raise RuntimeError("Checkout changed during validation; baselines unchanged")
     path = baseline_path(state)
@@ -1194,8 +1105,6 @@ def execute(stage: str, repo: Path, state: Path) -> None:
         ptests(repo, setup, state, report)
     elif stage == "image":
         validate_image(repo, setup, state, report)
-    elif stage == "integration-ptests":
-        integration_ptests(repo, setup, state, report)
     report["results"][stage] = "passed"
     write_json(state / "run.json", report)
 
@@ -1215,7 +1124,6 @@ def main() -> None:
             "prepare",
             "ptests",
             "image",
-            "integration-ptests",
             "finish",
             "release",
         ),

@@ -103,11 +103,16 @@ Automated CI validation has these outcomes:
 
 1. Offline unit tests run, layer metadata is linted, and dependency ptests are
    planned. Lint findings are advisory and do not block image validation.
-2. Dependency ptest images are built and tested. These checks are advisory:
-   dependency failures do not block a pull request by themselves.
-3. Component integration ptests run in the dedicated
+2. Changed dependency ptest images are built and tested. Dependency results are
+   reported individually; the dependency-stage command fails on failed or
+   incomplete required tests.
+3. Home Assistant Core and component integration ptests run together in the
    `meta-homeassistant-image-ptest-python3-homeassistant` image with the
-   `integration-tests` package configuration enabled. This check is advisory.
+   `integration-tests` package configuration enabled. There is one image build
+   and one QEMU boot for both suites: Core runs once, then components run once,
+   even if Core fails. Each suite's exit status is recorded separately.
+   Core is required and its failure prevents baseline promotion. Components
+   are advisory: their failure is reported but does not fail required validation.
 4. `core-image-homeassistant-full` is built and boot-tested in QEMU. This
    image validation is required. A successful build alone is not enough; CI
    requires the runtime-test task and a successful OEQA summary.
@@ -128,9 +133,9 @@ validation report include the signature-scan duration and reused/selected counts
 - Any external layer revision change, including BitBake, invalidates all results.
   Floating revisions such as `master` can therefore invalidate results even
   when the Home Assistant commit only changes a recipe.
-- Shared Home Assistant configuration, classes, test infrastructure, CI policy,
-  generated build configuration, or runner OS/kernel/architecture changes also
-  invalidate dependency results.
+- Changes to `configurations/homeassistant.conf.json` or any tracked layer
+  `.conf` file invalidate all results. Generated build configuration and runner
+  OS/kernel/architecture changes also invalidate results.
 - Ptest package-list changes do not invalidate all dependency results: newly
   enabled ptests run, removed ptests are omitted, and existing images are
   checked against their individual signatures.
@@ -138,11 +143,22 @@ validation report include the signature-scan duration and reused/selected counts
   dependency signatures. A changed dependency invalidates consuming ptest
   images, not unrelated images. Recipe-local Git fingerprints additionally
   track the tested recipe's checked-in files and permissions.
-- Full-image validation retains a fingerprint of all non-documentation layer
-  inputs, so recipe changes invalidate `core-image-homeassistant-full` even if
-  no dependency ptest image uses that recipe.
+- Full-image validation uses its own signature from that same scan. A recipe
+  change invalidates the full image only when it affects the image's resolved
+  build or runtime-test inputs. Unused recipes, documentation, workflow labels,
+  offline tests, and tooling docstrings do not force a full-image validation.
+- Shared `.inc` files, classes, and runtime-test metadata are resolved through
+  BitBake rather than invalidating every result by their location. An include
+  or dependency change therefore propagates only to consuming images.
+- CI implementation files are not global build inputs. When changing cache or
+  validation semantics, bump the corresponding validation cache version in
+  `tools/ci/src/ha_ci/validate.py`; normal refactoring and docstrings do not
+  require a policy change. The custom Core/component OEQA case is explicitly
+  included in the Home Assistant ptest image's test-input checksums.
 - Only successful, matching results are reused. Failed or missing results are
-  retried. Dependencies must be declared correctly in BitBake metadata.
+  retried. Core and component outcomes share one cache entry; if either suite
+  fails or is incomplete, both run again in one guest session on the next
+  validation. Dependencies must be declared correctly in BitBake metadata.
 
 The test fingerprint combines `do_testimage`'s input/base hash and file checksums
 with its direct dependencies' task hashes, including `do_image_complete`.
@@ -153,8 +169,8 @@ The normal build/test invocation still runs `do_testimage` for selected images.
 The signature-export class is only inherited for the signature scan.
 
 The signature scan is performed on cold caches too, to seed dependency-aware
-results for subsequent runs. The cache policy version changes once when this
-scheme is introduced; older result entries are retained but are not reused.
+results for subsequent runs. The cache policy version changes when validation semantics change; older
+result entries are retained but are not reused.
 This result cache does not delete or disable BitBake's downloads or sstate cache.
 
 Run the offline Python unit suite from the layer root with:
@@ -251,6 +267,23 @@ lists and can take substantially longer. Start with one dependency target
 when diagnosing a failure.
 
 ## Run Home Assistant Core's ptest
+
+The installed ptest directory exposes these entrypoints:
+
+| Entrypoint | Behavior |
+|---|---|
+| `run-ptest` | Runs Core, then component tests when `integration-tests` is enabled. A Core failure stops execution, as before. |
+| `run-ptest-core` | Runs only Core tests. |
+| `run-ptest-integrations` | Runs only the selected component tests; installed when `integration-tests` is enabled. |
+
+Each runner returns a nonzero status if its selected tests fail. They share the
+same pytest bootstrap and service virtual environment. For example, in a guest
+with the ptest package installed:
+
+```sh
+/usr/lib/python3-homeassistant/ptest/run-ptest-core
+/usr/lib/python3-homeassistant/ptest/run-ptest-integrations
+```
 
 The **Test Plain Pytest Tests** task selects
 `meta-homeassistant-image-ptest-<package>` from the package prompt. This works

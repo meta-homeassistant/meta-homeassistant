@@ -6,7 +6,7 @@ import json
 import posixpath
 import re
 import subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 POLICY = 2
 
@@ -101,6 +101,7 @@ def recipe_name(path: str) -> str:
     Inputs: a recipe or append path, optionally containing a version suffix.
     Returns: the unversioned recipe name.
     """
+    return PurePosixPath(path).stem.split("_", 1)[0]
 
 
 def recipe_changes(repo: Path, revision: str, changed: list[str]) -> list[str]:
@@ -114,11 +115,11 @@ def recipe_changes(repo: Path, revision: str, changed: list[str]) -> list[str]:
     affected = set()
     changed_set = set(changed)
     for name in changed:
-        path = Path(name)
+        path = PurePosixPath(name)
         if path.suffix in (".bb", ".bbappend"):
             affected.add(recipe_name(name))
         for recipe in recipes:
-            candidate = Path(recipe)
+            candidate = PurePosixPath(recipe)
             # Recipe-local patches, runners, files/, and named .inc files.
             if candidate.parent in path.parents and (
                 path.relative_to(candidate.parent).parts[0] in (recipe_name(recipe), "files")
@@ -156,8 +157,17 @@ def recipe_changes(repo: Path, revision: str, changed: list[str]) -> list[str]:
             match = re.match(r"\s*(?:require|include)\s+([^\s#]+)", text)
             if match:
                 include = match.group(1)
+                parent = str(PurePosixPath(name).parent)
                 includes.append(
-                    (name, include, posixpath.normpath(str(Path(name).parent / include)))
+                    (
+                        name,
+                        include,
+                        posixpath.normpath(
+                            include.replace("${THISDIR}", parent)
+                            if "${THISDIR}" in include
+                            else posixpath.join(parent, include)
+                        ),
+                    )
                 )
     while True:
         added = set()
@@ -196,21 +206,21 @@ def recipe_fingerprints(repo: Path, revision: str, recipes: list[str]) -> dict[s
     if not recipes:
         return {}
     objects = metadata_objects(repo, revision)
-    recipe_paths = [Path(name) for name in objects if name.endswith((".bb", ".bbappend"))]
+    recipe_paths = [PurePosixPath(name) for name in objects if name.endswith((".bb", ".bbappend"))]
     inputs = {}
     for recipe in recipes:
         paths = [path for path in recipe_paths if recipe_name(str(path)) == recipe]
         inputs[recipe] = {
             name: blob
             for name, blob in objects.items()
-            if Path(name) in paths
+            if PurePosixPath(name) in paths
             or any(
-                path.parent in Path(name).parents
+                path.parent in PurePosixPath(name).parents
                 and (
-                    Path(name).relative_to(path.parent).parts[0] in (recipe, "files")
-                    or Path(name).name == f"{recipe}.inc"
-                    or Path(name).name.startswith(f"{recipe}-")
-                    and Path(name).suffix == ".inc"
+                    PurePosixPath(name).relative_to(path.parent).parts[0] in (recipe, "files")
+                    or PurePosixPath(name).name == f"{recipe}.inc"
+                    or PurePosixPath(name).name.startswith(f"{recipe}-")
+                    and PurePosixPath(name).suffix == ".inc"
                 )
                 for path in paths
             )
@@ -243,7 +253,10 @@ def plan(repo: Path, baseline: dict | None, revision: str) -> dict:
         "No validated ancestor; check all enabled ptest inputs"
         if baseline is None
         else "Home Assistant build configuration changed; check all enabled ptest inputs"
-        if "configurations/homeassistant.conf.json" in changed
+        if any(
+            name == "configurations/homeassistant.conf.json" or name.endswith(".conf")
+            for name in changed
+        )
         else "Changes since validated ancestor"
     )
     return {

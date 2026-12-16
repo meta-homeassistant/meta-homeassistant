@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Offline tests for CI planning, shared builds, and independent stages."""
 
+import ast
 import contextlib
 import io
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -12,6 +14,7 @@ import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from ha_ci import plan as planner
@@ -52,6 +55,7 @@ class ValidationTests(unittest.TestCase):
         cleanup = patch.object(ci, "clean_image")
         self.addCleanup(cleanup.stop)
         self.ptest_statuses = {}
+        self.homeassistant_suites = {"core": 0, "integrations": 0}
         self.batch_status = 0
         batch = patch.object(ci, "run_ptest_batch", side_effect=self.run_ptest_batch)
         self.batch = batch.start()
@@ -98,6 +102,11 @@ class ValidationTests(unittest.TestCase):
             status = self.ptest_statuses.get(recipe, "passed")
             if status is not None:
                 (directory / target).write_text(status)
+                if (
+                    target == ci.HOMEASSISTANT_PTEST_TARGET
+                    and self.homeassistant_suites is not None
+                ):
+                    ci.write_json(directory / f"{target}.suites.json", self.homeassistant_suites)
         return self.batch_status
 
     def git(self, *args):
@@ -188,6 +197,7 @@ class ValidationTests(unittest.TestCase):
         report = planner.plan(self.repo, self.baseline(), self.git("rev-parse", "HEAD"))
         self.assertEqual(report["recipes"], [])
         self.assertEqual(report["changed_files"], ["README.md", "conf/distro/homeassistant.conf"])
+        self.assertIn("configuration changed", report["reason"])
 
     def test_homeassistant_build_configuration_change_is_reported(self):
         self.commit("configurations/homeassistant.conf.json", '{"version": "1"}')
@@ -206,6 +216,17 @@ class ValidationTests(unittest.TestCase):
         self.commit("recipes-devtools/python/python3-one/run-ptest", "runner")
         report = planner.plan(self.repo, previous, self.git("rev-parse", "HEAD"))
         self.assertEqual(report["recipes"], ["python3-one", "python3-two"])
+
+    def test_thisdir_include_chain_selects_only_consuming_recipes(self):
+        self.commit("recipes-devtools/python/python3-one_1.bb", "require ${THISDIR}/wrapper.inc")
+        self.commit("recipes-devtools/python/python3-two_1.bb", "require unrelated.inc")
+        self.commit("recipes-devtools/python/wrapper.inc", "require ${THISDIR}/shared/common.inc")
+        self.commit("recipes-devtools/python/shared/common.inc", "initial")
+        previous = self.baseline(self.git("rev-parse", "HEAD"))
+        self.commit("recipes-devtools/python/shared/common.inc", "changed")
+        report = planner.plan(self.repo, previous, self.git("rev-parse", "HEAD"))
+        self.assertEqual(report["recipes"], ["python3-one"])
+        self.assertNotIn("configuration changed", report["reason"])
 
     def test_rename_and_deleted_recipe_are_detected(self):
         self.commit("recipes-devtools/python/python3-one_1.bb", "recipe")
@@ -435,8 +456,7 @@ class ValidationTests(unittest.TestCase):
         before = planner.recipe_fingerprints(self.repo, self.git("rev-parse", "HEAD"), recipes)
         docs = self.commit("README.md", "documentation only")
         self.assertEqual(planner.recipe_fingerprints(self.repo, docs, recipes), before)
-        (self.repo / runner).chmod(0o755)
-        self.git("add", runner)
+        self.git("update-index", "--chmod=+x", runner)
         self.git("commit", "-qm", "make test runner executable")
         permissions = planner.recipe_fingerprints(self.repo, self.git("rev-parse", "HEAD"), recipes)
         self.assertNotEqual(permissions["python3-one"], before["python3-one"])
@@ -531,7 +551,7 @@ class ValidationTests(unittest.TestCase):
             self.assertEqual(changed["reused_ptests"], ["python3-new"])
             self.assertNotIn("python3-two", changed["ptest_results"])
 
-    def test_validation_policy_invalidates_cached_ptests(self):
+    def test_tooling_edits_reuse_results_but_explicit_policy_changes_invalidate_them(self):
         setup = self.environment_setup()
         self.commit(
             "recipes-devtools/python/python3-consumer_1.bb", 'RDEPENDS:${PN} = "python3-helper"\n'
@@ -577,8 +597,8 @@ class ValidationTests(unittest.TestCase):
                     self.commit(path, changed_content)
                     changed = self.report(ptest_results={})
                     ci.ptests(self.repo, setup, self.state, changed)
-                    self.assertEqual(changed["selected_ptests"], ["python3-consumer"])
-                    self.assertNotEqual(changed["ptest_environment"], initial["ptest_environment"])
+                    self.assertEqual(changed["selected_ptests"], [])
+                    self.assertEqual(changed["ptest_environment"], initial["ptest_environment"])
                     self.commit(path, content)
                     restored = self.report(ptest_results={})
                     ci.ptests(self.repo, setup, self.state, restored)
@@ -588,7 +608,14 @@ class ValidationTests(unittest.TestCase):
             documentation = self.report(ptest_results={})
             ci.ptests(self.repo, setup, self.state, documentation)
             self.assertEqual(documentation["selected_ptests"], [])
-        self.assertEqual(self.batch.call_count, 3)
+            with patch.object(
+                ci, "PTEST_VALIDATION_CACHE_VERSION", ci.PTEST_VALIDATION_CACHE_VERSION + 1
+            ):
+                policy = self.report(ptest_results={})
+                ci.ptests(self.repo, setup, self.state, policy)
+                self.assertEqual(policy["selected_ptests"], ["python3-consumer"])
+                self.assertNotEqual(policy["ptest_environment"], initial["ptest_environment"])
+        self.assertEqual(self.batch.call_count, 2)
 
     def test_dependency_signature_change_retests_consumer_not_unrelated_image(self):
         first = self.report(ptest_results={})
@@ -624,6 +651,11 @@ class ValidationTests(unittest.TestCase):
             "recipes-devtools/python/common.inc",
             "recipes-homeassistant/images/meta-homeassistant-image-ptest.bb",
             "dynamic-layers/test/recipes-python/python3-one_%.bbappend",
+            "conf/include/shared.inc",
+            "classes/unrelated.bbclass",
+            "lib/unrelated.py",
+            "tools/ci/tests/test_ci_validation.py",
+            "pyproject.toml",
         ):
             with self.subTest(path=path):
                 revision = self.commit(path, "# changed recipe input\n")
@@ -804,7 +836,7 @@ class ValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "tracked modifications"):
             PTEST_ENVIRONMENT(self.repo, setup, self.state, shared_revision)
 
-    def test_image_validation_fingerprint_ignores_docs_and_tracks_build_inputs(self):
+    def test_image_validation_uses_dependency_signature_not_entire_checkout(self):
         setup = self.root / "setup"
         (setup / "build/conf").mkdir(parents=True)
         (setup / "config").mkdir()
@@ -831,16 +863,16 @@ class ValidationTests(unittest.TestCase):
                 ci.image_validation_fingerprint(self.repo, setup, self.state, documentation),
                 initial,
             )
-            (setup / "build/conf/local.conf").write_text('MACHINE = "qemuarm64"\n')
-            self.assertNotEqual(
-                ci.image_validation_fingerprint(self.repo, setup, self.state, documentation),
+            unrelated = self.commit("recipes-devtools/python/python3-unused_1.bb", "unused")
+            self.assertEqual(
+                ci.image_validation_fingerprint(self.repo, setup, self.state, unrelated),
                 initial,
             )
-            (setup / "build/conf/local.conf").write_text('MACHINE = "qemux86-64"\n')
             changed = self.commit(
                 "recipes-homeassistant/images/core-image-homeassistant-full.bb",
                 "changed image input",
             )
+            self.signature_inputs[ci.TARGET] = "changed image input"
             self.assertNotEqual(
                 ci.image_validation_fingerprint(self.repo, setup, self.state, changed),
                 initial,
@@ -863,6 +895,27 @@ class ValidationTests(unittest.TestCase):
                 ci.image_validation_fingerprint(self.repo, setup, self.state, changed),
                 unchanged_environment,
             )
+
+    def test_image_reuses_the_combined_scan_only_for_the_same_environment_and_run(self):
+        report = self.report(ptest_results={})
+        with patch.object(ci, "get_variable", return_value="python3-one python3-two"):
+            ci.ptests(self.repo, self.root, self.state, report)
+        ci.write_json(self.state / "run.json", report)
+        self.signatures.reset_mock()
+        ci.image_validation_fingerprint(self.repo, self.root, self.state, report["revision"])
+        self.signatures.assert_not_called()
+        for field, value in (
+            ("ptest_environment", "stale"),
+            ("revision", "0" * 40),
+            ("scope", {**report["scope"], "ref": "refs/heads/other"}),
+        ):
+            with self.subTest(field=field):
+                ci.write_json(self.state / "run.json", {**report, field: value})
+                self.signatures.reset_mock()
+                ci.image_validation_fingerprint(
+                    self.repo, self.root, self.state, report["revision"]
+                )
+                self.signatures.assert_called_once_with(self.repo, self.root, [ci.TARGET])
 
     def test_first_run_tests_every_enabled_dependency_in_one_batch(self):
         report = self.report(baseline_ptests=[], ptest_results={})
@@ -953,6 +1006,7 @@ class ValidationTests(unittest.TestCase):
                 ci.ptests(self.repo, self.root, self.state, first)
 
         first["results"] = {"prepare": "passed", "ptests": "failed", "image": "passed"}
+        first["ptest_results"]["python3-homeassistant"] = {"status": "passed"}
         ci.finish(self.repo, self.state, first)
         self.assertEqual(
             json.loads(ci.baseline_path(self.state).read_text())["revision"], self.initial
@@ -1126,6 +1180,50 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertEqual((directory / target).read_text(), "failed")
 
+    def test_batch_discards_stale_suite_results_and_collects_this_boot(self):
+        target = ci.HOMEASSISTANT_PTEST_TARGET
+        directory = self.root / "batch"
+        directory.mkdir()
+        logs = self.root / "logs"
+        logs.mkdir()
+        suites = logs / "homeassistant-suites.json"
+        ci.write_json(suites, {"core": 0, "integrations": 0})
+
+        class TaskStarted(SimpleNamespace):
+            pass
+
+        class TaskSucceeded(SimpleNamespace):
+            pass
+
+        def finish_bitbake(command, **kwargs):
+            source = (directory / "classes/ha-ci-ptest-results.bbclass").read_text()
+            body = source.split("python ha_ci_ptest_result() {", 1)[1].rsplit("}", 1)[0]
+            data = {"TEST_LOG_DIR": str(logs), "HA_CI_PTEST_RESULTS": str(directory)}
+            namespace = {
+                "d": SimpleNamespace(getVar=data.get),
+                "bb": SimpleNamespace(
+                    build=SimpleNamespace(TaskStarted=TaskStarted, TaskSucceeded=TaskSucceeded)
+                ),
+                "e": TaskStarted(task="do_testimage", pn=target),
+            }
+            exec("def handler():\n" + textwrap.indent(textwrap.dedent(body), "    "), namespace)
+            namespace["handler"]()
+            self.assertFalse(suites.exists())
+            ci.write_json(suites, {"core": 0, "integrations": 1})
+            logfile = logs / "log.do_testimage"
+            logfile.write_text(f"{target} - OK - All required tests passed\n")
+            namespace["e"] = TaskSucceeded(task="do_testimage", pn=target, logfile=str(logfile))
+            namespace["handler"]()
+            return subprocess.CompletedProcess(command, 0)
+
+        with patch.object(ci.subprocess, "run", side_effect=finish_bitbake):
+            RUN_PTEST_BATCH(self.repo, self.root, [target], directory)
+        self.assertEqual((directory / target).read_text(), "passed")
+        self.assertEqual(
+            json.loads((directory / f"{target}.suites.json").read_text()),
+            {"core": 0, "integrations": 1},
+        )
+
     def test_image_baseline_advances_independently_of_pending_ptests(self):
         report = self.report(
             enabled_ptests=["python3-one"],
@@ -1152,6 +1250,7 @@ class ValidationTests(unittest.TestCase):
             self.assertFalse(ci.baseline_path(self.state).exists())
         report["results"] = {"prepare": "passed", "ptests": "failed", "image": "passed"}
         report["results"]["integrations"] = "failed"
+        report["ptest_results"]["python3-homeassistant"] = {"status": "passed"}
         with patch.dict(
             os.environ,
             {
@@ -1199,7 +1298,7 @@ class ValidationTests(unittest.TestCase):
         report = self.report(
             results=dict.fromkeys(("prepare", "ptests", "image"), "passed"),
             enabled_ptests=["python3-one"],
-            ptest_results={},
+            ptest_results={"python3-homeassistant": {"status": "passed"}},
         )
         self.commit("README.md", "changed after build")
         with self.assertRaisesRegex(RuntimeError, "Checkout changed"):
@@ -1323,76 +1422,269 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(saved["image_validation"]["status"], "built")
         ci.release(self.state)
 
-    def test_successful_component_integration_ptests_are_reused_for_matching_inputs(self):
-        ci.acquire(self.state, timeout=0)
-        fingerprint = "a" * 64
-        environment = self.environment_inputs
-        report = self.report(results={"prepare": "passed"})
-        ci.write_json(self.state / "run.json", report)
-        with (
-            patch.object(
-                ci, "integration_ptest_fingerprint", return_value=(fingerprint, environment)
+    def test_homeassistant_suites_share_one_batch_and_cache(self):
+        with patch.object(ci, "get_variable", return_value="python3-homeassistant"):
+            report = self.report(ptest_results={})
+            ci.ptests(self.repo, self.root, self.state, report)
+            self.batch.assert_called_once()
+            self.assertEqual(self.batch.call_args.args[2], [ci.HOMEASSISTANT_PTEST_TARGET])
+            self.assertEqual(
+                report["ptest_results"]["python3-homeassistant"]["integrations"],
+                {"status": "passed", "exitcode": 0},
+            )
+            self.assertIn("same QEMU session as Core", ci.validation_summary(report))
+
+            reused = self.report(ptest_results={})
+            ci.ptests(self.repo, self.root, self.state, reused)
+            self.batch.assert_called_once()
+            self.assertEqual(reused["reused_ptests"], ["python3-homeassistant"])
+            self.assertIn("reused with Core", ci.validation_summary(reused))
+
+            self.signature_inputs[ci.HOMEASSISTANT_PTEST_TARGET] = "changed"
+            self.homeassistant_suites["integrations"] = 1
+            for attempt in range(2):
+                report = self.report(ptest_results={})
+                ci.ptests(self.repo, self.root, self.state, report)
+                self.assertEqual(self.batch.call_count, 2 + attempt)
+                result = report["ptest_results"]["python3-homeassistant"]
+                self.assertEqual(result["status"], "passed")
+                self.assertEqual(result["integrations"], {"status": "failed", "exitcode": 1})
+                self.assertIn(
+                    "| Home Assistant component integration ptests | **FAILED** |",
+                    ci.validation_summary(report),
+                )
+
+    def test_homeassistant_requires_a_structured_core_success(self):
+        for suites in (None, {}, {"integrations": 0}, {"core": 1, "integrations": 0}):
+            with self.subTest(suites=suites):
+                self.homeassistant_suites = suites
+                report = self.report(ptest_results={})
+                with patch.object(ci, "get_variable", return_value="python3-homeassistant"):
+                    with self.assertRaisesRegex(RuntimeError, "python3-homeassistant"):
+                        ci.ptests(self.repo, self.root, self.state, report)
+                self.assertNotEqual(
+                    report["ptest_results"]["python3-homeassistant"]["status"], "passed"
+                )
+        self.homeassistant_suites = {"core": "0", "integrations": 0}
+        with patch.object(ci, "get_variable", return_value="python3-homeassistant"):
+            with self.assertRaisesRegex(RuntimeError, "Invalid Home Assistant suite exit statuses"):
+                ci.ptests(self.repo, self.root, self.state, self.report(ptest_results={}))
+
+    def test_core_failure_blocks_baseline_but_component_failure_does_not(self):
+        report = self.report(
+            results={
+                "prepare": "passed",
+                "ptests": "failed",
+                "image": "passed",
+            },
+            enabled_ptests=["python3-homeassistant"],
+            ptest_results={
+                "python3-homeassistant": {
+                    "status": "failed",
+                    "integrations": {"status": "failed", "exitcode": 1},
+                }
+            },
+        )
+        for status in ("failed", "pending"):
+            with self.subTest(core=status):
+                report["ptest_results"]["python3-homeassistant"]["status"] = status
+                with self.assertRaisesRegex(RuntimeError, "Required Core ptests did not pass"):
+                    ci.finish(self.repo, self.state, report)
+        report["ptest_results"] = {}
+        with self.assertRaisesRegex(RuntimeError, "Required Core ptests did not pass"):
+            ci.finish(self.repo, self.state, report)
+        self.assertFalse(ci.baseline_path(self.state).exists())
+        report["ptest_results"] = {
+            "python3-homeassistant": {
+                "status": "passed",
+                "integrations": {"status": "failed", "exitcode": 1},
+            }
+        }
+        ci.finish(self.repo, self.state, report)
+        self.assertTrue(ci.baseline_path(self.state).exists())
+
+    def test_installed_suite_entrypoints_preserve_combined_behavior(self):
+        layer = Path(__file__).resolve().parents[3]
+        metadata = layer / "recipes-homeassistant/homeassistant/python3-homeassistant"
+        (recipe_path,) = metadata.parent.glob("python3-homeassistant_*.bb")
+        recipe = recipe_path.read_text()
+        unpack = self.root / "unpack"
+        unpack.mkdir()
+        sources = recipe.split('SRC_URI = "', 1)[1].split('"\n', 1)[0]
+        for name in re.findall(r'file://([^\\\s"]+)', sources):
+            (unpack / name).write_text((metadata / name).read_text(), newline="\n")
+        data = {
+            "DISTRO_FEATURES": "ptest",
+            "PACKAGECONFIG": "integration-tests",
+            "UNPACKDIR": unpack.as_posix(),
+            "COMPONENT_TEST_PACKAGES": "python3-homeassistant-bluetooth python3-homeassistant-mqtt",
+            "PN": "python3-homeassistant",
+        }
+        source = (metadata / "integrations-tests.inc").read_text()
+        body = source.split("python do_addptest () {", 1)[1].rsplit("}", 1)[0]
+        namespace = {
+            "d": SimpleNamespace(getVar=data.get),
+            "os": os,
+            "bb": SimpleNamespace(
+                utils=SimpleNamespace(
+                    contains=lambda variable, item, yes, no, d: (
+                        yes if item in d.getVar(variable).split() else no
+                    )
+                )
             ),
-            patch.object(ci, "validate") as testimage,
-        ):
-            ci.execute("integration-ptests", self.repo, self.state)
-            testimage.assert_called_once()
-            self.assertEqual(
-                testimage.call_args.kwargs["extra_configuration"],
-                ci.INTEGRATION_PTEST_CONFIGURATION,
-            )
-            cache = ci.integration_ptest_cache_path(self.state, report["scope"], fingerprint)
-            self.assertEqual(json.loads(cache.read_text())["status"], "passed")
-
-            next_report = self.report(results={"prepare": "passed"})
-            ci.write_json(self.state / "run.json", next_report)
-            testimage.reset_mock()
-            ci.execute("integration-ptests", self.repo, self.state)
-            testimage.assert_not_called()
-            reused = json.loads((self.state / "run.json").read_text())
-            self.assertEqual(
-                reused["integration_ptest_validation"]["status"],
-                "reused",
-            )
-            self.assertEqual(
-                reused["integration_ptest_validation"]["validated_revision"],
-                self.initial,
-            )
-
-            changed_report = self.report(results={"prepare": "passed"})
-            ci.write_json(self.state / "run.json", changed_report)
-            testimage.reset_mock()
-            with patch.object(
-                ci,
-                "integration_ptest_fingerprint",
-                return_value=("b" * 64, environment),
-            ):
-                ci.execute("integration-ptests", self.repo, self.state)
-            testimage.assert_called_once()
-        ci.release(self.state)
-
-    def test_component_integration_signature_includes_integration_configuration(self):
-        signatures = patch.object(
-            ci,
-            "image_signatures",
-            return_value={ci.INTEGRATION_PTEST_TARGET: "signature"},
+        }
+        exec(
+            compile(
+                "def do_addptest():\n" + textwrap.indent(textwrap.dedent(body), "    "),
+                str(metadata / "integrations-tests.inc"),
+                "exec",
+            ),
+            namespace,
         )
-        with (
-            patch.object(ci, "ptest_environment", return_value=self.environment_inputs),
-            signatures as signature_scan,
+        source = self.root / "source"
+        for directory in (
+            "tests",
+            "script",
+            "mypy_plugins",
+            "packages/pylint-home-assistant",
+            "packages/pytest-homeassistant/pytest_homeassistant",
+            "packages/hassfest/hassfest",
         ):
-            ci.integration_ptest_fingerprint(
-                self.repo,
-                self.root,
-                self.state,
-                self.initial,
-            )
-        signature_scan.assert_called_once_with(
-            self.repo,
-            self.root,
-            [ci.INTEGRATION_PTEST_TARGET],
-            extra_configuration=ci.INTEGRATION_PTEST_CONFIGURATION,
+            (source / directory).mkdir(parents=True)
+        (source / "pyproject.toml").write_text("[tool.pytest.ini_options]\n", newline="\n")
+        interpreter = self.root / "venv/bin/python3"
+        interpreter.parent.mkdir(parents=True)
+        interpreter.write_text(
+            """#!/bin/sh
+set -e
+case "$PYTEST_ADDOPTS" in
+    "-p pytest_homeassistant.bootstrap"*) ;;
+    *) exit 2 ;;
+esac
+case "$PYTHONPATH" in
+    "$PWD"|"$PWD":*) ;;
+    *) exit 2 ;;
+esac
+printf '%s\\n' "$*" >> "$TEST_COMMAND_LOG"
+case "$*" in
+    *--ignore=tests/components/*) exit "$CORE_STATUS" ;;
+    *) exit "$COMPONENT_STATUS" ;;
+esac
+""",
+            newline="\n",
         )
+        interpreter.chmod(0o755)
+        install_body = recipe.split("do_install_ptest() {", 1)[1].rsplit("}", 1)[0]
+        for enabled, runner, core, components, expected, calls in (
+            (True, "run-ptest-core", "0", "1", 0, 1),
+            (True, "run-ptest-core", "1", "0", 1, 1),
+            (True, "run-ptest-integrations", "1", "0", 0, 2),
+            (True, "run-ptest-integrations", "0", "1", 1, 2),
+            (True, "run-ptest", "0", "0", 0, 3),
+            (True, "run-ptest", "0", "1", 1, 3),
+            (True, "run-ptest", "1", "0", 1, 1),
+            (False, "run-ptest", "0", "1", 0, 1),
+        ):
+            with self.subTest(enabled=enabled, runner=runner, core=core, components=components):
+                data["PACKAGECONFIG"] = "integration-tests" if enabled else ""
+                namespace["do_addptest"]()
+                for path in unpack.glob("run-ptest*"):
+                    path.write_text(path.read_text(), newline="\n")
+                staging = self.root / f"installed-{enabled}"
+                destination = staging / "usr/lib/python3-homeassistant/ptest"
+                destination.mkdir(parents=True, exist_ok=True)
+                combined = destination / "run-ptest"
+                combined.write_text((unpack / "run-ptest").read_text(), newline="\n")
+                combined.chmod(0o755)
+                commands = self.root / "commands.log"
+                commands.unlink(missing_ok=True)
+                environment = {
+                    **os.environ,
+                    "CORE_STATUS": core,
+                    "COMPONENT_STATUS": components,
+                    "TEST_COMMAND_LOG": commands.as_posix(),
+                    "S": source.as_posix(),
+                    "D": staging.as_posix(),
+                    "UNPACKDIR": unpack.as_posix(),
+                    "PTEST_PATH": "/usr/lib/python3-homeassistant/ptest",
+                    "HOMEASSISTANT_VENV": interpreter.parent.parent.as_posix(),
+                }
+                installation = re.sub(
+                    r"\$\{@(.+?)\}",
+                    lambda match: str(eval(match.group(1), namespace)),
+                    install_body,
+                )
+                installed = REAL_RUN(
+                    ["sh"], input=installation.encode(), capture_output=True, env=environment
+                )
+                self.assertEqual(installed.returncode, 0, installed.stderr)
+                self.assertEqual((destination / "run-ptest-integrations").is_file(), enabled)
+                result = REAL_RUN(
+                    ["sh", (destination / runner).as_posix()],
+                    capture_output=True,
+                    cwd=self.root,
+                    env=environment,
+                )
+                self.assertEqual(result.returncode, expected, result.stderr)
+                executed = commands.read_text().splitlines() if commands.is_file() else []
+                self.assertEqual(len(executed), calls)
+                if runner == "run-ptest-integrations":
+                    self.assertTrue(all("--ignore" not in command for command in executed))
+
+    def test_runtime_runs_both_suites_once_and_only_requires_core(self):
+        path = Path(__file__).resolve().parents[3] / "lib/oeqa/runtime/cases/homeassistant.py"
+        tree = ast.parse(path.read_text())
+        definition = next(node for node in tree.body if isinstance(node, ast.ClassDef))
+        namespace = {
+            "OERuntimeTestCase": unittest.TestCase,
+            "OETestDepends": lambda dependencies: lambda function: function,
+            "shlex": shlex,
+            "json": json,
+            "Path": Path,
+        }
+        exec(compile(ast.Module(body=[definition], type_ignores=[]), str(path), "exec"), namespace)
+        for core, components in ((0, 0), (0, 1), (1, 0), (1, 1), (0, 255)):
+            with self.subTest(core=core, components=components):
+                case = namespace["HomeAssistantPtest"]()
+                case.td = {
+                    "libdir": "/usr/lib64",
+                    "PTEST_RUNNER_TIMEOUT": "900",
+                    "TEST_LOG_DIR": str(self.root),
+                }
+                warnings = []
+                case.logger = SimpleNamespace(info=lambda *args: None, warning=warnings.append)
+                commands = []
+
+                def run(command, timeout, ignore_ssh_fails):
+                    commands.append((command, timeout, ignore_ssh_fails))
+                    return (core if command.endswith("./run-ptest-core") else components, "output")
+
+                case.target = SimpleNamespace(run=run)
+                if core:
+                    with self.assertRaisesRegex(AssertionError, "Core ptests failed"):
+                        case.test_suites()
+                else:
+                    case.test_suites()
+                self.assertEqual(
+                    commands,
+                    [
+                        (
+                            "cd /usr/lib64/python3-homeassistant/ptest && ./run-ptest-core",
+                            930,
+                            True,
+                        ),
+                        (
+                            "cd /usr/lib64/python3-homeassistant/ptest && ./run-ptest-integrations",
+                            930,
+                            True,
+                        ),
+                    ],
+                )
+                self.assertEqual(
+                    json.loads((self.root / "homeassistant-suites.json").read_text()),
+                    {"core": core, "integrations": components},
+                )
+                self.assertEqual(bool(warnings), bool(components))
 
     def test_prepare_initializes_then_updates_shared_wrapper(self):
         ci.acquire(self.state, timeout=0)
@@ -1773,7 +2065,7 @@ class ValidationTests(unittest.TestCase):
             (setup / "build").mkdir(parents=True, exist_ok=True)
             (setup / "build/init-build-env").write_text(
                 "set -- changed-by-wrapper\n"
-                'bitbake-getvar() { printf "python3-one python3-two\\n"; }\n'
+                'bitbake-getvar() { printf "python3-homeassistant python3-one python3-two\\n"; }\n'
                 + self.bitbake_testimage_stub(commands)
             )
             return setup
@@ -1819,12 +2111,12 @@ class ValidationTests(unittest.TestCase):
             "prepare",
             "ptests",
             "image",
-            "integration-ptests",
             "finish",
             "release",
         ):
             self.assertIn(f"ha-ci-validate {stage} ", workflow)
         self.assertNotIn("ha-ci-validate cleanup ", workflow)
+        self.assertNotIn("ha-ci-validate integration-ptests ", workflow)
         self.assertIn("!cancelled() && steps.prepare.outcome == 'success'", workflow)
         self.assertIn("- name: Release shared build\n        if: always()", workflow)
         self.assertIn("uses: actions/upload-artifact@v4", workflow)
@@ -1857,6 +2149,7 @@ class BitBakeSignatureTests(unittest.TestCase):
                 STAMP = "${TMPDIR}/stamps/${PN}"
                 T = "${TMPDIR}/work/${PN}/temp"
                 PN = "${@bb.parse.vars_from_file(d.getVar('FILE', False), d)[0]}"
+                OVERRIDES = "pn-${PN}"
                 PF = "${PN}"
                 PROVIDES = "${PN}"
                 PACKAGES = "${PN}"
@@ -1882,7 +2175,8 @@ class BitBakeSignatureTests(unittest.TestCase):
                 do_image_complete[rdeptask] = "do_package"
                 addtask image_complete
                 python do_testimage() {
-                    bb.fatal("Signature scans must not run tests: " + d.getVar("TEST_POLICY"))
+                    bb.fatal("Signature scans must not run tests: " +
+                             str(d.getVar("TEST_POLICY")) + str(d.getVar("TEST_SUITES")))
                 }
                 do_testimage[nostamp] = "1"
                 addtask testimage after do_image_complete
@@ -1921,6 +2215,68 @@ class BitBakeSignatureTests(unittest.TestCase):
             changed = IMAGE_SIGNATURES(repo, setup, targets)
             self.assertNotEqual(changed["image-c"], first["image-c"])
             self.assertEqual(changed["image-b"], first["image-b"])
+
+            with (build / "conf/bitbake.conf").open("a") as stream:
+                stream.write('TEST_SUITES = "ssh ptest"\n' + ci.HOMEASSISTANT_PTEST_CONFIGURATION)
+            (recipes / f"{ci.HOMEASSISTANT_PTEST_TARGET}.bb").write_text('RDEPENDS:${PN} = "b"\n')
+            runtime = build / "lib/oeqa/runtime/cases/homeassistant.py"
+            runtime.parent.mkdir(parents=True)
+            runtime.write_text("original runtime case\n")
+            exported = []
+            suite_values = []
+
+            def capture_signatures(command, **kwargs):
+                result = REAL_RUN(command, **kwargs)
+                configuration = command[command.index("-R") + 1]
+                config = Path(configuration).read_text()
+                output = json.loads(
+                    next(
+                        line.split(" = ", 1)[1]
+                        for line in config.splitlines()
+                        if line.startswith("HA_CI_SIGNATURE_OUTPUT = ")
+                    )
+                )
+                exported.append(json.loads(Path(output).read_text()))
+                resolved = REAL_RUN(
+                    ci.build_command(
+                        setup,
+                        ["bitbake", "-e", "-R", configuration, ci.HOMEASSISTANT_PTEST_TARGET],
+                    ),
+                    cwd=repo,
+                    check=True,
+                    text=True,
+                    capture_output=True,
+                )
+                suite_values.append(
+                    json.loads(
+                        next(
+                            line.split("=", 1)[1]
+                            for line in resolved.stdout.splitlines()
+                            if line.startswith("TEST_SUITES=")
+                        )
+                    ).split()
+                )
+                return result
+
+            with patch.object(ci.subprocess, "run", side_effect=capture_signatures):
+                combined = IMAGE_SIGNATURES(repo, setup, [ci.HOMEASSISTANT_PTEST_TARGET, ci.TARGET])
+                runtime.write_text("changed runtime case\n")
+                changed = IMAGE_SIGNATURES(repo, setup, [ci.HOMEASSISTANT_PTEST_TARGET, ci.TARGET])
+            self.assertNotEqual(
+                combined[ci.HOMEASSISTANT_PTEST_TARGET], changed[ci.HOMEASSISTANT_PTEST_TARGET]
+            )
+            self.assertEqual(combined[ci.TARGET], changed[ci.TARGET])
+            self.assertEqual(
+                exported[0][ci.HOMEASSISTANT_PTEST_TARGET]["dependencies"],
+                exported[1][ci.HOMEASSISTANT_PTEST_TARGET]["dependencies"],
+            )
+            self.assertEqual(
+                suite_values,
+                [
+                    ["ssh", "homeassistant.HomeAssistantPtest.test_suites"],
+                    ["ssh", "homeassistant.HomeAssistantPtest.test_suites"],
+                ],
+            )
 
 
 if __name__ == "__main__":

@@ -590,11 +590,9 @@ python do_addptest () {
     if not bb.utils.contains('DISTRO_FEATURES', 'ptest', True, False, d):
         return
 
-    import shutil
-
-    source_file = os.path.join(d.getVar('UNPACKDIR'), 'run-ptest-sample')
     target_file = os.path.join(d.getVar('UNPACKDIR'), 'run-ptest')
-    shutil.copy(source_file, target_file)
+    with open(target_file, 'w', encoding='utf-8') as file:
+        file.write('#!/bin/sh\nset -e\n\ncd "$(dirname "$0")"\n./run-ptest-core\n')
 
     if bb.utils.contains('PACKAGECONFIG', 'integration-tests', True, False, d):
         from collections import defaultdict
@@ -608,6 +606,11 @@ python do_addptest () {
                 grouped_packages[pkg_name[0].upper()].append(pkg_name)
 
         with open(target_file, 'a', encoding='utf-8') as file:
+            file.write("./run-ptest-integrations\n")
+
+        component_file = os.path.join(d.getVar('UNPACKDIR'), 'run-ptest-integrations')
+        with open(component_file, 'w', encoding='utf-8') as file:
+            file.write('#!/bin/sh\nset -e\n\ncd "$(dirname "$0")"\n. ./ptest-common.sh\n')
             file.write("\n# Tests for selected Home Assistant integrations\n")
             file.write("component_test_status=0\n")
             for letter in sorted(grouped_packages):
