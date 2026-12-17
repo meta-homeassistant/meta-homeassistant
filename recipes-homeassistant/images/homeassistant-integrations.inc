@@ -250,6 +250,7 @@ IMAGE_INSTALL:append = "\
     python3-homeassistant-downloader \
     python3-homeassistant-dremel-3d-printer \
     python3-homeassistant-drop-connect \
+    python3-homeassistant-droplet \
     python3-homeassistant-dsmr \
     python3-homeassistant-dsmr-reader \
     python3-homeassistant-duckdns \

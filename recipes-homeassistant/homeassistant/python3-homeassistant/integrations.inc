@@ -268,6 +268,7 @@ INTEGRATIONS = "\
     ${PN}-downloader \
     ${PN}-dremel-3d-printer \
     ${PN}-drop-connect \
+    ${PN}-droplet \
     ${PN}-dsmr \
     ${PN}-dsmr-reader \
     ${PN}-duckdns \
@@ -2056,6 +2057,11 @@ ALLOW_EMPTY:${PN}-drop-connect = "1"
 RDEPENDS:${PN}-drop-connect = "\
     ${PN}-mqtt \
     python3-dropmqttapi (>=1.0.3) \
+"
+
+ALLOW_EMPTY:${PN}-droplet = "1"
+RDEPENDS:${PN}-droplet = "\
+    python3-pydroplet (>=2.5.0) \
 "
 
 ALLOW_EMPTY:${PN}-dsmr = "1"
