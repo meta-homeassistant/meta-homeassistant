@@ -230,12 +230,12 @@ echo "Running ptest from ${PTEST_DIR} with plain pytest output"
 ssh "${SSH_OPTS[@]}" "${SSH_USER}@localhost" bash -s -- "${PTEST_DIR}" <<'REMOTE' | tee "${PYTEST_LOG}"
 set -euo pipefail
 ptest_dir="$1"
-if [[ ! -f "${ptest_dir}/run-ptest" ]]; then
-    echo "ERROR: ${ptest_dir}/run-ptest not found" >&2
+if [[ ! -f "${ptest_dir}/run-ptest-core" ]]; then
+    echo "ERROR: ${ptest_dir}/run-ptest-core not found" >&2
     exit 1
 fi
 cd "${ptest_dir}"
-sed 's/--automake//g' run-ptest | sh -e
+sed 's/--automake//g' run-ptest-core | sh -e
 REMOTE
 
 echo "Plain pytest output saved to ${PYTEST_LOG}"
