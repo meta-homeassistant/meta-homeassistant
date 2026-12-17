@@ -166,6 +166,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-pydaikin \
     python3-pydeconz \
     python3-pydexcom \
+    python3-pydroplet \
     python3-pyegps \
     python3-pyemoncms \
     python3-pyfibaro \
