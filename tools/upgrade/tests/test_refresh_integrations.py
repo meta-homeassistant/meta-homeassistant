@@ -69,6 +69,18 @@ class RefreshIntegrationTests(unittest.TestCase):
         )
 
     def test_refreshes_and_reports_without_upgrading(self):
+        directory = self.source / "homeassistant/components/missing"
+        directory.mkdir()
+        (directory / "manifest.json").write_text(
+            json.dumps(
+                {
+                    "domain": "missing",
+                    "requirements": ["example==1.0"],
+                    "dependencies": ["green"],
+                    "after_dependencies": ["hardware"],
+                }
+            )
+        )
         refresh_integrations(**self.args)
         self.assertIn(
             'RDEPENDS:${PN}-green = "\\\n    ${PN}-hardware \\\n"',
@@ -76,6 +88,12 @@ class RefreshIntegrationTests(unittest.TestCase):
         )
         report = self.log.render_refresh()
         self.assertIn("no build or tests were run", report)
+        self.assertIn("## Integrations not yet supported\n\n- `missing`", report)
+        self.assertIn("Python requirements: `example==1.0`", report)
+        self.assertIn("Required integrations: `green`", report)
+        self.assertIn("Optional ordering dependencies: `hardware`", report)
+        self.assertIn("Reason: Not packaged; refresh does not add integrations", report)
+        self.assertNotIn("## Upstream integrations not currently supported", report)
         self.assertFalse((self.layer / "integration-summary-2026.1.1.md").exists())
         self.assertEqual(self.env.call_count, 2)
 
@@ -98,12 +116,26 @@ class RefreshIntegrationTests(unittest.TestCase):
         self.assertNotIn("green: required integration absent is not packaged", report)
 
     def test_provider_blocker_is_included_once_in_log(self):
+        directory = self.source / "homeassistant/components/missing"
+        directory.mkdir()
+        (directory / "manifest.json").write_text(
+            json.dumps({"domain": "missing", "requirements": ["example==1.0"]})
+        )
         blocker = "python3-client provider 1.0 is below required 2.0"
         with patch("ha_upgrade.refresh._check_provider_versions", return_value=[blocker]):
             with self.assertRaisesRegex(RuntimeError, blocker):
                 refresh_integrations(**self.args)
         self.assertEqual(self.log.render_refresh().count(blocker), 1)
+        self.assertIn("Python requirements: `example==1.0`", self.log.render_refresh())
         self.assertEqual(self.integrations.read_text(), self.original)
+
+    def test_invalid_manifest_is_reported_as_a_refresh_blocker(self):
+        directory = self.source / "homeassistant/components/invalid"
+        directory.mkdir()
+        (directory / "manifest.json").write_text("{")
+        with self.assertRaisesRegex(WorkflowBlocked, "invalid manifest"):
+            refresh_integrations(**self.args)
+        self.assertIn("invalid manifest", self.log.render_refresh())
 
     def test_concurrent_metadata_edit_is_not_overwritten(self):
         edited = self.original + "# user change\n"

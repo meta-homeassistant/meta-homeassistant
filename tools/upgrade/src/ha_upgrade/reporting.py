@@ -69,7 +69,12 @@ def _unsupported_integration_details(
     if not details:
         return details
     for path in sorted((source_dir / "homeassistant/components").glob("*/manifest.json")):
-        manifest = json.loads(path.read_text(encoding="utf-8"))
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(manifest, dict):
+            continue
         domain = manifest.get("domain")
         if isinstance(domain, str) and domain in details:
             details[domain].manifest = manifest
@@ -101,6 +106,19 @@ class RunLog:
             if self.refresh_inventory
             else [f"# Home Assistant integration refresh: {self.release}"]
         )
+        if self.refresh_inventory and self.unsupported_integrations is not None:
+            before, separator, after = lines[0].partition(
+                "## Upstream integrations not currently supported\n\n"
+            )
+            if separator:
+                _, _, remaining = after.partition("\n\n")
+                lines = [
+                    before.rstrip(),
+                    "",
+                    "\n".join(_render_unsupported_integrations(self.unsupported_integrations)),
+                    "",
+                    remaining,
+                ]
         if self.refresh_blockers:
             lines.extend(
                 ["", "## Refresh blockers", ""]

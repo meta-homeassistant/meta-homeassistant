@@ -27,7 +27,7 @@ from .providers import (
     _parse_active_recipe_versions,
     _parse_devtool_workspace_recipes,
 )
-from .reporting import RunLog
+from .reporting import RunLog, _unsupported_integration_details
 from .validation import _verify_wrapper
 
 
@@ -171,6 +171,13 @@ def refresh_integrations(
     tests_text = (metadata_dir / "integrations-tests.inc").read_text(encoding="utf-8")
     supported, _, listed_tests = parse_layer_metadata(original, tests_text)
     upstream, upstream_tests, source_errors = read_upstream_integrations(source_dir)
+    log.unsupported_integrations = _unsupported_integration_details(
+        source_dir,
+        {
+            domain: ["Not packaged; refresh does not add integrations"]
+            for domain in upstream.keys() - supported
+        },
+    )
     errors = [
         error
         for error in source_errors
