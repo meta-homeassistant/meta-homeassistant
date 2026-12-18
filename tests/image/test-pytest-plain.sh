@@ -7,6 +7,7 @@ Usage: tests/image/test-pytest-plain.sh --wrapper <wrapper> [--target <image>]
                                  (--package <package> | --ptest-dir <guest-path>)
                                  [--setup-dir <path>] [--machine <machine>]
                                  [--ssh-user <user>] [--ssh-port <port>]
+                                 [--include-integrations]
                                  [--log-dir <path>] [--no-default-runqemu-args]
                                  [--runqemu-arg <arg>...]
 
@@ -30,6 +31,7 @@ SSH_USER="root"
 SSH_PORT="2222"
 LOG_DIR="${PYTEST_PLAIN_LOG_DIR:-${LAYER_ROOT}/test-logs}"
 USE_DEFAULT_RUNQEMU_ARGS="yes"
+INCLUDE_INTEGRATIONS="no"
 LEGACY_ARGS=()
 declare -a EXTRA_RUNQEMU_ARGS=()
 
@@ -64,6 +66,10 @@ else
                 ;;
             --no-default-runqemu-args)
                 USE_DEFAULT_RUNQEMU_ARGS="no"
+                shift
+                ;;
+            --include-integrations)
+                INCLUDE_INTEGRATIONS="yes"
                 shift
                 ;;
             -h|--help)
@@ -227,15 +233,25 @@ if ! wait_for_ssh; then
 fi
 
 echo "Running ptest from ${PTEST_DIR} with plain pytest output"
-ssh "${SSH_OPTS[@]}" "${SSH_USER}@localhost" bash -s -- "${PTEST_DIR}" <<'REMOTE' | tee "${PYTEST_LOG}"
+ssh "${SSH_OPTS[@]}" "${SSH_USER}@localhost" bash -s -- "${PTEST_DIR}" "${INCLUDE_INTEGRATIONS}" <<'REMOTE' | tee "${PYTEST_LOG}"
 set -euo pipefail
 ptest_dir="$1"
-if [[ ! -f "${ptest_dir}/run-ptest-core" ]]; then
-    echo "ERROR: ${ptest_dir}/run-ptest-core not found" >&2
-    exit 1
+include_integrations="$2"
+runners=(run-ptest-core)
+if [[ "${include_integrations}" == yes ]]; then
+    runners+=(run-ptest-integrations)
 fi
+for runner in "${runners[@]}"; do
+    if [[ ! -f "${ptest_dir}/${runner}" ]]; then
+        echo "ERROR: ${ptest_dir}/${runner} not found" >&2
+        exit 1
+    fi
+done
 cd "${ptest_dir}"
-sed 's/--automake//g' run-ptest-core | sh -e
+for runner in "${runners[@]}"; do
+    echo "Running ${runner}"
+    sed 's/--automake//g' "${runner}" | sh -e
+done
 REMOTE
 
 echo "Plain pytest output saved to ${PYTEST_LOG}"
