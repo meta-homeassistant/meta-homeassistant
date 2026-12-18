@@ -306,6 +306,9 @@ Use `--target <image>` to select any other already-built, SSH-capable ptest
 image, including images from other layers. The package's ptest files must be
 installed there. For a nonstandard installation path, use
 `--target <image> --ptest-dir <absolute-guest-path>` instead of `--package`.
+The helper runs `run-ptest-core` by default. For an image built with Home
+Assistant's `integration-tests` PACKAGECONFIG, pass `--include-integrations`
+to run `run-ptest-integrations` afterward.
 The legacy `<package> [machine]` form uses the same dedicated-image default;
 `HA_PTEST_TARGET` still overrides it.
 
