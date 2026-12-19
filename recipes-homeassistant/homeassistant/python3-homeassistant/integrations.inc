@@ -24,6 +24,7 @@ INTEGRATIONS = "\
     ${PN}-airly \
     ${PN}-airnow \
     ${PN}-airos \
+    ${PN}-airpatrol \
     ${PN}-airq \
     ${PN}-airthings \
     ${PN}-airthings-ble \
@@ -934,6 +935,11 @@ RDEPENDS:${PN}-airnow = "\
 ALLOW_EMPTY:${PN}-airos = "1"
 RDEPENDS:${PN}-airos = "\
     python3-airos (>=0.6.14) \
+"
+
+ALLOW_EMPTY:${PN}-airpatrol = "1"
+RDEPENDS:${PN}-airpatrol = "\
+    python3-airpatrol (>=0.1.0) \
 "
 
 ALLOW_EMPTY:${PN}-airq = "1"

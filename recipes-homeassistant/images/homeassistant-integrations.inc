@@ -24,6 +24,7 @@ IMAGE_INSTALL:append = "\
     python3-homeassistant-airly \
     python3-homeassistant-airnow \
     python3-homeassistant-airos \
+    python3-homeassistant-airpatrol \
     python3-homeassistant-airq \
     python3-homeassistant-airthings \
     python3-homeassistant-airthings-ble \
