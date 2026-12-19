@@ -1,6 +1,7 @@
 """Run Core and component ptests together in one booted Home Assistant image."""
 
 import json
+import re
 import shlex
 from pathlib import Path
 
@@ -9,6 +10,16 @@ from oeqa.runtime.case import OERuntimeTestCase
 
 
 class HomeAssistantPtest(OERuntimeTestCase):
+    @staticmethod
+    def _failed_integrations(output):
+        failures = set()
+        for line in output.splitlines():
+            if re.search(r"\b(?:FAIL(?:ED)?|ERROR)\b", line):
+                match = re.search(r"tests/components/([^/\s:]+)/", line)
+                if match:
+                    failures.add(match.group(1))
+        return sorted(failures)
+
     def _run_suite(self, suite):
         directory = self.td["libdir"] + "/python3-homeassistant/ptest"
         runner = shlex.quote(f"./run-ptest-{suite}")
@@ -19,7 +30,7 @@ class HomeAssistantPtest(OERuntimeTestCase):
             ignore_ssh_fails=True,
         )
         self.logger.info("Home Assistant %s ptests (exit %s):\n%s", suite, status, output)
-        return status
+        return status, output
 
     @OETestDepends(["ssh.SSHTest.test_ssh"])
     def test_suites(self):
@@ -27,7 +38,9 @@ class HomeAssistantPtest(OERuntimeTestCase):
         results = {}
         path = Path(self.td["TEST_LOG_DIR"]) / "homeassistant-suites.json"
         for suite in ("core", "integrations"):
-            results[suite] = self._run_suite(suite)
+            results[suite], output = self._run_suite(suite)
+            if suite == "integrations":
+                results["failed_integrations"] = self._failed_integrations(output)
             path.write_text(json.dumps(results) + "\n")
 
         if results["integrations"]:

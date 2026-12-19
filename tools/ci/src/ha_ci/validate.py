@@ -827,9 +827,18 @@ def ptests(repo: Path, setup: Path, state: Path, report: dict) -> None:
                             raise RuntimeError(
                                 f"Invalid Home Assistant suite results in {suites_path}: {error}"
                             ) from error
-                        if not isinstance(suites, dict) or any(
-                            suite not in ("core", "integrations") or type(code) is not int
-                            for suite, code in suites.items()
+                        if (
+                            not isinstance(suites, dict)
+                            or any(
+                                suite not in ("core", "integrations", "failed_integrations")
+                                or (suite == "failed_integrations" and not isinstance(value, list))
+                                or (suite != "failed_integrations" and type(value) is not int)
+                                for suite, value in suites.items()
+                            )
+                            or any(
+                                not isinstance(integration, str)
+                                for integration in suites.get("failed_integrations", [])
+                            )
                         ):
                             raise RuntimeError(
                                 f"Invalid Home Assistant suite exit statuses in {suites_path}"
@@ -851,6 +860,10 @@ def ptests(repo: Path, setup: Path, state: Path, report: dict) -> None:
                     }
                     if "integrations" in suites:
                         results[recipe]["integrations"]["exitcode"] = suites["integrations"]
+                    if "failed_integrations" in suites:
+                        results[recipe]["integrations"]["failed_integrations"] = suites[
+                            "failed_integrations"
+                        ]
                     if status == "passed":
                         status = suite_statuses["core"]
                 results[recipe]["status"] = status
@@ -948,6 +961,24 @@ def validation_summary(report: dict) -> str:
             f"| Home Assistant component integration ptests | {integration_result} |",
         ]
     )
+    failed_integrations = integration.get("failed_integrations", [])
+    if integration_result == "**FAILED**":
+        if failed_integrations:
+            failed_integrations = sorted(set(failed_integrations))
+            lines.extend(
+                [
+                    "",
+                    f"> **Failed Home Assistant integrations ({len(failed_integrations)}):** "
+                    + ", ".join(f"`{name}`" for name in failed_integrations),
+                ]
+            )
+        else:
+            lines.extend(
+                [
+                    "",
+                    "> Integration ptests failed, but no failing component names were captured.",
+                ]
+            )
     lines.append("")
     if failed_ptests:
         lines.extend(

@@ -1209,7 +1209,10 @@ class ValidationTests(unittest.TestCase):
             exec("def handler():\n" + textwrap.indent(textwrap.dedent(body), "    "), namespace)
             namespace["handler"]()
             self.assertFalse(suites.exists())
-            ci.write_json(suites, {"core": 0, "integrations": 1})
+            ci.write_json(
+                suites,
+                {"core": 0, "integrations": 1, "failed_integrations": ["example"]},
+            )
             logfile = logs / "log.do_testimage"
             logfile.write_text(f"{target} - OK - All required tests passed\n")
             namespace["e"] = TaskSucceeded(task="do_testimage", pn=target, logfile=str(logfile))
@@ -1221,8 +1224,24 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual((directory / target).read_text(), "passed")
         self.assertEqual(
             json.loads((directory / f"{target}.suites.json").read_text()),
-            {"core": 0, "integrations": 1},
+            {"core": 0, "integrations": 1, "failed_integrations": ["example"]},
         )
+
+    def test_summary_lists_failed_homeassistant_integrations(self):
+        report = self.report(results={"prepare": "passed", "ptests": "passed", "image": "passed"})
+        report["ptest_results"]["python3-homeassistant"] = {
+            "status": "passed",
+            "integrations": {
+                "status": "failed",
+                "exitcode": 1,
+                "failed_integrations": ["zha", "mqtt", "zha"],
+            },
+        }
+
+        summary = ci.validation_summary(report)
+
+        self.assertIn("| Home Assistant component integration ptests | **FAILED** |", summary)
+        self.assertIn("> **Failed Home Assistant integrations (2):** `mqtt`, `zha`", summary)
 
     def test_image_baseline_advances_independently_of_pending_ptests(self):
         report = self.report(
@@ -1639,6 +1658,7 @@ esac
             "OERuntimeTestCase": unittest.TestCase,
             "OETestDepends": lambda dependencies: lambda function: function,
             "shlex": shlex,
+            "re": re,
             "json": json,
             "Path": Path,
         }
@@ -1657,7 +1677,11 @@ esac
 
                 def run(command, timeout, ignore_ssh_fails):
                     commands.append((command, timeout, ignore_ssh_fails))
-                    return (core if command.endswith("./run-ptest-core") else components, "output")
+                    if command.endswith("./run-ptest-integrations") and components:
+                        output = "FAIL: tests/components/example/test_example.py::test_failure"
+                    else:
+                        output = "output"
+                    return (core if command.endswith("./run-ptest-core") else components, output)
 
                 case.target = SimpleNamespace(run=run)
                 if core:
@@ -1682,7 +1706,11 @@ esac
                 )
                 self.assertEqual(
                     json.loads((self.root / "homeassistant-suites.json").read_text()),
-                    {"core": core, "integrations": components},
+                    {
+                        "core": core,
+                        "integrations": components,
+                        "failed_integrations": ["example"] if components else [],
+                    },
                 )
                 self.assertEqual(bool(warnings), bool(components))
 
