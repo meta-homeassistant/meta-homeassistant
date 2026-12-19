@@ -58,6 +58,7 @@ INTEGRATIONS = "\
     ${PN}-anthemav \
     ${PN}-anthropic \
     ${PN}-anwb-energie \
+    ${PN}-any-list \
     ${PN}-aosmith \
     ${PN}-apache-kafka \
     ${PN}-apcupsd \
@@ -1102,6 +1103,11 @@ RDEPENDS:${PN}-anthropic = "\
 "
 
 ALLOW_EMPTY:${PN}-anwb-energie = "1"
+
+ALLOW_EMPTY:${PN}-any-list = "1"
+RDEPENDS:${PN}-any-list = "\
+    python3-aioanylist (>=1.0.4) \
+"
 
 ALLOW_EMPTY:${PN}-aosmith = "1"
 RDEPENDS:${PN}-aosmith = "\
