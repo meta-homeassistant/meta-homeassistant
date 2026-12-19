@@ -32,6 +32,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-aiounittest \
     python3-aiousbwatcher \
     python3-airos \
+    python3-airpatrol \
     python3-airthings-ble \
     python3-alarmdecoder \
     python3-allpairspy \
