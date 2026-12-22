@@ -8,7 +8,7 @@ SRC_URI = "\
     git://github.com/fredrike/pydaikin;protocol=https;tag=v${PV};branch=master \
     file://run-ptest \
 "
-SRCREV = "e8ecca00ff2bb23334c2f52f002955dd76a90625"
+SRCREV = "5285f7bf3558bf8bff2a7c1b9bfa307650feee5e"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 
