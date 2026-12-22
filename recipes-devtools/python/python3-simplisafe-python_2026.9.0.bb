@@ -4,7 +4,7 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=7f1047293ee76cb6043a1a4cfc6a4e44"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "451122bd8d6680717de1f414908ab8045754de08e1c29ccc002f119eef44f233"
+SRC_URI[sha256sum] = "20aa198aec4bd242810f506edea9d8423dc07eac252610c6fba6a9fb237f02a1"
 
 inherit pypi python_poetry_core
 
