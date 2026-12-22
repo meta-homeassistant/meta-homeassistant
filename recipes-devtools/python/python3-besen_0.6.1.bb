@@ -6,7 +6,7 @@ RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
 DEPENDS += "python3-wheel-native"
 
-SRC_URI[sha256sum] = "f9623b9d910e02344c631dd8eadcb3356a45eb098bff7e840ffa841b6d5900f8"
+SRC_URI[sha256sum] = "066b9c0d98a3fd07f1b56e5896d5a6b9adce64d5f9774f92c738801845967d30"
 
 inherit pypi python_setuptools_build_meta ptest-python-pytest
 
