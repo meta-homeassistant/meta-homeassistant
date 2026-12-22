@@ -28,7 +28,7 @@ def _testing_fragment(
     Inputs: setup, runner/log, mutable blockers, and a diagnostic label.
     Yields: readiness; restores only fragment state introduced by this context.
     """
-    fragment = "homeassistant/enable-testing-base"
+    fragment = "meta-homeassistant/enable-testing-base"
     toolcfg = setup_dir / "build/conf/toolcfg.conf"
     enabled = set()
     if toolcfg.is_file():
@@ -169,7 +169,7 @@ class ImageValidator:
         ) as ready:
             if ready:
                 with tempfile.NamedTemporaryFile(mode="w", suffix=".conf") as config:
-                    config.write('TEST_SUITES:remove = "ptest"\nTESTIMAGE_AUTO = "1"\n')
+                    config.write('TEST_SUITES:remove = "ptest"\nTESTIMAGE_AUTO = "True"\n')
                     config.flush()
                     result = _run_logged(
                         f"Build image {target}",

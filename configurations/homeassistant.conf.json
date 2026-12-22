@@ -5,14 +5,14 @@
             "git-remote": {
                 "uri": "https://git.openembedded.org/bitbake",
                 "branch": "master",
-                "rev": "c9f37a2d467df53a82ca15f79e915b18291cd6fb"
+                "rev": "0dd44b5d62e9a820eb0a672c85a65777b5dcca28"
             }
         },
         "meta-clang-revival": {
             "git-remote": {
                 "uri": "https://github.com/zboszor/meta-clang-revival.git",
                 "branch": "main",
-                "rev": "04e76d4be7e9e1cbf3958592d18b2cbf2e15d90e"
+                "rev": "0f9dd459d7308f8c204a679d33c35fca9d5fd31c"
             }
         },
         "meta-homeassistant": {
@@ -24,49 +24,49 @@
             "git-remote": {
                 "uri": "https://git.openembedded.org/meta-openembedded",
                 "branch": "master",
-                "rev": "fb1edf3e8b31dc5746b254dabc2a198282b6f25c"
+                "rev": "c2ec8e300d9c83ab96964c61cc4a020313dae768"
             }
         },
         "meta-python-ai": {
             "git-remote": {
                 "uri": "https://github.com/zboszor/meta-python-ai.git",
                 "branch": "master",
-                "rev": "f8016d036ee460aa2c0fb3a3f5e4552e65b3a401"
+                "rev": "89cd64cfb577d771c6329610745c1c9240e54f14"
             }
         },
         "meta-sca": {
             "git-remote": {
                 "uri": "https://github.com/priv-kweihmann/meta-sca.git",
                 "branch": "master",
-                "rev": "8a5361097fb775f4626a21138271e3564202c9d2"
+                "rev": "e4067535344cb35bbdec55432d6ce5638faeb82c"
             }
         },
         "meta-virtualization": {
             "git-remote": {
                 "uri": "https://git.yoctoproject.org/meta-virtualization",
                 "branch": "master",
-                "rev": "89b00d096a432000766729cd721ae647af500112"
+                "rev": "7195b76ca5420c47bbeed5b99174c58c5951a0e2"
             }
         },
         "meta-yocto": {
             "git-remote": {
                 "uri": "https://git.yoctoproject.org/meta-yocto",
-                "branch": "blacksail",
-                "rev": "d0119aa2eb77b985fcd33ac527d5c0287eb68e58"
+                "branch": "master",
+                "rev": "723daa0e4d7d71ab5125bddccc710998bf04f8e2"
             }
         },
         "openembedded-core": {
             "git-remote": {
                 "uri": "https://git.openembedded.org/openembedded-core",
                 "branch": "master",
-                "rev": "5247d0d8862c3402ac061fede5844da4d5c4be4c"
+                "rev": "2351ed5c6d4cfc44f3501a3613f99a195bc13ebe"
             }
         },
         "yocto-docs": {
             "git-remote": {
                 "uri": "https://git.yoctoproject.org/yocto-docs",
-                "branch": "blacksail",
-                "rev": "28a708ecb3c2ce1669094f9f4c1bdcbc28438bcc"
+                "branch": "master",
+                "rev": "bc5ab7c73c1735d6d6bd024375a18ccdca12db98"
             }
         }
     },
@@ -91,9 +91,9 @@
                 ],
                 "setup-dir-name": "homeassistant-x86",
                 "oe-fragments": [
-                    "core/yocto/root-login-with-empty-password",
+                    "oe-core/yocto/root-login-with-empty-password",
                     "distro/homeassistant",
-                    "homeassistant/licenses/commercial",
+                    "meta-homeassistant/licenses/commercial",
                     "machine/qemux86-64"
                 ]
             }

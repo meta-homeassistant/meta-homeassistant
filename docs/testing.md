@@ -50,7 +50,7 @@ from the layer root are:
 | `tests/image/test-pytest-plain.sh` | See [Run Home Assistant Core's ptest](#run-home-assistant-cores-ptest). | Boots an existing image and runs an installed ptest over SSH. |
 
 The image and dependency-package helpers enable the layer's
-`homeassistant/enable-testing-base` fragment. Check the fragment state before
+`meta-homeassistant/enable-testing-base` fragment. Check the fragment state before
 running, because a pre-existing enabled fragment should not be disabled
 afterward. If a command fails, inspect and restore temporary fragment state
 before using the wrapper again.
@@ -201,7 +201,7 @@ HA_CI_BITBAKE=/path/to/bitbake/bin/bitbake \
 
 ## Run image runtime tests
 
-The `homeassistant/enable-testing-base` build fragment enables Yocto's
+The `meta-homeassistant/enable-testing-base` build fragment enables Yocto's
 `testimage` class and the date, disk-space, ping, ptest, SCP, and SSH checks.
 It adds `ptest-runner` to tested images. The ptest check is disabled
 specifically for `core-image-homeassistant-full`; Core's ptest has dedicated
@@ -222,9 +222,9 @@ SETUP_DIR="$LAYER_DIR/bitbake-builds/homeassistant-x86"
 (
     set -e
     source "$SETUP_DIR/build/init-build-env"
-    bitbake-config-build enable-fragment homeassistant/enable-testing-base
+    bitbake-config-build enable-fragment meta-homeassistant/enable-testing-base
     bitbake core-image-homeassistant-full
-    bitbake-config-build disable-fragment homeassistant/enable-testing-base
+    bitbake-config-build disable-fragment meta-homeassistant/enable-testing-base
 )
 ```
 
@@ -232,7 +232,7 @@ If the build or QEMU test stops before the final command, disable the
 temporary fragment yourself before continuing:
 
 ```sh
-bitbake-config-build disable-fragment homeassistant/enable-testing-base
+bitbake-config-build disable-fragment meta-homeassistant/enable-testing-base
 ```
 
 Do not disable a fragment that was enabled in your build before you started.
@@ -254,9 +254,9 @@ active, leave it enabled and omit the enable/disable commands:
 
 ```sh
 source bitbake-builds/homeassistant-x86/build/init-build-env
-bitbake-config-build enable-fragment homeassistant/enable-testing-base
+bitbake-config-build enable-fragment meta-homeassistant/enable-testing-base
 bitbake meta-homeassistant-image-ptest-python3-accuweather
-bitbake-config-build disable-fragment homeassistant/enable-testing-base
+bitbake-config-build disable-fragment meta-homeassistant/enable-testing-base
 ```
 
 Replace the example recipe with one in the fast or slow list. The target
@@ -337,11 +337,11 @@ SETUP_DIR="$LAYER_DIR/bitbake-builds/homeassistant-x86"
 (
     set -e
     source "$SETUP_DIR/build/init-build-env"
-    bitbake-config-build enable-fragment homeassistant/enable-testing-base
-    bitbake-config-build enable-fragment homeassistant/add-homeassistant-image-test-deps
+    bitbake-config-build enable-fragment meta-homeassistant/enable-testing-base
+    bitbake-config-build enable-fragment meta-homeassistant/add-homeassistant-image-test-deps
     bitbake core-image-homeassistant-full
-    bitbake-config-build disable-fragment homeassistant/add-homeassistant-image-test-deps
-    bitbake-config-build disable-fragment homeassistant/enable-testing-base
+    bitbake-config-build disable-fragment meta-homeassistant/add-homeassistant-image-test-deps
+    bitbake-config-build disable-fragment meta-homeassistant/enable-testing-base
 )
 ```
 
@@ -361,7 +361,7 @@ bash tests/image/test-pytest-plain.sh \
     --runqemu-arg nographic
 ```
 
-The `homeassistant/add-homeassistant-image-test-deps` fragment can be used
+The `meta-homeassistant/add-homeassistant-image-test-deps` fragment can be used
 alone when you only need the Core ptest package and do not want to enable
 testimage. The example uses the image's default filesystem rather than forcing
 a WIC disk image. The helper starts QEMU, waits for SSH, runs the tests, and
