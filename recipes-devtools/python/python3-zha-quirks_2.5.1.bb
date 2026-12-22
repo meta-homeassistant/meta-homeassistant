@@ -13,7 +13,7 @@ SRC_URI = "\
     file://0001-Allow-setuptools-git-versioning-3.patch \
     file://run-ptest \
 "
-SRCREV = "e5040e816186df0e0408c8d41d928d385069f666"
+SRCREV = "1c6d1dc2af35d63e39a44d9f53d0e7c553b4d035"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 
