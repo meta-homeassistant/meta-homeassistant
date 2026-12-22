@@ -4,7 +4,7 @@ LICENSE = "BSD-3-Clause"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=aed7f4ee086d96ecac2da69872d75768"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "841095d45baf4ae8b5dbfaaccb312d0676700a9c8601a0ae4b78b718e8b467c9"
+SRC_URI[sha256sum] = "1dbbc2c904f1f1cd291804bf7bd59c37fde030e02b88d46693295939739d0bad"
 
 inherit pypi setuptools3
 
