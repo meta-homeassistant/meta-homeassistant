@@ -5,7 +5,7 @@ LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=b28eb8fc319eb8f3e78193983dfb80bd"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
 SRC_URI = "git://gitlab.com/klikini/doorbirdpy.git;protocol=https;tag=${PV};branch=master"
-SRCREV = "5aaaf042c57e0592a6b5c45665fc313221e1330f"
+SRCREV = "4bc71e2ee3ddb3516f59f027e505f7ddf8b2deb8"
 
 inherit setuptools3 ptest-python-pytest
 
