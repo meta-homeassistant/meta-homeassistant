@@ -4,7 +4,7 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=8243bf8086b220567889d5044109d778"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "c2cedcff95fa8a7d0a4b1a742327afb6bfb88260c7c441b8a810e1e30addaec5"
+SRC_URI[sha256sum] = "a396c8f9a1216fb0c3014802e6044401284489158b59542c7d016004094c4592"
 
 inherit pypi setuptools3
 
