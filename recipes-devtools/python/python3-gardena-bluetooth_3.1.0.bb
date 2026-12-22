@@ -6,7 +6,7 @@ RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
 DEPENDS += "python3-uv-dynamic-versioning-native"
 
-SRC_URI[sha256sum] = "e3b5ca6e341a57d20cfdbbec615753df1b6319df711e46ee411f014ad640be83"
+SRC_URI[sha256sum] = "1e8cb35176b9e7bbc6efcfe22338a33d544b68f99d32822c646654b12d0ec25c"
 
 inherit pypi python_hatchling
 
