@@ -9,7 +9,7 @@ inherit pypi python_hatchling ptest-python-pytest
 DEPENDS += "python3-hatch-vcs-native"
 
 SRC_URI += "file://0001-fix-compilation.patch"
-SRC_URI[sha256sum] = "73187523149a2bdcb452bda181bd424cd8ca29a660bf080eb037f54a766486bc"
+SRC_URI[sha256sum] = "5af5ec99393be3df1f051b7840d168a07ec85f8ce719eaa0b8b5865581909bd8"
 
 RDEPENDS:${PN} += "\
     python3-aiohttp (>=3.14.5) \
