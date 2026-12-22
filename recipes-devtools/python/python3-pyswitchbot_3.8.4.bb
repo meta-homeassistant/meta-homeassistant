@@ -5,7 +5,7 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=5d503272f52c35147ec960cb56a03bf4"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
 SRC_URI = "git://github.com/sblibs/pySwitchbot.git;protocol=https;branch=main;tag=${PV}"
-SRCREV = "6d4feaccf16285932bd81d31ac84333462b0566c"
+SRCREV = "ec86aa058909d2e4f60233e0271ff0fb5e2f5e28"
 
 inherit python_poetry_core ptest-python-pytest
 
