@@ -7,7 +7,7 @@ RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 DEPENDS = "python3-wheel-native"
 
 SRC_URI = "git://github.com/jafar-atili/pyElectra;protocol=https;branch=main;tag=${PV}"
-SRCREV = "1f593f6c8c8e3f84772051ce5c1aed8093699400"
+SRCREV = "15a34250501db4d7f401c8aaee02a67c386d586b"
 
 inherit python_setuptools_build_meta
 
