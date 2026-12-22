@@ -63,6 +63,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-broadlink-async \
     python3-btsocket \
     python3-bx-py-utils \
+    python3-calendaring-config \
     python3-ciscomobilityexpress \
     python3-ciso8601 \
     python3-click-log \
@@ -162,9 +163,11 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-psutil-home-assistant \
     python3-py-canary \
     python3-py-ccm15 \
+    python3-py-nanotts \
     python3-pyatv \
     python3-pyaussiebb \
     python3-pydaikin \
+    python3-pydeako-community \
     python3-pydeconz \
     python3-pydexcom \
     python3-pydroplet \
