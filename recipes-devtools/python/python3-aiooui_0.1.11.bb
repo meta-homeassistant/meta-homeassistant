@@ -10,7 +10,7 @@ DEPENDS = "\
     python3-wheel-native \
 "
 
-SRC_URI[sha256sum] = "e8c8bc59ab352419e0747628b4cce7c4e04d492574c1971e223401126389c5d8"
+SRC_URI[sha256sum] = "737e1c605339a4ca3a860f0c60f1a35af0e256b44c93e8d0487ad62f3addeda8"
 
 inherit pypi python_poetry_core
 
