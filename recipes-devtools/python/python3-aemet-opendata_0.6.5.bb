@@ -4,7 +4,7 @@ LICENSE = "GPL-2.0-only"
 LIC_FILES_CHKSUM = "file://LICENSE.md;md5=60d644347832d2dd9534761f6919e2a6"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "0088fa57054fc54470befa1298eef008d0a5bda828691b90bbf6cff545490213"
+SRC_URI[sha256sum] = "8c02c5bbbec1f5c7d8ade530e45acc9ccc99ccc3c3f6c51cd2896ec1026cf0bf"
 
 DEPENDS += "python3-wheel-native"
 
