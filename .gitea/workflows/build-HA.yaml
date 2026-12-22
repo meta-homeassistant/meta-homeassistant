@@ -27,6 +27,7 @@ jobs:
 
       - name: Pending validation
         uses: ./.gitea/actions/github-status
+        continue-on-error: true
         with:
           status-token: ${{ secrets.STATUS_TOKEN }}
           github-status-context: ${{ env.GITHUB_STATUS_CONTEXT }}
@@ -106,6 +107,7 @@ jobs:
       - name: Validation succeeded
         if: success()
         uses: ./.gitea/actions/github-status
+        continue-on-error: true
         with:
           status-token: ${{ secrets.STATUS_TOKEN }}
           github-status-context: ${{ env.GITHUB_STATUS_CONTEXT }}
@@ -116,6 +118,7 @@ jobs:
       - name: Validation failed or cancelled
         if: failure() || cancelled()
         uses: ./.gitea/actions/github-status
+        continue-on-error: true
         with:
           status-token: ${{ secrets.STATUS_TOKEN }}
           github-status-context: ${{ env.GITHUB_STATUS_CONTEXT }}
