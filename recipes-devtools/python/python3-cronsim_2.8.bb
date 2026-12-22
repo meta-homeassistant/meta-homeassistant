@@ -4,8 +4,8 @@ LICENSE = "BSD-3-Clause"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=c0217a74c57989decda9185589ba3ec7"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI = "git://github.com/cuu508/cronsim.git;branch=main;protocol=https"
-SRCREV = "fd2e617787e94b15beee27fee6ebe6cbe79a72a2"
+SRC_URI = "git://github.com/cuu508/cronsim.git;branch=main;protocol=https;tag=${PV}"
+SRCREV = "2807d891a7b72bb4b6f137d2850622fbdb3cdf33"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 
