@@ -536,6 +536,7 @@ INTEGRATIONS = "\
     ${PN}-keyboard-remote \
     ${PN}-kitchen-sink \
     ${PN}-klik-aan-klik-uit \
+    ${PN}-knx \
     ${PN}-konnected \
     ${PN}-konnected-esphome \
     ${PN}-kripsol-neopool \
@@ -3240,6 +3241,17 @@ RDEPENDS:${PN}-kitchen-sink += "\
 ALLOW_EMPTY:${PN}-klik-aan-klik-uit = "1"
 RDEPENDS:${PN}-klik-aan-klik-uit = "\
     ${PN}-radio-frequency \
+"
+
+ALLOW_EMPTY:${PN}-knx = "1"
+RDEPENDS:${PN}-knx = "\
+    ${PN}-file-upload \
+    ${PN}-http \
+    ${PN}-websocket-api \
+    python3-knx-frontend (>=2026.12.3.95500) \
+    python3-knx-telegram-store (>=0.16.0) \
+    python3-xknx (>=4.1.1) \
+    python3-xknxproject (>=3.12.0) \
 "
 
 ALLOW_EMPTY:${PN}-konnected = "1"

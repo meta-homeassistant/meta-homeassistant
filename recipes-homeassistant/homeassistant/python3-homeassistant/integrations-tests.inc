@@ -395,6 +395,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-keyboard-remote \
     ${PN}-kitchen-sink \
     ${PN}-klik-aan-klik-uit \
+    ${PN}-knx \
     ${PN}-konnected \
     ${PN}-labs \
     ${PN}-lawn-mower \
