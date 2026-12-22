@@ -6,10 +6,8 @@ RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
 DEPENDS += "python3-wheel-native"
 
-SRC_URI = "git://github.com/esphome/aioesphomeapi;protocol=https;tag=v${PV};branch=main \
-           file://0001-pyproject.toml-accept-setuptools-84.0.patch \
-           "
-SRCREV = "696f12f277651e43b60874e8745dd8945850d92d"
+SRC_URI = "git://github.com/esphome/aioesphomeapi;protocol=https;tag=v${PV};branch=main"
+SRCREV = "c1f18706d5f18ee92a12b955738da0cd094dbd31"
 
 inherit python_setuptools_build_meta ptest-python-pytest cython
 
