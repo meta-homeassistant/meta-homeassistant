@@ -5,7 +5,7 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=da57f3e0372e39698a274746eb9d65d6"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
 SRC_URI = "git://github.com/Bluetooth-Devices/habluetooth.git;protocol=https;branch=main;tag=v${PV}"
-SRCREV = "efc10fb2f55df617780db255667e1af96f6b8277"
+SRCREV = "273b84a317cbd5060d435d0ca877892c6394b8ea"
 
 inherit python_poetry_core cython ptest-python-pytest
 
