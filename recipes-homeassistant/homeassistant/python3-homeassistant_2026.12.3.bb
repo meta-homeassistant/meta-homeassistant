@@ -24,6 +24,7 @@ SRC_URI = "git://github.com/home-assistant/core.git;protocol=https;branch=master
            file://0003-repair-test_set_scan_interval_via_config.patch \
            file://0004-Fix-verify_event_loop_thread-when-HomeAssistant-is-p.patch \
            file://0005-Stabilize-corrupt-storage-JSON-assertion.patch \
+           file://0006-Support-string-annotations-in-frozen_dataclass_compat.patch \
            file://0001-disable-flaky-test.patch \
            "
 SRCREV = "88cf139e2cae5a6b00e7c4ee747b0cf28178b572"
