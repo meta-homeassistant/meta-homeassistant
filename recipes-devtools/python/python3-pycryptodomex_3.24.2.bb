@@ -8,6 +8,8 @@ HOMEPAGE = "https://www.pycryptodome.org"
 LICENSE = "BSD-2-Clause AND Unlicense"
 LIC_FILES_CHKSUM = "file://LICENSE.rst;md5=29242a70410a4eeff488a28164e7ab93"
 
+# Submitted to meta-python, drop this recipe once it is available there:
+# https://lore.kernel.org/all/20261222-to-meta-python-v1-0-c8dba9241292@roosesweb.de/
 SRC_URI[sha256sum] = "e4dbc29e2575365d15e272f769329106277649aea081e2119cf43d66950f8f8f"
 
 inherit pypi python_setuptools_build_meta

@@ -3,8 +3,8 @@ HOMEPAGE = "https://github.com/vutran1710/PyrateLimiter"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=70f2270b882e7ad0d2faf8c30a4fab4f"
 
-# General purpose library, belongs into meta-python. Submission is pending, drop
-# this recipe once it is available there.
+# Submitted to meta-python, drop this recipe once it is available there:
+# https://lore.kernel.org/all/20261222-to-meta-python-v1-0-c8dba9241292@roosesweb.de/
 SRC_URI[sha256sum] = "7f03c6a9235b00a4ba3c7b1e8cb6b23fbacc9d40b09f326220917a12ef22cc09"
 
 PYPI_PACKAGE = "pyrate_limiter"
