@@ -433,6 +433,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-media-source \
     ${PN}-meraki \
     ${PN}-met \
+    ${PN}-miele \
     ${PN}-min-max \
     ${PN}-mjpeg \
     ${PN}-mobile-app \

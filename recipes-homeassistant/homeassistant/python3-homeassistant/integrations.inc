@@ -592,6 +592,7 @@ INTEGRATIONS = "\
     ${PN}-media-source \
     ${PN}-meraki \
     ${PN}-met \
+    ${PN}-miele \
     ${PN}-mijndomein-energie \
     ${PN}-min-max \
     ${PN}-mjpeg \
@@ -3457,6 +3458,12 @@ RDEPENDS:${PN}-meraki = "\
 ALLOW_EMPTY:${PN}-met = "1"
 RDEPENDS:${PN}-met = "\
     python3-pymetno (>=0.14.0) \
+"
+
+ALLOW_EMPTY:${PN}-miele = "1"
+RDEPENDS:${PN}-miele = "\
+    ${PN}-application-credentials \
+    python3-pymiele (>=0.6.3) \
 "
 
 ALLOW_EMPTY:${PN}-mijndomein-energie = "1"
