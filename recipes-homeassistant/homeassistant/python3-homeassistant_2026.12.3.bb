@@ -26,7 +26,7 @@ SRC_URI = "git://github.com/home-assistant/core.git;protocol=https;branch=master
            file://0005-Stabilize-corrupt-storage-JSON-assertion.patch \
            file://0001-disable-flaky-test.patch \
            "
-SRCREV = "92da9f154079459b9e547126f9bd9fce726de16a"
+SRCREV = "88cf139e2cae5a6b00e7c4ee747b0cf28178b572"
 
 inherit python_setuptools_build_meta useradd systemd ptest-python-pytest
 
@@ -93,17 +93,19 @@ RDEPENDS:${PN} += "\
     python3-awesomeversion (>=25.8.0) \
     python3-bcrypt (>=5.0.0) \
     python3-certifi (>=2021.5.30) \
-    python3-ciso8601 (>=2.3.3) \
+    python3-ciso8601 (>=2.4.1) \
     python3-core (>=3.14.2) \
-    python3-cronsim (>=2.7) \
+    python3-cronsim (>=2.8) \
     python3-cryptography (>=50.0.2) \
     python3-fnv-hash-fast (>=2.0.3) \
-    python3-hass-nabucasa (>=2.8.1) \
+    python3-hass-nabucasa (>=2.9.1) \
     python3-home-assistant-bluetooth (>=2.0.0) \
     python3-httpx2 (>=2.14.0) \
     python3-ifaddr (>=0.2.0) \
     python3-jinja2 (>=3.1.6) \
     python3-lru-dict (>=1.4.1) \
+    python3-meteorjson (>=3.13.0) \
+    python3-meteorjson-orjson (>=0.1.0) \
     python3-orjson (>=3.13.0) \
     python3-packaging (>=23.1) \
     python3-pillow (>=13.0.0) \
@@ -113,11 +115,11 @@ RDEPENDS:${PN} += "\
     python3-pyjwt (>=2.15.1) \
     python3-pyopenssl (>=26.4.0) \
     python3-pyserial (>=3.5) \
-    python3-python-slugify (>=9.1.3) \
+    python3-python-slugify (>=9.2.0) \
     python3-pyyaml (>=6.0.3) \
     python3-requests (>=2.34.2) \
     python3-securetar (>=2026.10.0) \
-    python3-sqlalchemy (>=2.0.54) \
+    python3-sqlalchemy (>=2.1.9) \
     python3-standard-aifc (>=3.13.0) \
     python3-standard-telnetlib (>=3.13.0) \
     python3-statistics \
@@ -125,29 +127,29 @@ RDEPENDS:${PN} += "\
     python3-typing-extensions (>=4.16.0) \
     python3-ulid-transform (>=2.2.9) \
     python3-urllib3 (>=2.0) \
-    python3-uv (>=0.13.6) \
+    python3-uv (>=0.13.8) \
     python3-webrtc-models (>=0.3.0) \
     python3-yarl (>=1.25.1) \
-    python3-zeroconf (>=0.152.0) \
+    python3-zeroconf (>=0.154.0) \
 "
 
 RDEPENDS:${PN}-ptest += "\
     bash \
     python3-ast-serialize (>=0.12.1) \
     python3-astroid (>=4.3.4) \
-    python3-coverage (>=7.16.2) \
+    python3-coverage (>=7.17.3) \
     python3-freezegun (>=1.5.5) \
     python3-go2rtc-client \
     python3-license-expression (>=30.4.4) \
     python3-mock-open (>=1.4.0) \
-    python3-mypy (>=2.4.0) \
-    python3-pydantic (>=2.14.1) \
+    python3-mypy (>=2.4.1) \
+    python3-pydantic (>=2.14.4) \
     python3-pygithub (>=2.10.0) \
-    python3-pylint (>=4.1.3) \
+    python3-pylint (>=4.1.4) \
     python3-pylint-per-file-ignores (>=4.0.0) \
     python3-pytest-aiohttp (>=1.1.1) \
-    python3-pytest-asyncio (>=1.4.0) \
-    python3-pytest-codspeed (>=5.0.3) \
+    python3-pytest-asyncio (>=1.5.0) \
+    python3-pytest-codspeed (>=5.0.4) \
     python3-pytest-cov (>=7.1.0) \
     python3-pytest-freezer (>=0.4.9) \
     python3-pytest-picked (>=0.5.1) \
@@ -159,8 +161,8 @@ RDEPENDS:${PN}-ptest += "\
     python3-requests (>=2.34.2) \
     python3-requests-mock (>=1.12.1) \
     python3-respx (>=0.23.1) \
-    python3-ruff (>=0.17.3) \
-    python3-syrupy (>=6.1.1) \
+    python3-ruff (>=0.17.5) \
+    python3-syrupy (>=7.0.2) \
     python3-tqdm (>=4.70.1) \
     python3-unidiff (>=1.0.1) \
     tzdata \
@@ -186,6 +188,10 @@ do_install_ptest() {
     install ${S}/pyproject.toml ${D}${PTEST_PATH}/
     install_ptest_tree ${S}/script ${D}${PTEST_PATH}/script
     install_ptest_tree ${S}/tests ${D}${PTEST_PATH}/tests
+    # tests/script/test_find_due_deprecations.py loads this script from the
+    # source root
+    install -D -m 0644 ${S}/.claude/skills/ha-deprecation-cleanup/scripts/find_due_deprecations.py \
+        ${D}${PTEST_PATH}/.claude/skills/ha-deprecation-cleanup/scripts/find_due_deprecations.py
     # tests/mypy_plugins loads the plugin from the source root
     install_ptest_tree ${S}/mypy_plugins ${D}${PTEST_PATH}/mypy_plugins
     # pyproject.toml puts packages/pylint-home-assistant on pythonpath

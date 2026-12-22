@@ -9,18 +9,22 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-acaia \
     ${PN}-accuweather \
     ${PN}-acmeda \
+    ${PN}-actron-air \
     ${PN}-adax \
     ${PN}-adguard \
     ${PN}-advantage-air \
     ${PN}-aemet \
+    ${PN}-aerosmart \
     ${PN}-aftership \
     ${PN}-agent-dvr \
     ${PN}-ai-task \
+    ${PN}-aidot \
     ${PN}-air-quality \
     ${PN}-airgradient \
     ${PN}-airly \
     ${PN}-airnow \
     ${PN}-airos \
+    ${PN}-airpatrol \
     ${PN}-airq \
     ${PN}-airthings \
     ${PN}-airthings-ble \
@@ -37,6 +41,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-alexa \
     ${PN}-alpha-bidet-infrared \
     ${PN}-altruist \
+    ${PN}-amazon-polly \
     ${PN}-amberelectric \
     ${PN}-ambient-network \
     ${PN}-ambient-station \
@@ -48,6 +53,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-anova \
     ${PN}-anthemav \
     ${PN}-anthropic \
+    ${PN}-any-list \
     ${PN}-aosmith \
     ${PN}-apache-kafka \
     ${PN}-apcupsd \
@@ -89,8 +95,11 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-bang-olufsen \
     ${PN}-battery \
     ${PN}-bayesian \
+    ${PN}-benq-projector-infrared \
+    ${PN}-besen \
     ${PN}-binary-sensor \
     ${PN}-bitcoin \
+    ${PN}-bitvis \
     ${PN}-blackbird \
     ${PN}-blebox \
     ${PN}-blink \
@@ -150,8 +159,11 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-counter \
     ${PN}-cover \
     ${PN}-cpuspeed \
+    ${PN}-croma-infrared \
     ${PN}-crownstone \
     ${PN}-daikin \
+    ${PN}-daikin-infrared \
+    ${PN}-danfoss-air \
     ${PN}-datadog \
     ${PN}-date \
     ${PN}-datetime \
@@ -190,6 +202,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-downloader \
     ${PN}-dremel-3d-printer \
     ${PN}-drop-connect \
+    ${PN}-droplet \
     ${PN}-dsmr \
     ${PN}-dsmr-reader \
     ${PN}-duckdns \
@@ -217,6 +230,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-elkm1 \
     ${PN}-elmax \
     ${PN}-elvia \
+    ${PN}-emby \
     ${PN}-emoncms \
     ${PN}-emoncms-history \
     ${PN}-emonitor \
@@ -231,6 +245,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-enphase-envoy \
     ${PN}-environment-canada \
     ${PN}-envisalink \
+    ${PN}-ephember \
     ${PN}-epic-games-store \
     ${PN}-epion \
     ${PN}-epson \
@@ -286,6 +301,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-frontend \
     ${PN}-frontier-silicon \
     ${PN}-fujitsu-fglair \
+    ${PN}-fujitsu-infrared \
     ${PN}-fully-kiosk \
     ${PN}-fyta \
     ${PN}-garage-door \
@@ -431,6 +447,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-mqtt-statestream \
     ${PN}-my \
     ${PN}-myq \
+    ${PN}-nad-infrared \
     ${PN}-namecheapdns \
     ${PN}-network \
     ${PN}-nmap-tracker \
@@ -503,6 +520,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-smartthings \
     ${PN}-smtp \
     ${PN}-snmp \
+    ${PN}-sony-infrared \
     ${PN}-spaceapi \
     ${PN}-speedtestdotnet \
     ${PN}-spider \
@@ -520,6 +538,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-switch \
     ${PN}-switch-as-x \
     ${PN}-switchbot \
+    ${PN}-syslog \
     ${PN}-system-health \
     ${PN}-system-log \
     ${PN}-systemmonitor \
@@ -535,6 +554,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-time \
     ${PN}-time-date \
     ${PN}-timer \
+    ${PN}-timer-list \
     ${PN}-tod \
     ${PN}-todo \
     ${PN}-tomato \
@@ -559,6 +579,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-vacuum \
     ${PN}-valve \
     ${PN}-vibration \
+    ${PN}-voice-support \
     ${PN}-voicerss \
     ${PN}-wake-on-lan \
     ${PN}-wake-word \

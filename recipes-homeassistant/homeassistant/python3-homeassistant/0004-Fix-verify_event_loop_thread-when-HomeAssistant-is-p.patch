@@ -1,4 +1,4 @@
-From 0231d1a21bfd5cd1a52697fdf808d55e6785fbd3 Mon Sep 17 00:00:00 2001
+From b0918e98d407072ac95e1d81889029a30d6ccb07 Mon Sep 17 00:00:00 2001
 From: Joostlek <joostlek@outlook.com>
 Date: Thu, 22 Oct 2026 12:21:17 +0200
 Subject: [PATCH] Fix verify_event_loop_thread when HomeAssistant is patched
@@ -32,10 +32,10 @@ Signed-off-by: xxx <xxx@example.com>
  1 file changed, 6 insertions(+), 1 deletion(-)
 
 diff --git a/homeassistant/core.py b/homeassistant/core.py
-index c420406aea2..4f946e71356 100644
+index 0d360468964..84bc5fab385 100644
 --- a/homeassistant/core.py
 +++ b/homeassistant/core.py
-@@ -246,7 +246,7 @@ def verify_event_loop_thread[**_P, _R](
+@@ -251,7 +251,7 @@ def verify_event_loop_thread[**_P, _R](
  
          def resolve_get_hass(obj: Any) -> HomeAssistant:
              nonlocal get_hass
@@ -44,7 +44,7 @@ index c420406aea2..4f946e71356 100644
                  get_hass = _get_hass_identity
              elif hasattr(obj, "hass"):
                  get_hass = _get_hass_public
-@@ -1341,6 +1341,11 @@ class HomeAssistant:
+@@ -1346,6 +1346,11 @@ class HomeAssistant:
              _LOGGER.warning("Shutdown stage '%s': still running: %s", stage, task)
  
  

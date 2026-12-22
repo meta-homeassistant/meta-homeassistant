@@ -8,9 +8,11 @@ cd "$(dirname "$0")"
 # tests/testing_config and must not run in parallel.
 #
 # Deselected:
-# - test_gen_recorder_db_versions.py and test_core_plugin_selection check
-#   files of the source tree (homeassistant/generated, requirements_all.txt),
-#   which is not installed.
+# - test_gen_recorder_db_versions.py, test_core_plugin_selection and four
+#   test_scaffold.py tests check files of the source tree
+#   (homeassistant/generated, requirements_all.txt,
+#   homeassistant/components/homeassistant/strings.json), which is not
+#   installed.
 # - test_httpx2_ssl.py: Home Assistant 2026.11 pins httpx2 2.14; with the
 #   newer httpx2 in meta-python, httpcore2 uses the system CA store on Linux
 #   instead of truststore, so Home Assistant's certifi replacement is not
@@ -19,6 +21,9 @@ pytest -n auto --dist=loadfile --automake --disable-warnings --ignore=tests/comp
     -k "not test_set_scan_interval_via_platform" \
     --deselect tests/script/test_gen_recorder_db_versions.py \
     --deselect tests/script/hassfest/test_cli.py::test_core_plugin_selection \
+    --deselect tests/script/test_scaffold.py::test_new_integration_asks_for_categories \
+    --deselect tests/script/test_scaffold.py::test_new_integration_requires_integration_type \
+    --deselect tests/script/test_scaffold.py::test_new_helper_integration_is_not_asked_for_integration_type \
     --deselect tests/util/test_httpx2_ssl.py::test_default_ssl_context_uses_certifi \
     --deselect tests/util/test_httpx2_ssl.py::test_default_ssl_context_honors_sslkeylogfile \
     --deselect tests/util/test_httpx2_ssl.py::test_default_ssl_context_does_not_read_ca_bundle \
