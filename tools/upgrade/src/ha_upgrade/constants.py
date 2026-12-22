@@ -34,6 +34,7 @@ INTEGRATION_LOCAL_DEPENDENCIES = {
     "esphome": {"${PN}-infrared", "${PN}-radio-frequency"},
     "kitchen_sink": {"${PN}-infrared", "${PN}-radio-frequency"},
     "mqtt": {"${PN}-infrared"},
+    "raspberry_pi": {"${PN}-rpi-power"},
     "shelly": {"${PN}-infrared"},
     "smlight": {"${PN}-infrared"},
     "zha": {"${PN}-infrared"},

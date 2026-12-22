@@ -641,6 +641,7 @@ INTEGRATIONS = "\
     ${PN}-openhardwaremonitor \
     ${PN}-oru-opower \
     ${PN}-osram-infrared \
+    ${PN}-otbr \
     ${PN}-otp \
     ${PN}-ovhcloud-ai-endpoints \
     ${PN}-owntracks \
@@ -698,6 +699,7 @@ INTEGRATIONS = "\
     ${PN}-rotenso \
     ${PN}-route53 \
     ${PN}-royal1915 \
+    ${PN}-rpi-power \
     ${PN}-rss-feed-template \
     ${PN}-rtorrent \
     ${PN}-ruuvi-gateway \
@@ -779,6 +781,7 @@ INTEGRATIONS = "\
     ${PN}-thermoplus \
     ${PN}-thethingsnetwork-lorawan \
     ${PN}-thomson \
+    ${PN}-thread \
     ${PN}-threshold \
     ${PN}-tibber \
     ${PN}-time \
@@ -3633,6 +3636,13 @@ RDEPENDS:${PN}-osram-infrared = "\
     ${PN}-infrared \
 "
 
+ALLOW_EMPTY:${PN}-otbr = "1"
+RDEPENDS:${PN}-otbr = "\
+    ${PN}-homeassistant-hardware \
+    ${PN}-thread \
+    python3-python-otbr-api (>=3.1.0) \
+"
+
 ALLOW_EMPTY:${PN}-otp = "1"
 RDEPENDS:${PN}-otp = "\
     python3-pyotp (>=2.10.0) \
@@ -3774,6 +3784,7 @@ ALLOW_EMPTY:${PN}-raspberry-pi = "1"
 RDEPENDS:${PN}-raspberry-pi += "\
     ${PN}-hardware \
     ${PN}-homeassistant-hardware \
+    ${PN}-rpi-power \
 "
 
 ALLOW_EMPTY:${PN}-raven-rock-mfg = "1"
@@ -3833,6 +3844,11 @@ ALLOW_EMPTY:${PN}-rotenso = "1"
 ALLOW_EMPTY:${PN}-route53 = "1"
 RDEPENDS:${PN}-route53 = "\
     python3-boto3 (>=1.43.117) \
+"
+
+ALLOW_EMPTY:${PN}-rpi-power = "1"
+RDEPENDS:${PN}-rpi-power = "\
+    python3-rpi-bad-power (>=0.1.0) \
 "
 
 ALLOW_EMPTY:${PN}-rss-feed-template = "1"
@@ -4125,6 +4141,13 @@ RDEPENDS:${PN}-thethingsnetwork-lorawan = "\
 "
 
 ALLOW_EMPTY:${PN}-thomson = "1"
+
+ALLOW_EMPTY:${PN}-thread = "1"
+RDEPENDS:${PN}-thread = "\
+    ${PN}-zeroconf \
+    python3-pyroute2 (>=0.9.6) \
+    python3-python-otbr-api (>=3.1.0) \
+"
 
 ALLOW_EMPTY:${PN}-threshold = "1"
 

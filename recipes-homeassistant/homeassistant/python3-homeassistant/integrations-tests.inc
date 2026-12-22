@@ -465,6 +465,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-openalpr-cloud \
     ${PN}-openhardwaremonitor \
     ${PN}-osram-infrared \
+    ${PN}-otbr \
     ${PN}-otp \
     ${PN}-ovhcloud-ai-endpoints \
     ${PN}-owntracks \
@@ -501,6 +502,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-rest-command \
     ${PN}-rhasspy \
     ${PN}-roborock \
+    ${PN}-rpi-power \
     ${PN}-rss-feed-template \
     ${PN}-ruuvi-gateway \
     ${PN}-samsung-infrared \
@@ -554,6 +556,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-template \
     ${PN}-text \
     ${PN}-thethingsnetwork-lorawan \
+    ${PN}-thread \
     ${PN}-threshold \
     ${PN}-tibber \
     ${PN}-time \
