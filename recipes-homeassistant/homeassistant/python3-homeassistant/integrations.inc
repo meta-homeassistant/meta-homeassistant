@@ -694,6 +694,7 @@ INTEGRATIONS = "\
     ${PN}-rest-command \
     ${PN}-rexel \
     ${PN}-rhasspy \
+    ${PN}-roborock \
     ${PN}-rotenso \
     ${PN}-route53 \
     ${PN}-royal1915 \
@@ -3818,6 +3819,12 @@ ALLOW_EMPTY:${PN}-rexel = "1"
 ALLOW_EMPTY:${PN}-rhasspy = "1"
 RDEPENDS:${PN}-rhasspy = "\
     ${PN}-intent \
+"
+
+ALLOW_EMPTY:${PN}-roborock = "1"
+RDEPENDS:${PN}-roborock = "\
+    python3-python-roborock (>=7.26.1) \
+    python3-vacuum-map-parser-roborock (>=0.1.5) \
 "
 
 ALLOW_EMPTY:${PN}-rotenso = "1"

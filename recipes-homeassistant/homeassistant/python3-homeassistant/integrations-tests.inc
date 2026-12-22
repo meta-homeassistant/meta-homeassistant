@@ -500,6 +500,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-rest \
     ${PN}-rest-command \
     ${PN}-rhasspy \
+    ${PN}-roborock \
     ${PN}-rss-feed-template \
     ${PN}-ruuvi-gateway \
     ${PN}-samsung-infrared \
