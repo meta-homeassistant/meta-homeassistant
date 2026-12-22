@@ -7,7 +7,7 @@ RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 SRC_URI = "git://github.com/Vaskivskyi/asusrouter;protocol=https;tag=${PV};branch=main \
            file://0001-relax-build-requirement.patch \
            "
-SRCREV = "8de97bfa8ffe3efa2f6d1ec30bb95187d13ab37a"
+SRCREV = "5a8c7bdafbee30b33555780b13ffa8b6ea0039ef"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 
