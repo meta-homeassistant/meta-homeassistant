@@ -4,8 +4,8 @@ LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=86d3f3a95c324c9479bd8986968f4327"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI = "git://github.com/allenporter/gcal_sync.git;branch=main;protocol=https"
-SRCREV = "500650c290126743b36ed1a28d989d2f7f846138"
+SRC_URI = "git://github.com/allenporter/gcal_sync.git;branch=main;protocol=https;tag=${PV}"
+SRCREV = "9c5dcc529077a9083f787f6d9980683219c739cd"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 
