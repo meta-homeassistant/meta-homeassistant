@@ -7,13 +7,14 @@ LIC_FILES_CHKSUM = "\
 "
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "adbc1a95a517db1c571d8486de38b07aa880445afd3816838fef420b824d9acc"
+SRC_URI[sha256sum] = "970e8b35312b4926942d170a8cadbb3b79760db31560bc80914701a5c49704ff"
 
 DEPENDS += "python3-hatch-vcs-native python3-setuptools-scm-native"
 
 inherit pypi python_hatchling ptest-python-pytest
 
 RDEPENDS:${PN} = "\
+    python3-calendaring-config (>=0.5) \
     python3-dateutil \
     python3-dnspython \
     python3-icalendar (>=6.0.0) \
