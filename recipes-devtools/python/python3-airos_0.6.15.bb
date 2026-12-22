@@ -7,7 +7,7 @@ RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 SRC_URI = "git://github.com/compatech/python-airos;protocol=https;tag=v${PV};branch=main \
            file://0001-relax-build-requirement.patch \
            "
-SRCREV = "83457b1bac2086b1c35a7faa77c40bd92106f02d"
+SRCREV = "c9b8aaa135a0904775af8f27d11af86b1680f0b9"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 
