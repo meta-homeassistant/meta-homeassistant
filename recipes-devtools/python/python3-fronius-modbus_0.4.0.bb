@@ -11,7 +11,7 @@ RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 DEPENDS += "python3-hatch-vcs-native"
 
 SRC_URI = "git://github.com/farmio/fronius-modbus.git;protocol=https;branch=main;tag=${PV}"
-SRCREV = "ba48b916bd550a0612e8f4b8e647c23c94427c66"
+SRCREV = "86d089eb42dfe1e23cd4fa35d50e0dc1ea6eb866"
 
 inherit python_hatchling ptest-python-pytest
 
