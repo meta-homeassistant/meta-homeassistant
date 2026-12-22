@@ -733,6 +733,7 @@ INTEGRATIONS = "\
     ${PN}-smart-rollos \
     ${PN}-smarther \
     ${PN}-smartthings \
+    ${PN}-smlight \
     ${PN}-smtp \
     ${PN}-smud \
     ${PN}-snmp \
@@ -3962,6 +3963,14 @@ ALLOW_EMPTY:${PN}-smartthings = "1"
 RDEPENDS:${PN}-smartthings = "\
     ${PN}-application-credentials \
     python3-pysmartthings (>=4.1.0) \
+"
+
+ALLOW_EMPTY:${PN}-smlight = "1"
+RDEPENDS:${PN}-smlight = "\
+    ${PN}-bluetooth \
+    ${PN}-infrared \
+    python3-bleak-smlight (>=1.1.0) \
+    python3-pysmlight (>=0.6.3) \
 "
 
 ALLOW_EMPTY:${PN}-smtp = "1"

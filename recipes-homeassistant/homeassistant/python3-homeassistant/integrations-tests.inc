@@ -522,6 +522,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-siren \
     ${PN}-sleep-as-android \
     ${PN}-smartthings \
+    ${PN}-smlight \
     ${PN}-smtp \
     ${PN}-snmp \
     ${PN}-sony-infrared \

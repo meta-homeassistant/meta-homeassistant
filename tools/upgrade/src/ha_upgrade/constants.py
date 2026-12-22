@@ -35,6 +35,7 @@ INTEGRATION_LOCAL_DEPENDENCIES = {
     "kitchen_sink": {"${PN}-infrared", "${PN}-radio-frequency"},
     "mqtt": {"${PN}-infrared"},
     "shelly": {"${PN}-infrared"},
+    "smlight": {"${PN}-infrared"},
     "zha": {"${PN}-infrared"},
 }
 
