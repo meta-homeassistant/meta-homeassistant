@@ -26,7 +26,7 @@ do_compile:prepend() {
     unset ZSTD_SYS_USE_PKG_CONFIG
 }
 
-SRC_URI[sha256sum] = "d762215478854f6cf20c3faed8f1eb30c8101d568e7bc32a3abafc063929d5c5"
+SRC_URI[sha256sum] = "55c0b405e75dea1d1c53efc9a8e0725f4031be0e219ec2a08b15d78ece9a616a"
 
 inherit pypi python_maturin cargo-update-recipe-crates pkgconfig
 
