@@ -4,7 +4,7 @@ LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=86d3f3a95c324c9479bd8986968f4327"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "f64ff778cd06cad3e64b09aa4d474766bf1eba22dafb86cd2e2cc2d1d0435102"
+SRC_URI[sha256sum] = "aa3ab1e5fb22b7442029713cecc2d932e2266ce77c21cbfe3adcb81da1b157ba"
 
 DEPENDS += "python3-wheel-native"
 
