@@ -7,8 +7,10 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=4a8a03ceb18c4f191643ef270d79452c"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
 # The PyPI sdist does not contain the test suite.
-SRC_URI = "git://github.com/brianegge/aioipp.git;protocol=https;branch=main;tag=${PV}"
-SRCREV = "23048456513886726a2c816c561fda9c8dc2d6a6"
+SRC_URI = "git://github.com/brianegge/aioipp.git;protocol=https;branch=main;tag=${PV} \
+           file://0001-tests-accept-the-OpenSSL-4-name-of-the-handshake-fai.patch \
+           "
+SRCREV = "badffc6809f16049b7f27530c21c980d35ccf33a"
 
 inherit python_poetry_core ptest-python-pytest
 
