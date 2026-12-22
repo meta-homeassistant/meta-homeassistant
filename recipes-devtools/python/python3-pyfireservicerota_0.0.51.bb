@@ -4,7 +4,7 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=a6b577fee70e992fb738a8c899402b2b"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "652da7c2ddddac7e98583c3bf7e09aa0860d6d8356485856cfdd81df1866930d"
+SRC_URI[sha256sum] = "197fe13aa627bf467876d720493ccd734f3fcd399261a1aa0dabc0908e891bf3"
 
 DEPENDS = "python3-pdm-backend-native"
 
