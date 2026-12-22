@@ -8,11 +8,10 @@ DEPENDS += "\
     python3-setuptools-git-versioning-native \
 "
 
-SRC_URI:append = " \
-    file://0001-Allow-setuptools-git-versioning-3.patch \
-    file://run-ptest \
-"
-SRC_URI[sha256sum] = "95edd2eed8432f27d59177d292f8ef56d897c722885b757510ca2cdc1eca9250"
+SRC_URI += "file://0001-Allow-setuptools-git-versioning-3.patch \
+           file://run-ptest \
+           "
+SRC_URI[sha256sum] = "4b59ebdd74c3f7d56fa5a6b67b51b8ac224201b1ee527adcfef71c51080ebf47"
 
 inherit pypi python_setuptools_build_meta ptest-python-pytest
 
