@@ -650,7 +650,6 @@ INTEGRATIONS = "\
     ${PN}-proxy \
     ${PN}-pse \
     ${PN}-psoklahoma \
-    ${PN}-pulseaudio-loopback \
     ${PN}-push \
     ${PN}-pushsafer \
     ${PN}-quadrafire \
@@ -3692,11 +3691,6 @@ RDEPENDS:${PN}-proxy = "\
 ALLOW_EMPTY:${PN}-pse = "1"
 
 ALLOW_EMPTY:${PN}-psoklahoma = "1"
-
-ALLOW_EMPTY:${PN}-pulseaudio-loopback = "1"
-RDEPENDS:${PN}-pulseaudio-loopback = "\
-    python3-pulsectl (>=23.5.2) \
-"
 
 ALLOW_EMPTY:${PN}-push = "1"
 RDEPENDS:${PN}-push = "\

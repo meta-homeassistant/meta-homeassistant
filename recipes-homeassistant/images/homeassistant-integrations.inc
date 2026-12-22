@@ -586,7 +586,6 @@ IMAGE_INSTALL:append = "\
     python3-homeassistant-proxy \
     python3-homeassistant-pse \
     python3-homeassistant-psoklahoma \
-    python3-homeassistant-pulseaudio-loopback \
     python3-homeassistant-push \
     python3-homeassistant-pushsafer \
     python3-homeassistant-quadrafire \
