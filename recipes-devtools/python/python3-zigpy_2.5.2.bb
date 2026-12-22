@@ -12,7 +12,7 @@ SRC_URI = "git://github.com/zigpy/zigpy;protocol=https;tag=${PV};branch=dev \
            file://run-ptest \
            file://0001-relax-build-requirement.patch \
            "
-SRCREV = "10b68377bcbd9a8b15cbbfb506cebdc450704614"
+SRCREV = "77107ead91820b568fd8a39e1825c2d5e5735eee"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 
