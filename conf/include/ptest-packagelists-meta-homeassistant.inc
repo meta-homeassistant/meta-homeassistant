@@ -199,6 +199,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-python-google-drive-api \
     python3-python-google-maps-routing-api \
     python3-python-memcached \
+    python3-python-otbr-api \
     python3-python-swisscom-internet-box \
     python3-pytibber \
     python3-pyyaml-ft \
