@@ -688,6 +688,7 @@ INTEGRATIONS = "\
     ${PN}-recovery-mode \
     ${PN}-remote \
     ${PN}-remote-calendar \
+    ${PN}-reolink \
     ${PN}-repairs \
     ${PN}-rest \
     ${PN}-rest-command \
@@ -3789,6 +3790,14 @@ ALLOW_EMPTY:${PN}-remote = "1"
 ALLOW_EMPTY:${PN}-remote-calendar = "1"
 RDEPENDS:${PN}-remote-calendar = "\
     python3-ical (>=14.3.1) \
+"
+
+ALLOW_EMPTY:${PN}-reolink = "1"
+RDEPENDS:${PN}-reolink = "\
+    ${PN}-ffmpeg \
+    ${PN}-http \
+    ${PN}-webhook \
+    python3-reolink-aio (>=0.23.4) \
 "
 
 ALLOW_EMPTY:${PN}-repairs = "1"

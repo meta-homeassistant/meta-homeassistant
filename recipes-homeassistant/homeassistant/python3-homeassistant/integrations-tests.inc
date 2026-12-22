@@ -495,6 +495,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-recovery-mode \
     ${PN}-remote \
     ${PN}-remote-calendar \
+    ${PN}-reolink \
     ${PN}-repairs \
     ${PN}-rest \
     ${PN}-rest-command \
