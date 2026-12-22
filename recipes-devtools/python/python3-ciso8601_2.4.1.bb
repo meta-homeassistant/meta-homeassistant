@@ -6,7 +6,7 @@ RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
 inherit pypi setuptools3 ptest-python-pytest
 
-SRC_URI[sha256sum] = "db5d78d9fb0de8686fbad1c1c2d168ed52efb6e8bf8774ae26226e5034a46dae"
+SRC_URI[sha256sum] = "76452eacea17b948645c66ca92b7d282e909dc04e9b158340adced09b3f77ee3"
 
 RDEPENDS:${PN} = "\
     python3-pytz \
