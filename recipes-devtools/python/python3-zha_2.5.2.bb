@@ -12,7 +12,7 @@ SRC_URI = "git://github.com/zigpy/zha;protocol=https;tag=${PV};branch=dev \
            file://0001-Repair-test-event-loop.patch \
            file://0001-relax-build-requirement.patch \
            "
-SRCREV = "cf3129e9cb0f83809e95ad5f9a63d8d105ba13b9"
+SRCREV = "da12a4382fb202dd79d8ece67921dbf60ba06fac"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 
