@@ -5,7 +5,7 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=41e038530f86b1b37b29ec7c9c4a7218"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "1ff97c434d9ddeee7b3f73b9590d4abe093adc91de8278150d54385178570acb"
+SRC_URI[sha256sum] = "189b70c79f29acff58dcca91809bdc7390676c5b3c4ce4efbb346df2a854273f"
 
 inherit pypi python_setuptools_build_meta ptest-python-pytest
 
