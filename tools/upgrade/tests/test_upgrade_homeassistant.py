@@ -27,6 +27,7 @@ from ha_upgrade.providers import (
     _parse_active_recipe_versions,
     _parse_devtool_workspace_recipes,
     _provider_plan_actions,
+    _required_recipe_versions,
     _resolve_provider_srcrev,
     _stage_insufficient_providers,
 )
@@ -507,6 +508,24 @@ class ProviderCatalogTests(unittest.TestCase):
         self.assertIn("python3-update (1.9 -> 2.0)", actions[2])
         self.assertIn("python3-missing (no exact active provider)", actions[3])
         self.assertNotIn("Reuse python3-ready", "\n".join(actions))
+
+    def test_required_versions_are_pep440_normalized(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            core_recipe = Path(temp_dir) / "python3-homeassistant.bb"
+            core_recipe.write_text(
+                'RDEPENDS:${PN} = "\\\n    python3-zeroconf (>=0.154.00) \\\n"\n',
+                encoding="utf-8",
+            )
+            required = _required_recipe_versions(
+                {"simplisafe": {"python3-simplisafe-python": "2026.09.0"}},
+                {"simplisafe"},
+                core_recipe,
+            )
+
+        # PyPI publishes simplisafe-python==2026.09.0 as 2026.9.0, so devtool
+        # must ask for the normalized version to find the release file.
+        self.assertEqual(required["python3-simplisafe-python"], "2026.9.0")
+        self.assertEqual(required["python3-zeroconf"], "0.154.0")
 
     def test_resolves_requested_git_tag_to_commit_without_mutating_remote(self):
         with (
