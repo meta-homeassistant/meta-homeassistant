@@ -3,13 +3,12 @@ HOMEPAGE = "https://github.com/Instagram/LibCST"
 LICENSE = "MIT"
 
 LIC_FILES_CHKSUM = "\
-    file://LICENSE;md5=bb0bb1a5e064e5019d855a2d28147544 \
-    file://native/libcst/LICENSE;md5=bb0bb1a5e064e5019d855a2d28147544 \
-    file://native/libcst/src/tokenizer/core/LICENSE;md5=baa042022c799cfd984b3354c4c1ccc1 \
+    file://LICENSE;md5=25472fa3e2e493916c6944877a116db7 \
+    file://native/libcst/LICENSE;md5=ae79e563b8a09c8fc37978f18dbaa640 \
     file://native/libcst_derive/LICENSE;md5=bb0bb1a5e064e5019d855a2d28147544 \
 "
 
-SRC_URI[sha256sum] = "e72e1816eed63f530668e93a4c22ff1cf8b91ddce0ec53e597d3f6c53e103ec7"
+SRC_URI[sha256sum] = "3d0a2a2aaee4eb5f70eba9339284a67cc48d1fc7d680a081c2b5075472a58222"
 
 DEPENDS += "python3-setuptools-scm-native python3-wheel-native"
 
