@@ -6,11 +6,10 @@ RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
 DEPENDS += "python3-wheel-native"
 
-SRC_URI += "\
-    file://0001-make-PEP-517-compatible.patch \
-    file://0002-fix-compilation.patch \
-"
-SRC_URI[sha256sum] = "601f3742b9ea5e1c17a14fd191269ca765040cc9fe1758ecc3f9a23544fca8e2"
+SRC_URI += "file://0001-make-PEP-517-compatible.patch \
+           file://0002-fix-compilation.patch \
+           "
+SRC_URI[sha256sum] = "6cd73dfc0a9aeda18a5def4f459c83eb3e9ef3513db37471036f486def164802"
 
 inherit pypi python_setuptools_build_meta ptest-python-pytest
 
