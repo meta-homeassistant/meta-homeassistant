@@ -4,7 +4,7 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENCE;md5=34a0716df7fee7be0603abfdd3bf023c"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "b565dec2f2e90b9443549e6f28690edf71f233a2c2a2aaca9f3dc5837ff7ceab"
+SRC_URI[sha256sum] = "915dd7415a89adea40cd7ec6dbde7e34578c519de564af00a833b2cb42801c8a"
 
 inherit pypi python_hatchling ptest-python-pytest
 
