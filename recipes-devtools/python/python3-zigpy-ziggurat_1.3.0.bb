@@ -13,8 +13,9 @@ DEPENDS += "python3-setuptools-git-versioning-native python3-wheel-native"
 
 SRC_URI = "git://github.com/zigpy/zigpy-ziggurat.git;protocol=https;branch=dev;tag=v${PV} \
            file://0001-pyproject.toml-allow-setuptools-git-versioning-3.patch \
+           file://0002-pyproject.toml-only-package-zigpy_ziggurat.patch \
            "
-SRCREV = "fa1edc5113bad343d07c03ef2649a8947b82e4d0"
+SRCREV = "df7c13673d60e484adfc62c79e3cec85c50d767f"
 
 inherit python_setuptools_build_meta ptest-python-pytest
 

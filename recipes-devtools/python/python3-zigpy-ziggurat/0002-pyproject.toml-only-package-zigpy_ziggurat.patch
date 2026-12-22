@@ -1,0 +1,29 @@
+From dc6d2901ba29074541fb356baa7023c932a23fbf Mon Sep 17 00:00:00 2001
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Sun, 20 Dec 2026 20:45:56 +0100
+Subject: [PATCH] pyproject.toml: only package zigpy_ziggurat
+
+Automatic package discovery with an exclude list also picks up any other
+Python directory in the source tree, such as a build tool's work
+directory linked into it, and ships it as a namespace package. List the
+one package to install instead.
+
+Upstream-Status: Pending
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 6582511..61e28dc 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -23,7 +23,7 @@ dependencies = [
+ ziggurat = "zigpy_ziggurat.zigbee.application:ControllerApplication"
+ 
+ [tool.setuptools.packages.find]
+-exclude = ["tests", "tests.*"]
++include = ["zigpy_ziggurat*"]
+ 
+ [dependency-groups]
+ testing = [
