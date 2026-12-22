@@ -7,7 +7,7 @@ RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 DEPENDS += "python3-uv-dynamic-versioning-native"
 
 SRC_URI += "file://0001-add-compatibility-for-pytest-asyncio.patch"
-SRC_URI[sha256sum] = "bdac14b9a225f0230cfe85bf3a1ab5629c8a7521df8d51db2f79da2ab52dc7c7"
+SRC_URI[sha256sum] = "646b7d981d1fdfe50108127e1b000792fa14121ce3676390dc6fc438254e83b2"
 
 inherit pypi python_hatchling ptest-python-pytest
 
