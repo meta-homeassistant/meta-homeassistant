@@ -4,7 +4,7 @@ LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=c11f6785f26e567a799a64201e1ce6c3"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "58c4b7e21ff4d1351f425d70191d61f558f04c5de4670c576b4e4d43e1cbc6d5"
+SRC_URI[sha256sum] = "d4f302683662763bb274fdd9f9759ccf6bcf9e942c4746b22f6f34d42cdbaf78"
 
 inherit pypi python_hatchling
 
