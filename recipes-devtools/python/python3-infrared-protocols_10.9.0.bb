@@ -6,11 +6,15 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=a07b308b0a0080746c4fff7e2a8b6e57"
 
 # The PyPI sdist does not contain the test suite.
-SRC_URI = "git://github.com/home-assistant-libs/infrared-protocols.git;protocol=https;branch=main;tag=${PV}"
-SRC_URI += "file://0001-relax-setuptools-requirement.patch"
-SRCREV = "bc79639682dafe0f89bc08ff5bb967ec4a4ba302"
+SRC_URI = "git://github.com/home-assistant-libs/infrared-protocols.git;protocol=https;branch=main;tag=${PV} \
+           file://0001-relax-setuptools-requirement.patch \
+           "
+SRCREV = "7b04eaf623574b67ced64413f72e9d70833942ac"
 
 inherit python_setuptools_build_meta ptest-python-pytest
+
+# infrared_protocols/commands/_decode.py imports statistics.
+RDEPENDS:${PN} += "python3-statistics"
 
 # The pytest configuration lives in pyproject.toml.
 do_install_ptest:append() {
