@@ -613,6 +613,14 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-zwave-me \
 ', '', d)}"
 
+# - test_pr_download_cache_sha_read_error expects that a file without read
+#   permission cannot be read, which does not hold for root.
+# - test_fixture_functions expects the source tree layout.
+COMPONENT_TEST_DESELECT = "\
+    tests/components/frontend/test_pr_download.py::test_pr_download_cache_sha_read_error \
+    tests/components/zwave_js/scripts/test_convert_device_diagnostics_to_fixture.py::test_fixture_functions \
+"
+
 addtask addptest after do_configure before do_compile
 
 python do_addptest () {
@@ -649,6 +657,8 @@ python do_addptest () {
                 ]
                 file.write(f"\n# Tests for integrations starting with '{letter}'\n")
                 file.write("pytest -n 8 --dist=loadfile --automake \\\n")
+                for test in (d.getVar('COMPONENT_TEST_DESELECT') or '').split():
+                    file.write(f"  --deselect {test} \\\n")
                 file.write(
                     "  "
                     + " \\\n  ".join(component_paths)

@@ -1,0 +1,70 @@
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Tue, 22 Dec 2026 14:30:00 +0100
+Subject: [PATCH] tests: adapt to mock calls of __aenter__
+
+Current Python versions record the calls of __aenter__ and __aexit__ on a
+MagicMock without the mock itself as argument.
+
+Upstream-Status: Pending
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+--- a/tests/components/homeassistant_hardware/test_util.py
++++ b/tests/components/homeassistant_hardware/test_util.py
+@@ -922,15 +922,15 @@
+     assert owner1.temporarily_stop.mock_calls == [
+         call(hass),
+         # pylint: disable-next=unnecessary-dunder-call
+-        call().__aenter__(ANY),
+-        call().__aexit__(ANY, None, None, None),
++        call().__aenter__(),
++        call().__aexit__(None, None, None),
+     ]
+ 
+     assert owner2.temporarily_stop.mock_calls == [
+         call(hass),
+         # pylint: disable-next=unnecessary-dunder-call
+-        call().__aenter__(ANY),
+-        call().__aexit__(ANY, None, None, None),
++        call().__aenter__(),
++        call().__aexit__(None, None, None),
+     ]
+ 
+ 
+@@ -992,14 +992,14 @@
+     assert owner1.temporarily_stop.mock_calls == [
+         call(hass),
+         # pylint: disable-next=unnecessary-dunder-call
+-        call().__aenter__(ANY),
+-        call().__aexit__(ANY, HomeAssistantError, exc.value, ANY),
++        call().__aenter__(),
++        call().__aexit__(HomeAssistantError, exc.value, ANY),
+     ]
+     assert owner2.temporarily_stop.mock_calls == [
+         call(hass),
+         # pylint: disable-next=unnecessary-dunder-call
+-        call().__aenter__(ANY),
+-        call().__aexit__(ANY, HomeAssistantError, exc.value, ANY),
++        call().__aenter__(),
++        call().__aexit__(HomeAssistantError, exc.value, ANY),
+     ]
+ 
+ 
+@@ -1052,14 +1052,14 @@
+     assert owner1.temporarily_stop.mock_calls == [
+         call(hass),
+         # pylint: disable-next=unnecessary-dunder-call
+-        call().__aenter__(ANY),
+-        call().__aexit__(ANY, HomeAssistantError, exc.value, ANY),
++        call().__aenter__(),
++        call().__aexit__(HomeAssistantError, exc.value, ANY),
+     ]
+     assert owner2.temporarily_stop.mock_calls == [
+         call(hass),
+         # pylint: disable-next=unnecessary-dunder-call
+-        call().__aenter__(ANY),
+-        call().__aexit__(ANY, HomeAssistantError, exc.value, ANY),
++        call().__aenter__(),
++        call().__aexit__(HomeAssistantError, exc.value, ANY),
+     ]
+ 
+ 

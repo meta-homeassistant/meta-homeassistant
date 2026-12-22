@@ -25,6 +25,7 @@ SRC_URI = "git://github.com/home-assistant/core.git;protocol=https;branch=master
            file://0004-Fix-verify_event_loop_thread-when-HomeAssistant-is-p.patch \
            file://0005-Stabilize-corrupt-storage-JSON-assertion.patch \
            file://0006-Support-string-annotations-in-frozen_dataclass_compat.patch \
+           file://0007-tests-adapt-to-mock-calls-of-__aenter__.patch \
            file://0001-disable-flaky-test.patch \
            "
 SRCREV = "88cf139e2cae5a6b00e7c4ee747b0cf28178b572"
@@ -203,10 +204,11 @@ do_install_ptest() {
     # distribution.
     install_ptest_tree ${S}/packages/pytest-homeassistant/pytest_homeassistant ${D}${PTEST_PATH}/pytest_homeassistant
     install_ptest_tree ${S}/packages/hassfest/hassfest ${D}${PTEST_PATH}/hassfest
-    # Core pins pytest 9.0; pytest >= 9.1 shortens long string parameter
-    # IDs, which then no longer match the names in the snapshot files.
-    sed -i '/^\[tool\.pytest\.ini_options\]/a parametrize_long_str_id_strategy = "legacy"' \
-        ${D}${PTEST_PATH}/pyproject.toml
+    # Some tests read these files from the source tree.
+    for component in homeassistant sensor; do
+        install -D -m 0644 ${S}/homeassistant/components/$component/strings.json \
+            ${D}${PTEST_PATH}/homeassistant/components/$component/strings.json
+    done
     install -m 0755 ${UNPACKDIR}/run-ptest-core ${D}${PTEST_PATH}/run-ptest-core
     install -m 0644 ${UNPACKDIR}/ptest-common.sh ${D}${PTEST_PATH}/ptest-common.sh
     if ${@bb.utils.contains('PACKAGECONFIG', 'integration-tests', 'true', 'false', d)}; then
