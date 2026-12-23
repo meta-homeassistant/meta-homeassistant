@@ -12,6 +12,8 @@ LIC_FILES_CHKSUM = "\
 # The PyPI sdist lacks the tests.
 SRC_URI = "\
     git://github.com/danifus/pyzipper.git;protocol=https;branch=master;tag=v${PV} \
+    file://0001-Use-pycryptodome-instead-of-pycryptodomex.patch \
+    file://0002-pyproject.toml-only-package-pyzipper.patch \
     file://run-ptest \
 "
 SRCREV = "a814388f5a8a7b172ee2e2ca668fc33c7516e6bc"
@@ -22,7 +24,7 @@ PTEST_PYTEST_DIR = "test"
 
 RDEPENDS:${PN} += "\
     python3-compression \
-    python3-pycryptodomex \
+    python3-pycryptodome \
     python3-shell \
     python3-threading \
 "
