@@ -1,0 +1,29 @@
+SUMMARY = "Replacement for zipfile that reads and writes AES encrypted zip files"
+HOMEPAGE = "https://github.com/danifus/pyzipper"
+LICENSE = "MIT AND Python-2.0.1"
+LIC_FILES_CHKSUM = "\
+    file://LICENSE;md5=071d2ac98270ded0aaee727c1d18f679 \
+    file://LICENSE.python;md5=c30da0578af74ac67958624d4efc9ad3 \
+"
+
+# Submitted to meta-python, drop this recipe once it is available there:
+# https://lore.kernel.org/all/20261222-to-meta-python-v1-0-c8dba9241292@roosesweb.de/
+#
+# The PyPI sdist lacks the tests.
+SRC_URI = "\
+    git://github.com/danifus/pyzipper.git;protocol=https;branch=master;tag=v${PV} \
+    file://run-ptest \
+"
+SRCREV = "a814388f5a8a7b172ee2e2ca668fc33c7516e6bc"
+
+inherit python_setuptools_build_meta ptest-python-pytest
+
+PTEST_PYTEST_DIR = "test"
+
+RDEPENDS:${PN} += "\
+    python3-compression \
+    python3-pycryptodomex \
+    python3-shell \
+    python3-threading \
+"
+RDEPENDS:${PN}-ptest += "python3-modules"
