@@ -205,6 +205,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-pytibber \
     python3-pyyaml-ft \
     python3-pyzipper \
+    python3-reolink-aio \
     python3-requirements-parser \
     python3-restructuredtext-lint \
     python3-rf-protocols \
