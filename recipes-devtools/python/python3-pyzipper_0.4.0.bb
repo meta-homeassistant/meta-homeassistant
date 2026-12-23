@@ -7,7 +7,7 @@ LIC_FILES_CHKSUM = "\
 "
 
 # Submitted to meta-python, drop this recipe once it is available there:
-# https://lore.kernel.org/all/20261222-to-meta-python-v1-0-c8dba9241292@roosesweb.de/
+# https://lore.kernel.org/all/20261223-to-meta-python-v2-0-e9ce0caf087a@roosesweb.de/
 #
 # The PyPI sdist lacks the tests.
 SRC_URI = "\

@@ -11,7 +11,9 @@ SQLAlchemy 2.1 builds with Cython 3.2.9: built with 3.2.9 and with
 test/orm/test_query.py give the same result (11389 passed; one failure
 in both, from running the tests against the installed package).
 
-Upstream-Status: Inappropriate [oe-core specific: drop once oe-core has Cython >= 3.3]
+Drop once oe-core has Cython >= 3.3.
+
+Upstream-Status: Inappropriate [oe-core specific]
 Signed-off-by: Thomas Roos <thomas@roosesweb.de>
 ---
  pyproject.toml | 2 +-
