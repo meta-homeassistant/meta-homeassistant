@@ -81,6 +81,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-dlms-cosem \
     python3-docstring-parser \
     python3-doorbirdpy \
+    python3-dpkt \
     python3-dsmr-parser \
     python3-dynalite-devices \
     python3-eheimdigital \
@@ -157,6 +158,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-mcp-types \
     python3-mechanize \
     python3-meteorjson \
+    python3-meteorjson-orjson \
     python3-mistune \
     python3-modbus-connection \
     python3-mutagen \
@@ -218,6 +220,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-soundfile \
     python3-standard-aifc \
     python3-standard-telnetlib \
+    python3-striprtf \
     python3-structlog \
     python3-tcolorpy \
     python3-tempora \
@@ -241,6 +244,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
 "
 
 PTESTS_SLOW_META_HOMEASSISTANT = "\
+    python3-asyncpg \
 "
 
 # python3-mcp: since 2.x the test suite imports logfire, blockbuster

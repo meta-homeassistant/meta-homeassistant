@@ -5,8 +5,11 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=7f34550ca55dff99b9d50c5b28f4c266"
 
 # Submitted to meta-python, drop this recipe once it is available there:
 # https://lore.kernel.org/all/20261223-to-meta-python-v2-0-e9ce0caf087a@roosesweb.de/
-SRC_URI[sha256sum] = "5a822d075e17417934ed3add6fc79b5fc8fb544fe4370b2f894cdd28f0ddd78e"
+#
+# The PyPI sdist lacks the tests.
+SRC_URI = "git://github.com/joshy/striprtf.git;protocol=https;branch=master;tag=v${PV}"
+SRCREV = "6365066867a5d94dff6d2d534e01138d34550d45"
 
-inherit pypi python_hatchling
+inherit python_hatchling ptest-python-pytest
 
 DEPENDS += "python3-hatch-vcs-native"
