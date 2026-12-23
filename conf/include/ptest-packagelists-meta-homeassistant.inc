@@ -71,6 +71,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-cookidoo-api \
     python3-crccheck \
     python3-cronsim \
+    python3-csrmesh \
     python3-dacite \
     python3-ddt \
     python3-deepdiff \

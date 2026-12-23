@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Wed, 23 Dec 2026 02:33:07 +0100
+Subject: [PATCH] Use pycryptodome instead of pycryptodomex
+
+pycryptodome 4 is no longer released as pycryptodomex (the Cryptodome
+namespace). Import from the Crypto namespace of pycryptodome instead.
+
+Upstream-Status: Pending
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+ README.md         | 2 +-
+ csrmesh/crypto.py | 2 +-
+ setup.py          | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/README.md b/README.md
+index 075614c..77274c0 100644
+--- a/README.md
++++ b/README.md
+@@ -11,7 +11,7 @@ Reverse engineered bearer/bridge implementation of the CSRMesh BTLE protocol inc
+  * Python 2.7.x or 3.x
+  * bluez 5.3 or newer
+  * bluepy
+- * pycryptodomex
++ * pycryptodome
+ 
+ # Usage
+     csrmesh-cli {lightbulb,move} [-h] --pin (4 digit pin) --dest (destination BTLE address)
+diff --git a/csrmesh/crypto.py b/csrmesh/crypto.py
+index e2f17f8..28dd44c 100644
+--- a/csrmesh/crypto.py
++++ b/csrmesh/crypto.py
+@@ -2,7 +2,7 @@ import hmac
+ import hashlib
+ import struct
+ import random
+-from Cryptodome.Cipher import AES
++from Crypto.Cipher import AES
+ 
+ def network_key_from_pin(pin):
+     #Derives the long term network key(128 bits) from the 4 digit setup PIN
+diff --git a/setup.py b/setup.py
+index 72cfb3c..987a752 100644
+--- a/setup.py
++++ b/setup.py
+@@ -20,7 +20,7 @@ setup(name='csrmesh',
+         packages=['csrmesh'],
+         install_requires=[
+         'bluepy',
+-        'pycryptodomex',
++        'pycryptodome',
+         ],
+         scripts=[
+         'bin/csrmesh-cli',
