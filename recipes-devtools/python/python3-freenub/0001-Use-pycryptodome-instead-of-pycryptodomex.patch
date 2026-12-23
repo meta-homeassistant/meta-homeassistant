@@ -1,0 +1,65 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Wed, 23 Dec 2026 02:36:35 +0100
+Subject: [PATCH] Use pycryptodome instead of pycryptodomex
+
+pycryptodome 4 is no longer released as pycryptodomex (the Cryptodome
+namespace). Import from the Crypto namespace of pycryptodome instead.
+
+Upstream-Status: Pending
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+ pubnub/crypto.py          | 4 ++--
+ pubnub/pnconfiguration.py | 2 +-
+ pyproject.toml            | 2 +-
+ tests/test_init.py        | 2 +-
+ 4 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/pubnub/crypto.py b/pubnub/crypto.py
+index 8a3f434..ff871ec 100644
+--- a/pubnub/crypto.py
++++ b/pubnub/crypto.py
+@@ -3,8 +3,8 @@ import json
+ import random
+ from base64 import decodebytes, encodebytes
+ 
+-from Cryptodome.Cipher import AES
+-from Cryptodome.Util.Padding import pad, unpad
++from Crypto.Cipher import AES
++from Crypto.Util.Padding import pad, unpad
+ 
+ from pubnub.crypto_core import PubNubCrypto
+ 
+diff --git a/pubnub/pnconfiguration.py b/pubnub/pnconfiguration.py
+index 3d7b187..12b44cf 100644
+--- a/pubnub/pnconfiguration.py
++++ b/pubnub/pnconfiguration.py
+@@ -1,4 +1,4 @@
+-from Cryptodome.Cipher import AES
++from Crypto.Cipher import AES
+ 
+ from pubnub.enums import PNHeartbeatNotificationOptions, PNReconnectionPolicy
+ from pubnub.exceptions import PubNubException
+diff --git a/pyproject.toml b/pyproject.toml
+index 3138aa8..bb3cbed 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -32,7 +32,7 @@ packages = [
+ 
+ [tool.poetry.dependencies]
+ python = "^3.8"
+-pycryptodomex = ">=3.3"
++pycryptodome = ">=3.3"
+ requests = ">=2.4"
+ cbor2 = "^5.6.4"
+ aiohttp = "^3.9.5"
+diff --git a/tests/test_init.py b/tests/test_init.py
+index 6c72da4..e170888 100644
+--- a/tests/test_init.py
++++ b/tests/test_init.py
+@@ -1,4 +1,4 @@
+-from Cryptodome.Cipher import AES
++from Crypto.Cipher import AES
+ 
+ import pubnub
+ from pubnub.pnconfiguration import PNConfiguration
