@@ -1,0 +1,23 @@
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Tue, 22 Dec 2026 14:30:00 +0100
+Subject: [PATCH] Use async with for async_timeout
+
+async_timeout 5 only supports "async with". The plain "with" fails with:
+
+TypeError: async_timeout.Timeout object does not support the context
+manager protocol
+
+Upstream-Status: Pending
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+--- a/directv/directv.py
++++ b/directv/directv.py
+@@ -74,7 +74,7 @@
+             self._close_session = True
+ 
+         try:
+-            with async_timeout.timeout(self.request_timeout):
++            async with async_timeout.timeout(self.request_timeout):
+                 response = await self._session.request(
+                     method, url, auth=auth, data=data, params=params, headers=headers,
+                 )

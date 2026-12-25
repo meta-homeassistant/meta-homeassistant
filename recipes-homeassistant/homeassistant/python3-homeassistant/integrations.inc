@@ -11,6 +11,7 @@ INTEGRATIONS = "\
     ${PN}-adax \
     ${PN}-adguard \
     ${PN}-advantage-air \
+    ${PN}-aeg \
     ${PN}-aemet \
     ${PN}-aep-ohio \
     ${PN}-aep-texas \
@@ -71,6 +72,7 @@ INTEGRATIONS = "\
     ${PN}-aprs \
     ${PN}-apsystems \
     ${PN}-aqualogic \
+    ${PN}-aquarite-neopool \
     ${PN}-aquostv \
     ${PN}-aranet \
     ${PN}-arcam-fmj \
@@ -117,7 +119,9 @@ INTEGRATIONS = "\
     ${PN}-battery \
     ${PN}-bauknecht \
     ${PN}-bayesian \
+    ${PN}-bayrol-neopool \
     ${PN}-bbox \
+    ${PN}-benq-projector-infrared \
     ${PN}-besen \
     ${PN}-beverly \
     ${PN}-bge \
@@ -146,6 +150,7 @@ INTEGRATIONS = "\
     ${PN}-brandt \
     ${PN}-braviatv \
     ${PN}-brel-home \
+    ${PN}-brilix-neopool \
     ${PN}-bring \
     ${PN}-broadlink \
     ${PN}-brother \
@@ -171,9 +176,11 @@ INTEGRATIONS = "\
     ${PN}-camera \
     ${PN}-canary \
     ${PN}-carrier \
+    ${PN}-casatelli \
     ${PN}-cast \
     ${PN}-ccm15 \
     ${PN}-cert-expiry \
+    ${PN}-certikin-neopool \
     ${PN}-chacon-dio \
     ${PN}-channels \
     ${PN}-chirpstack \
@@ -217,10 +224,13 @@ INTEGRATIONS = "\
     ${PN}-cppm-tracker \
     ${PN}-cpuspeed \
     ${PN}-cribl \
+    ${PN}-croma-infrared \
     ${PN}-crownstone \
     ${PN}-currencylayer \
     ${PN}-dacia \
+    ${PN}-dagen-neopool \
     ${PN}-daikin \
+    ${PN}-daikin-infrared \
     ${PN}-danfoss-air \
     ${PN}-datadog \
     ${PN}-date \
@@ -378,6 +388,7 @@ INTEGRATIONS = "\
     ${PN}-flux-led \
     ${PN}-folder \
     ${PN}-folder-watcher \
+    ${PN}-fonte-flamme \
     ${PN}-foobot \
     ${PN}-forecast-solar \
     ${PN}-forked-daapd \
@@ -389,6 +400,7 @@ INTEGRATIONS = "\
     ${PN}-freebox \
     ${PN}-freedns \
     ${PN}-freedompro \
+    ${PN}-frigidaire \
     ${PN}-fritz \
     ${PN}-fritzbox \
     ${PN}-fritzbox-callmonitor \
@@ -397,6 +409,7 @@ INTEGRATIONS = "\
     ${PN}-frontier-silicon \
     ${PN}-fujitsu-anywair \
     ${PN}-fujitsu-fglair \
+    ${PN}-fujitsu-infrared \
     ${PN}-fully-kiosk \
     ${PN}-futurenow \
     ${PN}-fyta \
@@ -427,6 +440,7 @@ INTEGRATIONS = "\
     ${PN}-glances \
     ${PN}-go2rtc \
     ${PN}-goalzero \
+    ${PN}-godin \
     ${PN}-gogogate2 \
     ${PN}-goodwe \
     ${PN}-google \
@@ -463,6 +477,7 @@ INTEGRATIONS = "\
     ${PN}-hassio \
     ${PN}-havana-shade \
     ${PN}-haveibeenpwned \
+    ${PN}-hayward-neopool \
     ${PN}-hddtemp \
     ${PN}-heicko \
     ${PN}-heiwa \
@@ -506,12 +521,14 @@ INTEGRATIONS = "\
     ${PN}-intent \
     ${PN}-intent-script \
     ${PN}-inventor \
+    ${PN}-invicta \
     ${PN}-ios \
     ${PN}-iotorero \
     ${PN}-ipp \
     ${PN}-isal \
     ${PN}-ismartwindow \
     ${PN}-itunes \
+    ${PN}-jotul \
     ${PN}-juicenet \
     ${PN}-kaiser-nienhaus \
     ${PN}-kankun \
@@ -519,8 +536,10 @@ INTEGRATIONS = "\
     ${PN}-keyboard-remote \
     ${PN}-kitchen-sink \
     ${PN}-klik-aan-klik-uit \
+    ${PN}-knx \
     ${PN}-konnected \
     ${PN}-konnected-esphome \
+    ${PN}-kripsol-neopool \
     ${PN}-krispol \
     ${PN}-kwb \
     ${PN}-labs \
@@ -573,6 +592,7 @@ INTEGRATIONS = "\
     ${PN}-media-source \
     ${PN}-meraki \
     ${PN}-met \
+    ${PN}-miele \
     ${PN}-mijndomein-energie \
     ${PN}-min-max \
     ${PN}-mjpeg \
@@ -591,6 +611,7 @@ INTEGRATIONS = "\
     ${PN}-msteams \
     ${PN}-my \
     ${PN}-myq \
+    ${PN}-nad-infrared \
     ${PN}-namecheapdns \
     ${PN}-neff \
     ${PN}-neo \
@@ -609,6 +630,7 @@ INTEGRATIONS = "\
     ${PN}-octoprint \
     ${PN}-ogemray \
     ${PN}-ogeneral \
+    ${PN}-ogeneral-infrared \
     ${PN}-ohmconnect \
     ${PN}-olimpia-splendid \
     ${PN}-onboarding \
@@ -619,6 +641,7 @@ INTEGRATIONS = "\
     ${PN}-openhardwaremonitor \
     ${PN}-oru-opower \
     ${PN}-osram-infrared \
+    ${PN}-otbr \
     ${PN}-otp \
     ${PN}-ovhcloud-ai-endpoints \
     ${PN}-owntracks \
@@ -642,6 +665,9 @@ INTEGRATIONS = "\
     ${PN}-pitsos \
     ${PN}-plant \
     ${PN}-plum-lightpad \
+    ${PN}-plus-home \
+    ${PN}-poolstar-neopool \
+    ${PN}-poolwatch-neopool \
     ${PN}-power \
     ${PN}-private-ble-device \
     ${PN}-pro-breeze \
@@ -650,7 +676,6 @@ INTEGRATIONS = "\
     ${PN}-proxy \
     ${PN}-pse \
     ${PN}-psoklahoma \
-    ${PN}-pulseaudio-loopback \
     ${PN}-push \
     ${PN}-pushsafer \
     ${PN}-quadrafire \
@@ -664,13 +689,17 @@ INTEGRATIONS = "\
     ${PN}-recovery-mode \
     ${PN}-remote \
     ${PN}-remote-calendar \
+    ${PN}-reolink \
     ${PN}-repairs \
     ${PN}-rest \
     ${PN}-rest-command \
     ${PN}-rexel \
     ${PN}-rhasspy \
+    ${PN}-roborock \
     ${PN}-rotenso \
     ${PN}-route53 \
+    ${PN}-royal1915 \
+    ${PN}-rpi-power \
     ${PN}-rss-feed-template \
     ${PN}-rtorrent \
     ${PN}-ruuvi-gateway \
@@ -706,10 +735,12 @@ INTEGRATIONS = "\
     ${PN}-smart-rollos \
     ${PN}-smarther \
     ${PN}-smartthings \
+    ${PN}-smlight \
     ${PN}-smtp \
     ${PN}-smud \
     ${PN}-snmp \
     ${PN}-somfy \
+    ${PN}-sony-infrared \
     ${PN}-sony-projector \
     ${PN}-spaceapi \
     ${PN}-speedtestdotnet \
@@ -723,6 +754,7 @@ INTEGRATIONS = "\
     ${PN}-steinway-lyngdorf \
     ${PN}-stream \
     ${PN}-stt \
+    ${PN}-sugar-valley \
     ${PN}-sun \
     ${PN}-sunweg \
     ${PN}-supervisord \
@@ -749,11 +781,13 @@ INTEGRATIONS = "\
     ${PN}-thermoplus \
     ${PN}-thethingsnetwork-lorawan \
     ${PN}-thomson \
+    ${PN}-thread \
     ${PN}-threshold \
     ${PN}-tibber \
     ${PN}-time \
     ${PN}-time-date \
     ${PN}-timer \
+    ${PN}-timer-list \
     ${PN}-tod \
     ${PN}-todo \
     ${PN}-tomato \
@@ -768,6 +802,7 @@ INTEGRATIONS = "\
     ${PN}-trafikverket-weatherstation \
     ${PN}-trend \
     ${PN}-tts \
+    ${PN}-turbofonte \
     ${PN}-twilio \
     ${PN}-twilio-call \
     ${PN}-twilio-sms \
@@ -789,6 +824,7 @@ INTEGRATIONS = "\
     ${PN}-vandelo \
     ${PN}-vermont-castings \
     ${PN}-vibration \
+    ${PN}-voice-support \
     ${PN}-voicerss \
     ${PN}-w800rf32 \
     ${PN}-wahin \
@@ -800,11 +836,13 @@ INTEGRATIONS = "\
     ${PN}-webhook \
     ${PN}-websocket-api \
     ${PN}-whisper \
+    ${PN}-wij-vergelijken-energie \
     ${PN}-window \
     ${PN}-wirelesstag \
     ${PN}-worldclock \
     ${PN}-worldtidesinfo \
     ${PN}-worxlandroid \
+    ${PN}-wpalacontrol \
     ${PN}-x10 \
     ${PN}-xiaomi \
     ${PN}-yale \
@@ -835,7 +873,7 @@ RDEPENDS:${PN}-abode = "\
 ALLOW_EMPTY:${PN}-abrp = "1"
 RDEPENDS:${PN}-abrp = "\
     ${PN}-application-credentials \
-    python3-aioabrp (>=0.6.0) \
+    python3-aioabrp (>=0.9.0) \
 "
 
 ALLOW_EMPTY:${PN}-acaia = "1"
@@ -881,7 +919,7 @@ RDEPENDS:${PN}-advantage-air = "\
 
 ALLOW_EMPTY:${PN}-aemet = "1"
 RDEPENDS:${PN}-aemet = "\
-    python3-aemet-opendata (>=0.6.4) \
+    python3-aemet-opendata (>=0.6.5) \
 "
 
 ALLOW_EMPTY:${PN}-aep-ohio = "1"
@@ -892,7 +930,7 @@ ALLOW_EMPTY:${PN}-aerosmart = "1"
 RDEPENDS:${PN}-aerosmart = "\
     ${PN}-modbus \
     ${PN}-usb \
-    python3-aerosmart-modbus (>=0.3.2) \
+    python3-aerosmart-modbus (>=0.3.8) \
 "
 
 ALLOW_EMPTY:${PN}-aftership = "1"
@@ -902,7 +940,7 @@ RDEPENDS:${PN}-aftership = "\
 
 ALLOW_EMPTY:${PN}-agent-dvr = "1"
 RDEPENDS:${PN}-agent-dvr = "\
-    python3-agent-py (>=0.0.24) \
+    python3-agent-py (>=0.0.25) \
 "
 
 ALLOW_EMPTY:${PN}-ai-task = "1"
@@ -930,12 +968,12 @@ RDEPENDS:${PN}-airly = "\
 
 ALLOW_EMPTY:${PN}-airnow = "1"
 RDEPENDS:${PN}-airnow = "\
-    python3-pyairnow (>=1.4.0) \
+    python3-pyairnow (>=1.4.1) \
 "
 
 ALLOW_EMPTY:${PN}-airos = "1"
 RDEPENDS:${PN}-airos = "\
-    python3-airos (>=0.6.14) \
+    python3-airos (>=0.6.15) \
 "
 
 ALLOW_EMPTY:${PN}-airpatrol = "1"
@@ -982,12 +1020,12 @@ RDEPENDS:${PN}-airvisual-pro = "\
 
 ALLOW_EMPTY:${PN}-airzone = "1"
 RDEPENDS:${PN}-airzone = "\
-    python3-aioairzone (>=1.0.5) \
+    python3-aioairzone (>=1.2.1) \
 "
 
 ALLOW_EMPTY:${PN}-airzone-cloud = "1"
 RDEPENDS:${PN}-airzone-cloud = "\
-    python3-aioairzone-cloud (>=0.7.2) \
+    python3-aioairzone-cloud (>=0.7.4) \
 "
 
 ALLOW_EMPTY:${PN}-aladdin-connect = "1"
@@ -1027,7 +1065,7 @@ RDEPENDS:${PN}-altruist = "\
 
 ALLOW_EMPTY:${PN}-amazon-polly = "1"
 RDEPENDS:${PN}-amazon-polly = "\
-    python3-boto3 (>=1.42.97) \
+    python3-aiobotocore (>=3.10.0) \
 "
 
 ALLOW_EMPTY:${PN}-amberelectric = "1"
@@ -1147,7 +1185,7 @@ RDEPENDS:${PN}-application-credentials = "\
 
 ALLOW_EMPTY:${PN}-aprilaire = "1"
 RDEPENDS:${PN}-aprilaire = "\
-    python3-pyaprilaire (>=0.9.1) \
+    python3-pyaprilaire (>=0.10.0) \
 "
 
 ALLOW_EMPTY:${PN}-aprs = "1"
@@ -1179,7 +1217,7 @@ RDEPENDS:${PN}-aranet = "\
 
 ALLOW_EMPTY:${PN}-arcam-fmj = "1"
 RDEPENDS:${PN}-arcam-fmj = "\
-    python3-arcam-fmj (>=3.1.2) \
+    python3-arcam-fmj (>=3.3.0) \
 "
 
 ALLOW_EMPTY:${PN}-arest = "1"
@@ -1221,6 +1259,7 @@ RDEPENDS:${PN}-assist-pipeline = "\
     ${PN}-conversation \
     ${PN}-stt \
     ${PN}-tts \
+    ${PN}-voice-support \
     ${PN}-wake-word \
     python3-pymicro-vad (>=1.0.1) \
     python3-pyspeex-noise (>=1.0.2) \
@@ -1232,13 +1271,13 @@ RDEPENDS:${PN}-assist-satellite = "\
     ${PN}-http \
     ${PN}-stt \
     ${PN}-tts \
-    python3-hassil (>=3.12.1) \
+    python3-hassil (>=3.13.1) \
 "
 
 ALLOW_EMPTY:${PN}-asuswrt = "1"
 RDEPENDS:${PN}-asuswrt = "\
     python3-aioasuswrt (>=1.5.4) \
-    python3-asusrouter (>=1.21.3) \
+    python3-asusrouter (>=1.21.4) \
 "
 
 ALLOW_EMPTY:${PN}-atag = "1"
@@ -1316,13 +1355,13 @@ RDEPENDS:${PN}-awair = "\
 
 ALLOW_EMPTY:${PN}-aws = "1"
 RDEPENDS:${PN}-aws = "\
-    python3-aiobotocore (>=3.7.0) \
+    python3-aiobotocore (>=3.10.0) \
 "
 
 ALLOW_EMPTY:${PN}-aws-s3 = "1"
 RDEPENDS:${PN}-aws-s3 = "\
     ${PN}-backup \
-    python3-aiobotocore (>=3.7.0) \
+    python3-aiobotocore (>=3.10.0) \
 "
 
 ALLOW_EMPTY:${PN}-axis = "1"
@@ -1360,7 +1399,7 @@ ALLOW_EMPTY:${PN}-backup = "1"
 RDEPENDS:${PN}-backup = "\
     ${PN}-http \
     ${PN}-websocket-api \
-    python3-cronsim (>=2.7) \
+    python3-cronsim (>=2.8) \
     python3-securetar (>=2026.10.0) \
 "
 
@@ -1435,7 +1474,7 @@ RDEPENDS:${PN}-blackbird = "\
 
 ALLOW_EMPTY:${PN}-blebox = "1"
 RDEPENDS:${PN}-blebox = "\
-    python3-blebox-uniapi (>=2.5.9) \
+    python3-blebox-uniapi (>=2.5.10) \
 "
 
 ALLOW_EMPTY:${PN}-blink = "1"
@@ -1478,8 +1517,8 @@ RDEPENDS:${PN}-bluetooth = "\
     python3-bluetooth-adapters (>=2.4.0) \
     python3-bluetooth-auto-recovery (>=1.6.4) \
     python3-bluetooth-data-tools (>=1.29.24) \
-    python3-dbus-fast (>=5.0.22) \
-    python3-habluetooth (>=7.1.2) \
+    python3-dbus-fast (>=5.2.0) \
+    python3-habluetooth (>=7.2.1) \
 "
 
 ALLOW_EMPTY:${PN}-bluetooth-adapters = "1"
@@ -1508,7 +1547,7 @@ RDEPENDS:${PN}-bosch-alarm = "\
 
 ALLOW_EMPTY:${PN}-bosch-shc = "1"
 RDEPENDS:${PN}-bosch-shc = "\
-    python3-boschshcpy (>=0.6.25) \
+    python3-boschshcpy (>=0.6.27) \
 "
 
 ALLOW_EMPTY:${PN}-brands = "1"
@@ -1536,12 +1575,12 @@ ALLOW_EMPTY:${PN}-broadlink = "1"
 RDEPENDS:${PN}-broadlink = "\
     ${PN}-infrared \
     ${PN}-radio-frequency \
-    python3-broadlink-async (>=1.2.1) \
+    python3-broadlink-async (>=1.4.1) \
 "
 
 ALLOW_EMPTY:${PN}-brother = "1"
 RDEPENDS:${PN}-brother = "\
-    python3-brother (>=6.2.0) \
+    python3-brother (>=7.0.0) \
 "
 
 ALLOW_EMPTY:${PN}-brottsplatskartan = "1"
@@ -1603,7 +1642,7 @@ ALLOW_EMPTY:${PN}-bwt = "1"
 
 ALLOW_EMPTY:${PN}-caldav = "1"
 RDEPENDS:${PN}-caldav = "\
-    python3-caldav (>=3.5.0a0) \
+    python3-caldav (>=3.7.0a0) \
     python3-icalendar (>=6.3.1) \
     python3-vobject (>=0.9.9) \
 "
@@ -1692,7 +1731,7 @@ RDEPENDS:${PN}-cloud = "\
     ${PN}-repairs \
     ${PN}-web-rtc \
     ${PN}-webhook \
-    python3-hass-nabucasa (>=2.8.1) \
+    python3-hass-nabucasa (>=2.9.1) \
     python3-openai (>=3.26.0) \
 "
 
@@ -1703,7 +1742,7 @@ RDEPENDS:${PN}-cloudflare = "\
 
 ALLOW_EMPTY:${PN}-cloudflare-r2 = "1"
 RDEPENDS:${PN}-cloudflare-r2 = "\
-    python3-aiobotocore (>=3.7.0) \
+    python3-aiobotocore (>=3.10.0) \
 "
 
 ALLOW_EMPTY:${PN}-cmus = "1"
@@ -1738,7 +1777,7 @@ ALLOW_EMPTY:${PN}-comed-hourly-pricing = "1"
 
 ALLOW_EMPTY:${PN}-comelit = "1"
 RDEPENDS:${PN}-comelit = "\
-    python3-aiocomelit (>=3.0.0) \
+    python3-aiocomelit (>=3.0.3) \
 "
 
 ALLOW_EMPTY:${PN}-comfee = "1"
@@ -1785,8 +1824,8 @@ RDEPENDS:${PN}-conversation = "\
     ${PN}-intent \
     ${PN}-llm \
     python3-gazetteer-matcher (>=1.1.0) \
-    python3-hassil (>=3.12.1) \
-    python3-home-assistant-intents (>=2026.10.27) \
+    python3-hassil (>=3.13.1) \
+    python3-home-assistant-intents (>=2026.12.1) \
 "
 
 ALLOW_EMPTY:${PN}-cookidoo = "1"
@@ -1821,10 +1860,6 @@ ALLOW_EMPTY:${PN}-cribl = "1"
 
 ALLOW_EMPTY:${PN}-crownstone = "1"
 RDEPENDS:${PN}-crownstone = "\
-    ${PN}-usb \
-    python3-crownstone-cloud (>=1.4.11) \
-    python3-crownstone-sse (>=2.0.5) \
-    python3-crownstone-uart (>=2.1.0) \
 "
 
 ALLOW_EMPTY:${PN}-currencylayer = "1"
@@ -1833,7 +1868,7 @@ ALLOW_EMPTY:${PN}-dacia = "1"
 
 ALLOW_EMPTY:${PN}-daikin = "1"
 RDEPENDS:${PN}-daikin = "\
-    python3-pydaikin (>=2.22.1) \
+    python3-pydaikin (>=2.26.0) \
 "
 
 ALLOW_EMPTY:${PN}-danfoss-air = "1"
@@ -1855,7 +1890,7 @@ ALLOW_EMPTY:${PN}-ddwrt = "1"
 ALLOW_EMPTY:${PN}-deako = "1"
 RDEPENDS:${PN}-deako = "\
     ${PN}-zeroconf \
-    python3-pydeako (>=0.6.0) \
+    python3-pydeako-community (>=0.7.1) \
 "
 
 ALLOW_EMPTY:${PN}-debug-console = "1"
@@ -1935,7 +1970,7 @@ ALLOW_EMPTY:${PN}-derivative = "1"
 
 ALLOW_EMPTY:${PN}-devialet = "1"
 RDEPENDS:${PN}-devialet = "\
-    python3-devialet (>=1.5.7) \
+    python3-devialet (>=1.6.0) \
 "
 
 ALLOW_EMPTY:${PN}-device-automation = "1"
@@ -2047,7 +2082,7 @@ ALLOW_EMPTY:${PN}-doorbird = "1"
 RDEPENDS:${PN}-doorbird = "\
     ${PN}-http \
     ${PN}-repairs \
-    python3-doorbirdpy (>=3.0.12) \
+    python3-doorbirdpy (>=3.0.14) \
 "
 
 ALLOW_EMPTY:${PN}-dooya = "1"
@@ -2103,7 +2138,7 @@ ALLOW_EMPTY:${PN}-duquesne-light = "1"
 
 ALLOW_EMPTY:${PN}-dwd-weather-warnings = "1"
 RDEPENDS:${PN}-dwd-weather-warnings = "\
-    python3-dwdwfsapi (>=1.1.0) \
+    python3-dwdwfsapi (>=1.2.0) \
 "
 
 ALLOW_EMPTY:${PN}-dynalite = "1"
@@ -2165,7 +2200,7 @@ ALLOW_EMPTY:${PN}-ecospar = "1"
 
 ALLOW_EMPTY:${PN}-ecovacs = "1"
 RDEPENDS:${PN}-ecovacs = "\
-    python3-deebot-client (>=18.7.0) \
+    python3-deebot-client (>=18.9.0) \
     python3-py-sucks (>=0.9.11) \
 "
 
@@ -2188,7 +2223,7 @@ RDEPENDS:${PN}-edimax = "\
 ALLOW_EMPTY:${PN}-edl21 = "1"
 RDEPENDS:${PN}-edl21 = "\
     ${PN}-usb \
-    python3-pysml (>=0.1.8) \
+    python3-pysml (>=0.1.9) \
 "
 
 ALLOW_EMPTY:${PN}-efergy = "1"
@@ -2210,7 +2245,7 @@ ALLOW_EMPTY:${PN}-eight-sleep = "1"
 
 ALLOW_EMPTY:${PN}-electrasmart = "1"
 RDEPENDS:${PN}-electrasmart = "\
-    python3-pyelectra (>=1.2.10) \
+    python3-pyelectra (>=1.2.15) \
 "
 
 ALLOW_EMPTY:${PN}-electric-kiwi = "1"
@@ -2233,7 +2268,7 @@ RDEPENDS:${PN}-elgato = "\
 ALLOW_EMPTY:${PN}-elkm1 = "1"
 RDEPENDS:${PN}-elkm1 = "\
     ${PN}-network \
-    python3-elkm1-lib (>=2.2.15) \
+    python3-elkm1-lib (>=2.2.17) \
 "
 
 ALLOW_EMPTY:${PN}-elmax = "1"
@@ -2254,7 +2289,7 @@ RDEPENDS:${PN}-elvia = "\
 
 ALLOW_EMPTY:${PN}-emby = "1"
 RDEPENDS:${PN}-emby = "\
-    python3-pyemby (>=1.10) \
+    python3-pyemby (>=1.11) \
 "
 
 ALLOW_EMPTY:${PN}-emoncms = "1"
@@ -2279,7 +2314,7 @@ RDEPENDS:${PN}-emulated-hue = "\
 
 ALLOW_EMPTY:${PN}-emulated-kasa = "1"
 RDEPENDS:${PN}-emulated-kasa = "\
-    python3-sense-energy (>=0.15.0) \
+    python3-sense-energy (>=0.15.1) \
 "
 
 ALLOW_EMPTY:${PN}-emulated-roku = "1"
@@ -2315,12 +2350,12 @@ RDEPENDS:${PN}-enigma2 = "\
 ALLOW_EMPTY:${PN}-enocean = "1"
 RDEPENDS:${PN}-enocean = "\
     ${PN}-usb \
-    python3-enocean-async (>=0.4.2) \
+    python3-enocean-async (>=0.17.0) \
 "
 
 ALLOW_EMPTY:${PN}-enphase-envoy = "1"
 RDEPENDS:${PN}-enphase-envoy = "\
-    python3-pyenphase (>=4.4.0) \
+    python3-pyenphase (>=6.1.0) \
 "
 
 ALLOW_EMPTY:${PN}-entur-public-transport = "1"
@@ -2330,7 +2365,7 @@ RDEPENDS:${PN}-entur-public-transport = "\
 
 ALLOW_EMPTY:${PN}-environment-canada = "1"
 RDEPENDS:${PN}-environment-canada = "\
-    python3-env-canada (>=0.20.3) \
+    python3-env-canada (>=0.20.8) \
 "
 
 ALLOW_EMPTY:${PN}-envisalink = "1"
@@ -2340,7 +2375,7 @@ RDEPENDS:${PN}-envisalink = "\
 
 ALLOW_EMPTY:${PN}-ephember = "1"
 RDEPENDS:${PN}-ephember = "\
-    python3-pyephember2 (>=0.4.12) \
+    python3-pyephember2 (>=0.4.15) \
 "
 
 ALLOW_EMPTY:${PN}-epic-games-store = "1"
@@ -2379,9 +2414,8 @@ RDEPENDS:${PN}-esphome = "\
     ${PN}-ffmpeg \
     ${PN}-http \
     ${PN}-infrared \
-    ${PN}-intent \
     ${PN}-radio-frequency \
-    python3-aioesphomeapi (>=46.25.0) \
+    python3-aioesphomeapi (>=46.30.0) \
     python3-bleak-esphome (>=4.0.0) \
     python3-esphome-dashboard-api (>=1.4.0) \
 "
@@ -2415,13 +2449,13 @@ RDEPENDS:${PN}-evil-genius-labs = "\
 
 ALLOW_EMPTY:${PN}-evohome = "1"
 RDEPENDS:${PN}-evohome = "\
-    python3-evohome-async (>=3.1.0) \
+    python3-evohome-async (>=3.4.0) \
 "
 
 ALLOW_EMPTY:${PN}-ezviz = "1"
 RDEPENDS:${PN}-ezviz = "\
     ${PN}-ffmpeg \
-    python3-pyezvizapi (>=1.0.5.0) \
+    python3-pyezvizapi (>=2.6.0) \
 "
 
 ALLOW_EMPTY:${PN}-faa-delays = "1"
@@ -2442,7 +2476,7 @@ ALLOW_EMPTY:${PN}-fan = "1"
 
 ALLOW_EMPTY:${PN}-fastdotcom = "1"
 RDEPENDS:${PN}-fastdotcom = "\
-    python3-fastdotcom (>=0.0.6) \
+    python3-fastdotcom (>=0.0.7) \
 "
 
 ALLOW_EMPTY:${PN}-feedreader = "1"
@@ -2467,7 +2501,7 @@ RDEPENDS:${PN}-ffmpeg-noise = "\
 
 ALLOW_EMPTY:${PN}-fibaro = "1"
 RDEPENDS:${PN}-fibaro = "\
-    python3-pyfibaro (>=0.8.4) \
+    python3-pyfibaro (>=0.8.6) \
 "
 
 ALLOW_EMPTY:${PN}-fido = "1"
@@ -2501,7 +2535,7 @@ ALLOW_EMPTY:${PN}-fire-tv = "1"
 
 ALLOW_EMPTY:${PN}-fireservicerota = "1"
 RDEPENDS:${PN}-fireservicerota = "\
-    python3-pyfireservicerota (>=0.0.49) \
+    python3-pyfireservicerota (>=0.0.51) \
 "
 
 ALLOW_EMPTY:${PN}-firmata = "1"
@@ -2511,10 +2545,6 @@ RDEPENDS:${PN}-firmata = "\
 
 ALLOW_EMPTY:${PN}-fitbit = "1"
 RDEPENDS:${PN}-fitbit = "\
-    ${PN}-application-credentials \
-    ${PN}-http \
-    python3-fitbit (>=0.3.1) \
-    python3-fitbit-web-api (>=2.13.5) \
 "
 
 ALLOW_EMPTY:${PN}-fivem = "1"
@@ -2547,7 +2577,7 @@ RDEPENDS:${PN}-flexit = "\
 
 ALLOW_EMPTY:${PN}-flexit-bacnet = "1"
 RDEPENDS:${PN}-flexit-bacnet = "\
-    python3-flexit-bacnet (>=2.2.3) \
+    python3-flexit-bacnet (>=2.3.2) \
 "
 
 ALLOW_EMPTY:${PN}-flexom = "1"
@@ -2595,7 +2625,7 @@ RDEPENDS:${PN}-foobot = "\
 
 ALLOW_EMPTY:${PN}-forecast-solar = "1"
 RDEPENDS:${PN}-forecast-solar = "\
-    python3-forecast-solar (>=5.0.1) \
+    python3-forecast-solar (>=6.0.0) \
 "
 
 ALLOW_EMPTY:${PN}-forked-daapd = "1"
@@ -2659,7 +2689,7 @@ RDEPENDS:${PN}-fritzbox-callmonitor = "\
 ALLOW_EMPTY:${PN}-fronius = "1"
 RDEPENDS:${PN}-fronius = "\
     ${PN}-modbus \
-    python3-fronius-modbus (>=0.2.0) \
+    python3-fronius-modbus (>=0.4.0) \
     python3-fronius-solarapi (>=0.1.1) \
 "
 
@@ -2679,7 +2709,7 @@ RDEPENDS:${PN}-frontend = "\
     ${PN}-search \
     ${PN}-system-log \
     ${PN}-websocket-api \
-    python3-home-assistant-frontend (>=20261028.8) \
+    python3-home-assistant-frontend (>=20261125.7) \
 "
 
 ALLOW_EMPTY:${PN}-frontier-silicon = "1"
@@ -2696,7 +2726,7 @@ RDEPENDS:${PN}-fujitsu-fglair = "\
 
 ALLOW_EMPTY:${PN}-fully-kiosk = "1"
 RDEPENDS:${PN}-fully-kiosk = "\
-    python3-python-fullykiosk (>=0.0.15) \
+    python3-python-fullykiosk (>=0.0.17) \
 "
 
 ALLOW_EMPTY:${PN}-futurenow = "1"
@@ -2723,7 +2753,7 @@ RDEPENDS:${PN}-garages-amsterdam = "\
 ALLOW_EMPTY:${PN}-gardena-bluetooth = "1"
 RDEPENDS:${PN}-gardena-bluetooth = "\
     ${PN}-bluetooth-adapters \
-    python3-gardena-bluetooth (>=2.10.1) \
+    python3-gardena-bluetooth (>=3.1.0) \
 "
 
 ALLOW_EMPTY:${PN}-gate = "1"
@@ -2744,7 +2774,7 @@ ALLOW_EMPTY:${PN}-generic = "1"
 RDEPENDS:${PN}-generic = "\
     ${PN}-http \
     ${PN}-stream \
-    python3-av (>=19.0.0) \
+    python3-av (>=19.0.2) \
     python3-pillow (>=13.0.0) \
 "
 
@@ -2815,7 +2845,7 @@ RDEPENDS:${PN}-gitter = "\
 
 ALLOW_EMPTY:${PN}-glances = "1"
 RDEPENDS:${PN}-glances = "\
-    python3-glances-api (>=0.10.0) \
+    python3-glances-api (>=0.11.0) \
 "
 
 ALLOW_EMPTY:${PN}-go2rtc = "1"
@@ -2842,7 +2872,7 @@ RDEPENDS:${PN}-goodwe = "\
 ALLOW_EMPTY:${PN}-google = "1"
 RDEPENDS:${PN}-google = "\
     ${PN}-application-credentials \
-    python3-gcal-sync (>=9.2.0) \
+    python3-gcal-sync (>=9.2.2) \
     python3-ical (>=14.3.1) \
     python3-oauth2client (>=4.1.3) \
 "
@@ -2855,6 +2885,7 @@ RDEPENDS:${PN}-google-assistant = "\
 ALLOW_EMPTY:${PN}-google-assistant-sdk = "1"
 RDEPENDS:${PN}-google-assistant-sdk = "\
     ${PN}-application-credentials \
+    ${PN}-conversation \
     ${PN}-http \
     python3-gassist-text (>=0.1.0) \
 "
@@ -2864,6 +2895,7 @@ RDEPENDS:${PN}-google-cloud = "\
     ${PN}-file-upload \
     python3-google-cloud-speech (>=2.40.0) \
     python3-google-cloud-texttospeech (>=2.37.0) \
+    python3-sentence-stream (>=1.3.0) \
 "
 
 ALLOW_EMPTY:${PN}-google-drive = "1"
@@ -2954,7 +2986,7 @@ ALLOW_EMPTY:${PN}-graphite = "1"
 ALLOW_EMPTY:${PN}-gree = "1"
 RDEPENDS:${PN}-gree = "\
     ${PN}-network \
-    python3-greeclimate (>=3.5.2) \
+    python3-greeclimate (>=4.3.1) \
 "
 
 ALLOW_EMPTY:${PN}-gree-infrared = "1"
@@ -3003,7 +3035,7 @@ RDEPENDS:${PN}-hassio = "\
     ${PN}-http \
     ${PN}-network \
     ${PN}-repairs \
-    python3-aiohasupervisor (>=0.8.1) \
+    python3-aiohasupervisor (>=0.11.0) \
 "
 
 ALLOW_EMPTY:${PN}-havana-shade = "1"
@@ -3084,7 +3116,7 @@ RDEPENDS:${PN}-homekit = "\
     ${PN}-network \
     python3-base36 (>=0.1.1) \
     python3-fnv-hash-fast (>=2.0.3) \
-    python3-hap-python (>=5.0.0) \
+    python3-hap-python (>=5.2.0) \
     python3-homekit-audio-proxy (>=1.2.1) \
     python3-pyqrcode (>=1.2.1) \
 "
@@ -3098,7 +3130,7 @@ ALLOW_EMPTY:${PN}-http = "1"
 
 ALLOW_EMPTY:${PN}-hue = "1"
 RDEPENDS:${PN}-hue = "\
-    python3-aiohue (>=4.9.0) \
+    python3-aiohue (>=4.9.3) \
 "
 
 ALLOW_EMPTY:${PN}-humidifier = "1"
@@ -3111,7 +3143,7 @@ ALLOW_EMPTY:${PN}-husqvarna-automower-ble = "1"
 RDEPENDS:${PN}-husqvarna-automower-ble = "\
     ${PN}-bluetooth-adapters \
     python3-automower-ble (>=0.2.9) \
-    python3-gardena-bluetooth (>=2.10.1) \
+    python3-gardena-bluetooth (>=3.1.0) \
 "
 
 ALLOW_EMPTY:${PN}-ibeacon = "1"
@@ -3142,7 +3174,7 @@ ALLOW_EMPTY:${PN}-indianamichiganpower = "1"
 
 ALLOW_EMPTY:${PN}-infrared = "1"
 RDEPENDS:${PN}-infrared = "\
-    python3-infrared-protocols (>=10.5.0) \
+    python3-infrared-protocols (>=10.9.0) \
 "
 
 ALLOW_EMPTY:${PN}-input-boolean = "1"
@@ -3181,12 +3213,12 @@ ALLOW_EMPTY:${PN}-iotorero = "1"
 
 ALLOW_EMPTY:${PN}-ipp = "1"
 RDEPENDS:${PN}-ipp = "\
-    python3-aioipp (>=0.20.0) \
+    python3-aioipp (>=0.22.0) \
 "
 
 ALLOW_EMPTY:${PN}-isal = "1"
 RDEPENDS:${PN}-isal = "\
-    python3-isal (>=1.8.0) \
+    python3-isal (>=1.9.1) \
 "
 
 ALLOW_EMPTY:${PN}-ismartwindow = "1"
@@ -3216,6 +3248,17 @@ RDEPENDS:${PN}-kitchen-sink += "\
 ALLOW_EMPTY:${PN}-klik-aan-klik-uit = "1"
 RDEPENDS:${PN}-klik-aan-klik-uit = "\
     ${PN}-radio-frequency \
+"
+
+ALLOW_EMPTY:${PN}-knx = "1"
+RDEPENDS:${PN}-knx = "\
+    ${PN}-file-upload \
+    ${PN}-http \
+    ${PN}-websocket-api \
+    python3-knx-frontend (>=2026.12.3.95500) \
+    python3-knx-telegram-store (>=0.16.0) \
+    python3-xknx (>=4.1.1) \
+    python3-xknxproject (>=3.12.0) \
 "
 
 ALLOW_EMPTY:${PN}-konnected = "1"
@@ -3380,7 +3423,7 @@ ALLOW_EMPTY:${PN}-matter = "1"
 RDEPENDS:${PN}-matter = "\
     ${PN}-websocket-api \
     python3-matter-ble-proxy (>=0.7.1) \
-    python3-matter-python-client (>=1.5.5) \
+    python3-matter-python-client (>=1.6.1) \
 "
 
 ALLOW_EMPTY:${PN}-maytag = "1"
@@ -3398,7 +3441,7 @@ RDEPENDS:${PN}-mcp-server = "\
     ${PN}-conversation \
     ${PN}-http \
     python3-aiohttp-sse (>=2.2.0) \
-    python3-anyio (>=4.15.1) \
+    python3-anyio (>=4.16.0) \
     python3-mcp (>=2.3.0) \
 "
 
@@ -3415,11 +3458,18 @@ RDEPENDS:${PN}-media-source = "\
 ALLOW_EMPTY:${PN}-meraki = "1"
 RDEPENDS:${PN}-meraki = "\
     ${PN}-http \
+    python3-meraki (>=4.7.0) \
 "
 
 ALLOW_EMPTY:${PN}-met = "1"
 RDEPENDS:${PN}-met = "\
-    python3-pymetno (>=0.13.0) \
+    python3-pymetno (>=0.14.0) \
+"
+
+ALLOW_EMPTY:${PN}-miele = "1"
+RDEPENDS:${PN}-miele = "\
+    ${PN}-application-credentials \
+    python3-pymiele (>=0.6.3) \
 "
 
 ALLOW_EMPTY:${PN}-mijndomein-energie = "1"
@@ -3515,7 +3565,7 @@ ALLOW_EMPTY:${PN}-nexity = "1"
 ALLOW_EMPTY:${PN}-nmap-tracker = "1"
 RDEPENDS:${PN}-nmap-tracker = "\
     ${PN}-network \
-    python3-aiooui (>=0.1.9) \
+    python3-aiooui (>=0.1.11) \
     python3-getmac (>=0.9.6) \
     python3-netmap (>=0.7.0.2) \
 "
@@ -3524,7 +3574,7 @@ ALLOW_EMPTY:${PN}-no-ip = "1"
 
 ALLOW_EMPTY:${PN}-norway-air = "1"
 RDEPENDS:${PN}-norway-air = "\
-    python3-pymetno (>=0.13.0) \
+    python3-pymetno (>=0.14.0) \
 "
 
 ALLOW_EMPTY:${PN}-notify = "1"
@@ -3584,6 +3634,13 @@ ALLOW_EMPTY:${PN}-oru-opower = "1"
 ALLOW_EMPTY:${PN}-osram-infrared = "1"
 RDEPENDS:${PN}-osram-infrared = "\
     ${PN}-infrared \
+"
+
+ALLOW_EMPTY:${PN}-otbr = "1"
+RDEPENDS:${PN}-otbr = "\
+    ${PN}-homeassistant-hardware \
+    ${PN}-thread \
+    python3-python-otbr-api (>=3.1.0) \
 "
 
 ALLOW_EMPTY:${PN}-otp = "1"
@@ -3648,6 +3705,9 @@ RDEPENDS:${PN}-philips-infrared = "\
 "
 
 ALLOW_EMPTY:${PN}-picotts = "1"
+RDEPENDS:${PN}-picotts = "\
+    python3-py-nanotts (>=0.1.2) \
+"
 
 ALLOW_EMPTY:${PN}-pinecil = "1"
 
@@ -3693,11 +3753,6 @@ ALLOW_EMPTY:${PN}-pse = "1"
 
 ALLOW_EMPTY:${PN}-psoklahoma = "1"
 
-ALLOW_EMPTY:${PN}-pulseaudio-loopback = "1"
-RDEPENDS:${PN}-pulseaudio-loopback = "\
-    python3-pulsectl (>=23.5.2) \
-"
-
 ALLOW_EMPTY:${PN}-push = "1"
 RDEPENDS:${PN}-push = "\
     ${PN}-webhook \
@@ -3729,6 +3784,7 @@ ALLOW_EMPTY:${PN}-raspberry-pi = "1"
 RDEPENDS:${PN}-raspberry-pi += "\
     ${PN}-hardware \
     ${PN}-homeassistant-hardware \
+    ${PN}-rpi-power \
 "
 
 ALLOW_EMPTY:${PN}-raven-rock-mfg = "1"
@@ -3737,7 +3793,7 @@ ALLOW_EMPTY:${PN}-recorder = "1"
 RDEPENDS:${PN}-recorder = "\
     python3-fnv-hash-fast (>=2.0.3) \
     python3-psutil-home-assistant (>=0.0.1) \
-    python3-sqlalchemy (>=2.0.54) \
+    python3-sqlalchemy (>=2.1.9) \
 "
 
 ALLOW_EMPTY:${PN}-recovery-mode = "1"
@@ -3747,6 +3803,14 @@ ALLOW_EMPTY:${PN}-remote = "1"
 ALLOW_EMPTY:${PN}-remote-calendar = "1"
 RDEPENDS:${PN}-remote-calendar = "\
     python3-ical (>=14.3.1) \
+"
+
+ALLOW_EMPTY:${PN}-reolink = "1"
+RDEPENDS:${PN}-reolink = "\
+    ${PN}-ffmpeg \
+    ${PN}-http \
+    ${PN}-webhook \
+    python3-reolink-aio (>=0.23.4) \
 "
 
 ALLOW_EMPTY:${PN}-repairs = "1"
@@ -3769,11 +3833,22 @@ RDEPENDS:${PN}-rhasspy = "\
     ${PN}-intent \
 "
 
+ALLOW_EMPTY:${PN}-roborock = "1"
+RDEPENDS:${PN}-roborock = "\
+    python3-python-roborock (>=7.26.1) \
+    python3-vacuum-map-parser-roborock (>=0.1.5) \
+"
+
 ALLOW_EMPTY:${PN}-rotenso = "1"
 
 ALLOW_EMPTY:${PN}-route53 = "1"
 RDEPENDS:${PN}-route53 = "\
-    python3-boto3 (>=1.42.97) \
+    python3-boto3 (>=1.43.117) \
+"
+
+ALLOW_EMPTY:${PN}-rpi-power = "1"
+RDEPENDS:${PN}-rpi-power = "\
+    python3-rpi-bad-power (>=0.1.0) \
 "
 
 ALLOW_EMPTY:${PN}-rss-feed-template = "1"
@@ -3825,7 +3900,7 @@ ALLOW_EMPTY:${PN}-select = "1"
 
 ALLOW_EMPTY:${PN}-sense = "1"
 RDEPENDS:${PN}-sense = "\
-    python3-sense-energy (>=0.15.0) \
+    python3-sense-energy (>=0.15.1) \
 "
 
 ALLOW_EMPTY:${PN}-sensor = "1"
@@ -3850,7 +3925,7 @@ RDEPENDS:${PN}-seven-segments = "\
 ALLOW_EMPTY:${PN}-sftp-storage = "1"
 RDEPENDS:${PN}-sftp-storage = "\
     ${PN}-file-upload \
-    python3-asyncssh (>=2.24.0) \
+    python3-asyncssh (>=2.24.1) \
 "
 
 ALLOW_EMPTY:${PN}-shell-command = "1"
@@ -3861,7 +3936,7 @@ RDEPENDS:${PN}-shelly = "\
     ${PN}-http \
     ${PN}-infrared \
     ${PN}-network \
-    python3-aioshelly (>=14.0.1) \
+    python3-aioshelly (>=14.8.1) \
 "
 
 ALLOW_EMPTY:${PN}-shopping-list = "1"
@@ -3878,7 +3953,7 @@ RDEPENDS:${PN}-silvercrest-infrared = "\
 
 ALLOW_EMPTY:${PN}-simplisafe = "1"
 RDEPENDS:${PN}-simplisafe = "\
-    python3-simplisafe-python (>=2026.06.0) \
+    python3-simplisafe-python (>=2026.09.0) \
 "
 
 ALLOW_EMPTY:${PN}-simply-automated = "1"
@@ -3903,7 +3978,15 @@ ALLOW_EMPTY:${PN}-smarther = "1"
 ALLOW_EMPTY:${PN}-smartthings = "1"
 RDEPENDS:${PN}-smartthings = "\
     ${PN}-application-credentials \
-    python3-pysmartthings (>=4.0.3) \
+    python3-pysmartthings (>=4.1.0) \
+"
+
+ALLOW_EMPTY:${PN}-smlight = "1"
+RDEPENDS:${PN}-smlight = "\
+    ${PN}-bluetooth \
+    ${PN}-infrared \
+    python3-bleak-smlight (>=1.1.0) \
+    python3-pysmlight (>=0.6.3) \
 "
 
 ALLOW_EMPTY:${PN}-smtp = "1"
@@ -3945,8 +4028,8 @@ RDEPENDS:${PN}-spotify = "\
 
 ALLOW_EMPTY:${PN}-sql = "1"
 RDEPENDS:${PN}-sql = "\
-    python3-sqlalchemy (>=2.0.54) \
-    python3-sqlparse (>=0.6.0) \
+    python3-sqlalchemy (>=2.1.9) \
+    python3-sqlparse (>=0.6.1) \
 "
 
 ALLOW_EMPTY:${PN}-ssdp = "1"
@@ -3972,7 +4055,7 @@ ALLOW_EMPTY:${PN}-steinway-lyngdorf = "1"
 ALLOW_EMPTY:${PN}-stream = "1"
 RDEPENDS:${PN}-stream = "\
     ${PN}-http \
-    python3-av (>=19.0.0) \
+    python3-av (>=19.0.2) \
     python3-numpy (>=2.3.2) \
     python3-pyturbojpeg (>=1.8.3) \
 "
@@ -4001,8 +4084,9 @@ ALLOW_EMPTY:${PN}-switch-as-x = "1"
 
 ALLOW_EMPTY:${PN}-switchbot = "1"
 RDEPENDS:${PN}-switchbot = "\
+    ${PN}-application-credentials \
     ${PN}-bluetooth-adapters \
-    python3-pyswitchbot (>=3.1.0) \
+    python3-pyswitchbot (>=3.8.4) \
 "
 
 ALLOW_EMPTY:${PN}-symfonisk = "1"
@@ -4057,6 +4141,13 @@ RDEPENDS:${PN}-thethingsnetwork-lorawan = "\
 "
 
 ALLOW_EMPTY:${PN}-thomson = "1"
+
+ALLOW_EMPTY:${PN}-thread = "1"
+RDEPENDS:${PN}-thread = "\
+    ${PN}-zeroconf \
+    python3-pyroute2 (>=0.9.6) \
+    python3-python-otbr-api (>=3.1.0) \
+"
 
 ALLOW_EMPTY:${PN}-threshold = "1"
 
@@ -4182,7 +4273,7 @@ RDEPENDS:${PN}-usb = "\
 
 ALLOW_EMPTY:${PN}-utility-meter = "1"
 RDEPENDS:${PN}-utility-meter = "\
-    python3-cronsim (>=2.7) \
+    python3-cronsim (>=2.8) \
 "
 
 ALLOW_EMPTY:${PN}-vacuum = "1"
@@ -4268,7 +4359,7 @@ ALLOW_EMPTY:${PN}-yandextts = "1"
 
 ALLOW_EMPTY:${PN}-zabbix = "1"
 RDEPENDS:${PN}-zabbix = "\
-    python3-zabbix-utils (>=2.0.4) \
+    python3-zabbix-utils (>=2.0.5) \
 "
 
 ALLOW_EMPTY:${PN}-zbox-hub = "1"
@@ -4279,7 +4370,7 @@ ALLOW_EMPTY:${PN}-zeroconf = "1"
 RDEPENDS:${PN}-zeroconf = "\
     ${PN}-api \
     ${PN}-network \
-    python3-zeroconf (>=0.152.0) \
+    python3-zeroconf (>=0.154.0) \
 "
 
 ALLOW_EMPTY:${PN}-zha = "1"
@@ -4288,8 +4379,8 @@ RDEPENDS:${PN}-zha = "\
     ${PN}-homeassistant-hardware \
     ${PN}-infrared \
     ${PN}-usb \
-    python3-zha (>=2.4.3) \
-    python3-zha-quirks (>=2.4.1) \
+    python3-zha (>=2.5.2) \
+    python3-zha-quirks (>=2.5.1) \
 "
 
 ALLOW_EMPTY:${PN}-zodiac = "1"
@@ -4309,13 +4400,144 @@ RDEPENDS:${PN}-zwave-js = "\
     ${PN}-repairs \
     ${PN}-usb \
     ${PN}-websocket-api \
-    python3-zwave-js-server-python (>=0.74.0) \
+    python3-zwave-js-server-python (>=0.75.0) \
 "
 
 ALLOW_EMPTY:${PN}-zwave-me = "1"
 RDEPENDS:${PN}-zwave-me = "\
-    python3-url-normalize (>=3.0.1) \
+    python3-url-normalize (>=3.1.0) \
     python3-zwave-me-ws (>=0.4.3) \
 "
 
 RRECOMMENDS:${PN} += "${INTEGRATIONS}"
+
+ALLOW_EMPTY:${PN}-aeg = "1"
+RDEPENDS:${PN}-aeg = "\
+"
+
+ALLOW_EMPTY:${PN}-aquarite-neopool = "1"
+RDEPENDS:${PN}-aquarite-neopool = "\
+"
+
+ALLOW_EMPTY:${PN}-bayrol-neopool = "1"
+RDEPENDS:${PN}-bayrol-neopool = "\
+"
+
+ALLOW_EMPTY:${PN}-benq-projector-infrared = "1"
+RDEPENDS:${PN}-benq-projector-infrared = "\
+    ${PN}-infrared \
+"
+
+ALLOW_EMPTY:${PN}-brilix-neopool = "1"
+RDEPENDS:${PN}-brilix-neopool = "\
+"
+
+ALLOW_EMPTY:${PN}-casatelli = "1"
+RDEPENDS:${PN}-casatelli = "\
+"
+
+ALLOW_EMPTY:${PN}-certikin-neopool = "1"
+RDEPENDS:${PN}-certikin-neopool = "\
+"
+
+ALLOW_EMPTY:${PN}-croma-infrared = "1"
+RDEPENDS:${PN}-croma-infrared = "\
+    ${PN}-infrared \
+"
+
+ALLOW_EMPTY:${PN}-dagen-neopool = "1"
+RDEPENDS:${PN}-dagen-neopool = "\
+"
+
+ALLOW_EMPTY:${PN}-daikin-infrared = "1"
+RDEPENDS:${PN}-daikin-infrared = "\
+    ${PN}-infrared \
+"
+
+ALLOW_EMPTY:${PN}-fonte-flamme = "1"
+RDEPENDS:${PN}-fonte-flamme = "\
+"
+
+ALLOW_EMPTY:${PN}-frigidaire = "1"
+RDEPENDS:${PN}-frigidaire = "\
+"
+
+ALLOW_EMPTY:${PN}-fujitsu-infrared = "1"
+RDEPENDS:${PN}-fujitsu-infrared = "\
+    ${PN}-infrared \
+"
+
+ALLOW_EMPTY:${PN}-godin = "1"
+RDEPENDS:${PN}-godin = "\
+"
+
+ALLOW_EMPTY:${PN}-hayward-neopool = "1"
+RDEPENDS:${PN}-hayward-neopool = "\
+"
+
+ALLOW_EMPTY:${PN}-invicta = "1"
+RDEPENDS:${PN}-invicta = "\
+"
+
+ALLOW_EMPTY:${PN}-jotul = "1"
+RDEPENDS:${PN}-jotul = "\
+"
+
+ALLOW_EMPTY:${PN}-kripsol-neopool = "1"
+RDEPENDS:${PN}-kripsol-neopool = "\
+"
+
+ALLOW_EMPTY:${PN}-nad-infrared = "1"
+RDEPENDS:${PN}-nad-infrared = "\
+    ${PN}-infrared \
+"
+
+ALLOW_EMPTY:${PN}-ogeneral-infrared = "1"
+RDEPENDS:${PN}-ogeneral-infrared = "\
+"
+
+ALLOW_EMPTY:${PN}-plus-home = "1"
+RDEPENDS:${PN}-plus-home = "\
+"
+
+ALLOW_EMPTY:${PN}-poolstar-neopool = "1"
+RDEPENDS:${PN}-poolstar-neopool = "\
+"
+
+ALLOW_EMPTY:${PN}-poolwatch-neopool = "1"
+RDEPENDS:${PN}-poolwatch-neopool = "\
+"
+
+ALLOW_EMPTY:${PN}-royal1915 = "1"
+RDEPENDS:${PN}-royal1915 = "\
+"
+
+ALLOW_EMPTY:${PN}-sony-infrared = "1"
+RDEPENDS:${PN}-sony-infrared = "\
+    ${PN}-infrared \
+"
+
+ALLOW_EMPTY:${PN}-sugar-valley = "1"
+RDEPENDS:${PN}-sugar-valley = "\
+"
+
+ALLOW_EMPTY:${PN}-timer-list = "1"
+RDEPENDS:${PN}-timer-list = "\
+    ${PN}-websocket-api \
+"
+
+ALLOW_EMPTY:${PN}-turbofonte = "1"
+RDEPENDS:${PN}-turbofonte = "\
+"
+
+ALLOW_EMPTY:${PN}-voice-support = "1"
+RDEPENDS:${PN}-voice-support = "\
+"
+
+ALLOW_EMPTY:${PN}-wij-vergelijken-energie = "1"
+RDEPENDS:${PN}-wij-vergelijken-energie = "\
+"
+
+ALLOW_EMPTY:${PN}-wpalacontrol = "1"
+RDEPENDS:${PN}-wpalacontrol = "\
+"

@@ -1,0 +1,37 @@
+From 87f7ef1b92f80000918b0f2219e5c3e8d4432a85 Mon Sep 17 00:00:00 2001
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Sun, 20 Dec 2026 20:44:05 +0100
+Subject: [PATCH] tests: accept the OpenSSL 4 name of the handshake failure
+ alert
+
+OpenSSL 4 reports a handshake_failure alert as
+TLS_ALERT_HANDSHAKE_FAILURE instead of SSLV3_ALERT_HANDSHAKE_FAILURE.
+The library passes OpenSSL's reason through unchanged, so accept both
+names in the test.
+
+Upstream-Status: Pending
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+ tests/test_tls_errors.py | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/tests/test_tls_errors.py b/tests/test_tls_errors.py
+index 45c2bac..410bc4a 100644
+--- a/tests/test_tls_errors.py
++++ b/tests/test_tls_errors.py
+@@ -78,9 +78,13 @@ async def test_handshake_failure_alert(alert_server: int) -> None:
+         with pytest.raises(IPPConnectionTLSError) as err:
+             await _get_printer_attributes(ipp)
+ 
+-    assert err.value.reason == "SSLV3_ALERT_HANDSHAKE_FAILURE"
++    # OpenSSL 4 renamed SSLV3_ALERT_HANDSHAKE_FAILURE to TLS_ALERT_HANDSHAKE_FAILURE.
++    assert err.value.reason in (
++        "SSLV3_ALERT_HANDSHAKE_FAILURE",
++        "TLS_ALERT_HANDSHAKE_FAILURE",
++    )
+     assert str(err.value) == (
+-        "TLS handshake with IPP server failed: SSLV3_ALERT_HANDSHAKE_FAILURE"
++        f"TLS handshake with IPP server failed: {err.value.reason}"
+     )
+     # Callers that only know IPPConnectionError keep working.
+     assert isinstance(err.value, IPPConnectionError)

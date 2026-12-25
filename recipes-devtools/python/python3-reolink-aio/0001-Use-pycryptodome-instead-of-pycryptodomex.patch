@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Wed, 23 Dec 2026 02:33:07 +0100
+Subject: [PATCH] Use pycryptodome instead of pycryptodomex
+
+pycryptodome 4 is no longer released as pycryptodomex (the Cryptodome
+namespace). Import from the Crypto namespace of pycryptodome instead.
+
+Upstream-Status: Pending
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+ reolink_aio/baichuan/baichuan.py | 2 +-
+ setup.py                         | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/reolink_aio/baichuan/baichuan.py b/reolink_aio/baichuan/baichuan.py
+index 60c6909..afa65ff 100644
+--- a/reolink_aio/baichuan/baichuan.py
++++ b/reolink_aio/baichuan/baichuan.py
+@@ -14,7 +14,7 @@ from time import time as time_now
+ from typing import TYPE_CHECKING, Any, Coroutine, Literal, overload
+ from xml.etree import ElementTree as XML
+ 
+-from Cryptodome.Cipher import AES
++from Crypto.Cipher import AES
+ from meteorjson import JSONDecodeError  # pylint: disable=no-name-in-module
+ from meteorjson import loads as json_loads  # pylint: disable=no-name-in-module
+ 
+diff --git a/setup.py b/setup.py
+index 567b439..2f35666 100644
+--- a/setup.py
++++ b/setup.py
+@@ -26,7 +26,7 @@ setup(name='reolink_aio',
+         'aiohttp',
+         'aiortsp',
+         'meteorjson',
+-        'pycryptodomex',
++        'pycryptodome',
+         'typing_extensions'
+         ],
+       tests_require=[],

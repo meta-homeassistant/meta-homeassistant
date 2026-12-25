@@ -23,6 +23,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-aiohttp-sse \
     python3-aiointercept \
     python3-aioipp \
+    python3-aiortsp \
     python3-aiorun \
     python3-aioruuvigateway \
     python3-aioshelly \
@@ -63,12 +64,14 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-broadlink-async \
     python3-btsocket \
     python3-bx-py-utils \
+    python3-calendaring-config \
     python3-ciscomobilityexpress \
     python3-ciso8601 \
     python3-click-log \
     python3-cookidoo-api \
     python3-crccheck \
     python3-cronsim \
+    python3-csrmesh \
     python3-dacite \
     python3-ddt \
     python3-deepdiff \
@@ -78,6 +81,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-dlms-cosem \
     python3-docstring-parser \
     python3-doorbirdpy \
+    python3-dpkt \
     python3-dsmr-parser \
     python3-dynalite-devices \
     python3-eheimdigital \
@@ -98,6 +102,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-flexit-modbus \
     python3-flux-led \
     python3-foobot-async \
+    python3-freenub \
     python3-fronius-modbus \
     python3-fronius-solarapi \
     python3-frozendict \
@@ -143,6 +148,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-josepy \
     python3-jsonpath-python \
     python3-jsonpickle \
+    python3-knx-telegram-store \
     python3-lomond \
     python3-looptime \
     python3-lorawan-connection \
@@ -151,6 +157,8 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-matter-python-client \
     python3-mcp-types \
     python3-mechanize \
+    python3-meteorjson \
+    python3-meteorjson-orjson \
     python3-mistune \
     python3-modbus-connection \
     python3-mutagen \
@@ -162,9 +170,11 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-psutil-home-assistant \
     python3-py-canary \
     python3-py-ccm15 \
+    python3-py-nanotts \
     python3-pyatv \
     python3-pyaussiebb \
     python3-pydaikin \
+    python3-pydeako-community \
     python3-pydeconz \
     python3-pydexcom \
     python3-pydroplet \
@@ -178,6 +188,8 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-pygithub \
     python3-pylint-per-file-ignores \
     python3-pylondonair \
+    python3-pyrate-limiter \
+    python3-pysmlight \
     python3-pyspeex-noise \
     python3-pyswitchbot \
     python3-pytest-click \
@@ -192,9 +204,12 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-python-google-drive-api \
     python3-python-google-maps-routing-api \
     python3-python-memcached \
+    python3-python-otbr-api \
     python3-python-swisscom-internet-box \
     python3-pytibber \
     python3-pyyaml-ft \
+    python3-pyzipper \
+    python3-reolink-aio \
     python3-requirements-parser \
     python3-restructuredtext-lint \
     python3-rf-protocols \
@@ -205,6 +220,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-soundfile \
     python3-standard-aifc \
     python3-standard-telnetlib \
+    python3-striprtf \
     python3-structlog \
     python3-tcolorpy \
     python3-tempora \
@@ -216,6 +232,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-voluptuous-serialize \
     python3-wassima \
     python3-x-wr-timezone \
+    python3-xknxproject \
     python3-zha \
     python3-zha-quirks \
     python3-zigpy-deconz \
@@ -227,6 +244,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
 "
 
 PTESTS_SLOW_META_HOMEASSISTANT = "\
+    python3-asyncpg \
 "
 
 # python3-mcp: since 2.x the test suite imports logfire, blockbuster

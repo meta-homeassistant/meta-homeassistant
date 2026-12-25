@@ -123,20 +123,22 @@ def _required_recipe_versions(
     """Combine the strongest dependency floors from Core and integrations.
 
     Inputs: upstream requirements, supported domains, and staged Core recipe.
-    Returns: recipe-to-minimum-version mappings.
+    Returns: recipe-to-minimum-version mappings with PEP 440 normalized
+    versions, which is how PyPI names the release files (2026.09.0 is
+    published as 2026.9.0).
     """
     required: dict[str, str] = {}
     for domain in supported & upstream.keys():
         for recipe, version in upstream[domain].items():
             if version and (recipe not in required or Version(version) > Version(required[recipe])):
-                required[recipe] = version
+                required[recipe] = str(Version(version))
     for line in core_recipe_path.read_text(encoding="utf-8").splitlines():
         match = re.match(r"\s*(python3-[A-Za-z0-9_.+-]+)\s+\(>=\s*([^)]+)\)", line)
         if not match or match.group(1) == "python3-core":
             continue
         recipe, version = match.groups()
         if recipe not in required or Version(version) > Version(required[recipe]):
-            required[recipe] = version
+            required[recipe] = str(Version(version))
     return required
 
 

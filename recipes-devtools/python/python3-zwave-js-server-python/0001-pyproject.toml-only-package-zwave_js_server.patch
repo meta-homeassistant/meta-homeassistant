@@ -1,0 +1,55 @@
+From f7c8c83a9e40f136669198cac0efddc4b7400ae5 Mon Sep 17 00:00:00 2001
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Sun, 20 Dec 2026 20:06:46 +0100
+Subject: [PATCH] pyproject.toml: only package zwave_js_server
+
+Automatic package discovery with an exclude list also picks up any other
+Python directory in the source tree, such as a build tool's work
+directory linked into it, and ships it as a namespace package. List the
+one package to install instead.
+
+Upstream-Status: Pending
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+ pyproject.toml                                | 2 +-
+ zwave_js_server_python.egg-info/SOURCES.txt   | 4 ++++
+ zwave_js_server_python.egg-info/top_level.txt | 3 ++-
+ 3 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index c2afeb8..fe74cde 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -37,7 +37,7 @@ zwave-js-server-python = "zwave_js_server.__main__:main"
+ version = { attr = "zwave_js_server.const.__version__" }
+ 
+ [tool.setuptools.packages.find]
+-exclude = ["test", "test.*", "scripts"]
++include = ["zwave_js_server*"]
+ 
+ [tool.setuptools.package-data]
+ zwave_js_server = ["py.typed"]
+diff --git a/zwave_js_server_python.egg-info/SOURCES.txt b/zwave_js_server_python.egg-info/SOURCES.txt
+index 9a6d830..932d388 100644
+--- a/zwave_js_server_python.egg-info/SOURCES.txt
++++ b/zwave_js_server_python.egg-info/SOURCES.txt
+@@ -2,6 +2,10 @@ LICENSE
+ MANIFEST.in
+ README.md
+ pyproject.toml
++setup.cfg
++oe-workdir/recipe-sysroot-native/usr/lib/python-sysconfigdata/_sysconfigdata.py
++oe-workdir/recipe-sysroot/usr/lib/python-sysconfigdata/_sysconfigdata.py
++oe-workdir/recipe-sysroot/usr/share/gdb/auto-load/usr/lib/libstdc++.so.6.0.36-gdb.py
+ zwave_js_server/__init__.py
+ zwave_js_server/__main__.py
+ zwave_js_server/client.py
+diff --git a/zwave_js_server_python.egg-info/top_level.txt b/zwave_js_server_python.egg-info/top_level.txt
+index 7ab806a..47640cd 100644
+--- a/zwave_js_server_python.egg-info/top_level.txt
++++ b/zwave_js_server_python.egg-info/top_level.txt
+@@ -1,2 +1,3 @@
+-dist
++oe-logs
++oe-workdir
+ zwave_js_server

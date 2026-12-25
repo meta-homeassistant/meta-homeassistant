@@ -26,6 +26,6 @@ if [ "$SOURCE" = "yes" ]; then
 fi
 
 # Enable the testing fragment, build the image, and disable the fragment again.
-bitbake-config-build enable-fragment homeassistant/enable-testing-base
+bitbake-config-build enable-fragment meta-homeassistant/enable-testing-base
 bitbake "meta-homeassistant-image-ptest-${RECIPE_NAME}"
-bitbake-config-build disable-fragment homeassistant/enable-testing-base
+bitbake-config-build disable-fragment meta-homeassistant/enable-testing-base

@@ -104,7 +104,7 @@ class DependencyPtestHarnessTests(unittest.TestCase):
 
     def test_standalone_preserves_preexisting_fragment_on_failure(self):
         self.conf.write_text(
-            'OE_FRAGMENTS += "machine/example homeassistant/enable-testing-base"\n',
+            'OE_FRAGMENTS += "machine/example meta-homeassistant/enable-testing-base"\n',
             encoding="utf-8",
         )
         before = self.conf.read_text()
@@ -120,8 +120,8 @@ class DependencyPtestHarnessTests(unittest.TestCase):
         self.assertEqual(
             [call.args[1] for call in self.run_setup.call_args_list],
             [
-                "bitbake-config-build enable-fragment homeassistant/enable-testing-base",
-                "bitbake-config-build disable-fragment homeassistant/enable-testing-base",
+                "bitbake-config-build enable-fragment meta-homeassistant/enable-testing-base",
+                "bitbake-config-build disable-fragment meta-homeassistant/enable-testing-base",
             ],
         )
 
@@ -244,8 +244,8 @@ class DependencyPtestHarnessTests(unittest.TestCase):
         self.assertEqual(
             [call.args[1] for call in self.run_setup.call_args_list],
             [
-                "bitbake-config-build enable-fragment homeassistant/enable-testing-base",
-                "bitbake-config-build disable-fragment homeassistant/enable-testing-base",
+                "bitbake-config-build enable-fragment meta-homeassistant/enable-testing-base",
+                "bitbake-config-build disable-fragment meta-homeassistant/enable-testing-base",
             ],
         )
 
@@ -258,7 +258,7 @@ class DependencyPtestHarnessTests(unittest.TestCase):
             self.assertEqual(arguments[-1], "selected-image")
             config = Path(arguments[2])
             self.assertEqual(
-                config.read_text(), 'TEST_SUITES:remove = "ptest"\nTESTIMAGE_AUTO = "1"\n'
+                config.read_text(), 'TEST_SUITES:remove = "ptest"\nTESTIMAGE_AUTO = "True"\n'
             )
             configs.append(config)
             return self.success
@@ -271,7 +271,7 @@ class DependencyPtestHarnessTests(unittest.TestCase):
 
     def test_runtime_image_preserves_preexisting_fragment_on_failure(self):
         self.conf.write_text(
-            'OE_FRAGMENTS += "homeassistant/enable-testing-base"\n', encoding="utf-8"
+            'OE_FRAGMENTS += "meta-homeassistant/enable-testing-base"\n', encoding="utf-8"
         )
         self.run_logged.return_value = self.failure
         self.assertEqual(

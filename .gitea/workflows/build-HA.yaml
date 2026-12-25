@@ -54,7 +54,7 @@ jobs:
         shell: bash
         run: |
           set -e
-          python3 -m pip install --target .venv/oelint-adv oelint-adv==9.11.2
+          python3 -m pip install --target .venv/oelint-adv oelint-adv==9.16.0
           PATH="$PWD/.venv/oelint-adv/bin:$PATH" \
             PYTHONPATH="$PWD/.venv/oelint-adv" \
             bash scripts/lint-oelint.sh
