@@ -917,6 +917,10 @@ RDEPENDS:${PN}-advantage-air = "\
     python3-advantage-air (>=0.4.4) \
 "
 
+ALLOW_EMPTY:${PN}-aeg = "1"
+RDEPENDS:${PN}-aeg = "\
+"
+
 ALLOW_EMPTY:${PN}-aemet = "1"
 RDEPENDS:${PN}-aemet = "\
     python3-aemet-opendata (>=0.6.5) \
@@ -1204,6 +1208,10 @@ RDEPENDS:${PN}-aqualogic = "\
     python3-aqualogic (>=2.6) \
 "
 
+ALLOW_EMPTY:${PN}-aquarite-neopool = "1"
+RDEPENDS:${PN}-aquarite-neopool = "\
+"
+
 ALLOW_EMPTY:${PN}-aquostv = "1"
 RDEPENDS:${PN}-aquostv = "\
     python3-sharp-aquos-rc (>=0.3.2) \
@@ -1433,9 +1441,18 @@ ALLOW_EMPTY:${PN}-bauknecht = "1"
 
 ALLOW_EMPTY:${PN}-bayesian = "1"
 
+ALLOW_EMPTY:${PN}-bayrol-neopool = "1"
+RDEPENDS:${PN}-bayrol-neopool = "\
+"
+
 ALLOW_EMPTY:${PN}-bbox = "1"
 RDEPENDS:${PN}-bbox = "\
     python3-pybbox (>=0.0.5-alpha) \
+"
+
+ALLOW_EMPTY:${PN}-benq-projector-infrared = "1"
+RDEPENDS:${PN}-benq-projector-infrared = "\
+    ${PN}-infrared \
 "
 
 ALLOW_EMPTY:${PN}-besen = "1"
@@ -1566,6 +1583,10 @@ RDEPENDS:${PN}-braviatv = "\
 
 ALLOW_EMPTY:${PN}-brel-home = "1"
 
+ALLOW_EMPTY:${PN}-brilix-neopool = "1"
+RDEPENDS:${PN}-brilix-neopool = "\
+"
+
 ALLOW_EMPTY:${PN}-bring = "1"
 RDEPENDS:${PN}-bring = "\
     python3-bring-api (>=1.1.2) \
@@ -1672,9 +1693,17 @@ RDEPENDS:${PN}-canary = "\
 
 ALLOW_EMPTY:${PN}-carrier = "1"
 
+ALLOW_EMPTY:${PN}-casatelli = "1"
+RDEPENDS:${PN}-casatelli = "\
+"
+
 ALLOW_EMPTY:${PN}-cast = "1"
 RDEPENDS:${PN}-cast = "\
     python3-pychromecast (>=14.1.1) \
+"
+
+ALLOW_EMPTY:${PN}-certikin-neopool = "1"
+RDEPENDS:${PN}-certikin-neopool = "\
 "
 
 ALLOW_EMPTY:${PN}-chirpstack = "1"
@@ -1858,6 +1887,11 @@ RDEPENDS:${PN}-cpuspeed = "\
 
 ALLOW_EMPTY:${PN}-cribl = "1"
 
+ALLOW_EMPTY:${PN}-croma-infrared = "1"
+RDEPENDS:${PN}-croma-infrared = "\
+    ${PN}-infrared \
+"
+
 ALLOW_EMPTY:${PN}-crownstone = "1"
 RDEPENDS:${PN}-crownstone = "\
 "
@@ -1866,9 +1900,18 @@ ALLOW_EMPTY:${PN}-currencylayer = "1"
 
 ALLOW_EMPTY:${PN}-dacia = "1"
 
+ALLOW_EMPTY:${PN}-dagen-neopool = "1"
+RDEPENDS:${PN}-dagen-neopool = "\
+"
+
 ALLOW_EMPTY:${PN}-daikin = "1"
 RDEPENDS:${PN}-daikin = "\
     python3-pydaikin (>=2.26.0) \
+"
+
+ALLOW_EMPTY:${PN}-daikin-infrared = "1"
+RDEPENDS:${PN}-daikin-infrared = "\
+    ${PN}-infrared \
 "
 
 ALLOW_EMPTY:${PN}-danfoss-air = "1"
@@ -2618,6 +2661,10 @@ RDEPENDS:${PN}-folder-watcher = "\
     python3-watchdog (>=6.0.0) \
 "
 
+ALLOW_EMPTY:${PN}-fonte-flamme = "1"
+RDEPENDS:${PN}-fonte-flamme = "\
+"
+
 ALLOW_EMPTY:${PN}-foobot = "1"
 RDEPENDS:${PN}-foobot = "\
     python3-foobot-async (>=1.0.1) \
@@ -2667,6 +2714,10 @@ ALLOW_EMPTY:${PN}-freedns = "1"
 ALLOW_EMPTY:${PN}-freedompro = "1"
 RDEPENDS:${PN}-freedompro = "\
     python3-pyfreedompro (>=1.1.0) \
+"
+
+ALLOW_EMPTY:${PN}-frigidaire = "1"
+RDEPENDS:${PN}-frigidaire = "\
 "
 
 ALLOW_EMPTY:${PN}-fritz = "1"
@@ -2722,6 +2773,11 @@ ALLOW_EMPTY:${PN}-fujitsu-anywair = "1"
 ALLOW_EMPTY:${PN}-fujitsu-fglair = "1"
 RDEPENDS:${PN}-fujitsu-fglair = "\
     python3-ayla-iot-unofficial (>=1.5.2) \
+"
+
+ALLOW_EMPTY:${PN}-fujitsu-infrared = "1"
+RDEPENDS:${PN}-fujitsu-infrared = "\
+    ${PN}-infrared \
 "
 
 ALLOW_EMPTY:${PN}-fully-kiosk = "1"
@@ -2857,6 +2913,10 @@ RDEPENDS:${PN}-go2rtc = "\
 ALLOW_EMPTY:${PN}-goalzero = "1"
 RDEPENDS:${PN}-goalzero = "\
     python3-goalzero (>=0.2.2) \
+"
+
+ALLOW_EMPTY:${PN}-godin = "1"
+RDEPENDS:${PN}-godin = "\
 "
 
 ALLOW_EMPTY:${PN}-gogogate2 = "1"
@@ -3042,6 +3102,10 @@ ALLOW_EMPTY:${PN}-havana-shade = "1"
 
 ALLOW_EMPTY:${PN}-haveibeenpwned = "1"
 
+ALLOW_EMPTY:${PN}-hayward-neopool = "1"
+RDEPENDS:${PN}-hayward-neopool = "\
+"
+
 ALLOW_EMPTY:${PN}-hddtemp = "1"
 
 ALLOW_EMPTY:${PN}-heicko = "1"
@@ -3202,6 +3266,10 @@ ALLOW_EMPTY:${PN}-intent-script = "1"
 
 ALLOW_EMPTY:${PN}-inventor = "1"
 
+ALLOW_EMPTY:${PN}-invicta = "1"
+RDEPENDS:${PN}-invicta = "\
+"
+
 ALLOW_EMPTY:${PN}-ios = "1"
 RDEPENDS:${PN}-ios = "\
     ${PN}-device-tracker \
@@ -3224,6 +3292,10 @@ RDEPENDS:${PN}-isal = "\
 ALLOW_EMPTY:${PN}-ismartwindow = "1"
 
 ALLOW_EMPTY:${PN}-itunes = "1"
+
+ALLOW_EMPTY:${PN}-jotul = "1"
+RDEPENDS:${PN}-jotul = "\
+"
 
 ALLOW_EMPTY:${PN}-juicenet = "1"
 
@@ -3264,6 +3336,10 @@ RDEPENDS:${PN}-knx = "\
 ALLOW_EMPTY:${PN}-konnected = "1"
 
 ALLOW_EMPTY:${PN}-konnected-esphome = "1"
+
+ALLOW_EMPTY:${PN}-kripsol-neopool = "1"
+RDEPENDS:${PN}-kripsol-neopool = "\
+"
 
 ALLOW_EMPTY:${PN}-krispol = "1"
 
@@ -3543,6 +3619,11 @@ RDEPENDS:${PN}-my = "\
 
 ALLOW_EMPTY:${PN}-myq = "1"
 
+ALLOW_EMPTY:${PN}-nad-infrared = "1"
+RDEPENDS:${PN}-nad-infrared = "\
+    ${PN}-infrared \
+"
+
 ALLOW_EMPTY:${PN}-namecheapdns = "1"
 RDEPENDS:${PN}-namecheapdns = "\
 "
@@ -3601,6 +3682,10 @@ RDEPENDS:${PN}-octoprint = "\
 ALLOW_EMPTY:${PN}-ogemray = "1"
 
 ALLOW_EMPTY:${PN}-ogeneral = "1"
+
+ALLOW_EMPTY:${PN}-ogeneral-infrared = "1"
+RDEPENDS:${PN}-ogeneral-infrared = "\
+"
 
 ALLOW_EMPTY:${PN}-ohmconnect = "1"
 RDEPENDS:${PN}-ohmconnect = "\
@@ -3726,6 +3811,18 @@ ALLOW_EMPTY:${PN}-plant = "1"
 
 ALLOW_EMPTY:${PN}-plum-lightpad = "1"
 
+ALLOW_EMPTY:${PN}-plus-home = "1"
+RDEPENDS:${PN}-plus-home = "\
+"
+
+ALLOW_EMPTY:${PN}-poolstar-neopool = "1"
+RDEPENDS:${PN}-poolstar-neopool = "\
+"
+
+ALLOW_EMPTY:${PN}-poolwatch-neopool = "1"
+RDEPENDS:${PN}-poolwatch-neopool = "\
+"
+
 ALLOW_EMPTY:${PN}-power = "1"
 
 ALLOW_EMPTY:${PN}-private-ble-device = "1"
@@ -3844,6 +3941,10 @@ ALLOW_EMPTY:${PN}-rotenso = "1"
 ALLOW_EMPTY:${PN}-route53 = "1"
 RDEPENDS:${PN}-route53 = "\
     python3-boto3 (>=1.43.117) \
+"
+
+ALLOW_EMPTY:${PN}-royal1915 = "1"
+RDEPENDS:${PN}-royal1915 = "\
 "
 
 ALLOW_EMPTY:${PN}-rpi-power = "1"
@@ -4003,6 +4104,11 @@ RDEPENDS:${PN}-snmp = "\
 
 ALLOW_EMPTY:${PN}-somfy = "1"
 
+ALLOW_EMPTY:${PN}-sony-infrared = "1"
+RDEPENDS:${PN}-sony-infrared = "\
+    ${PN}-infrared \
+"
+
 ALLOW_EMPTY:${PN}-sony-projector = "1"
 RDEPENDS:${PN}-sony-projector = "\
     python3-pysdcp (>=1) \
@@ -4063,6 +4169,10 @@ RDEPENDS:${PN}-stream = "\
 ALLOW_EMPTY:${PN}-stt = "1"
 RDEPENDS:${PN}-stt = "\
     ${PN}-http \
+"
+
+ALLOW_EMPTY:${PN}-sugar-valley = "1"
+RDEPENDS:${PN}-sugar-valley = "\
 "
 
 ALLOW_EMPTY:${PN}-sun = "1"
@@ -4164,6 +4274,11 @@ ALLOW_EMPTY:${PN}-time-date = "1"
 
 ALLOW_EMPTY:${PN}-timer = "1"
 
+ALLOW_EMPTY:${PN}-timer-list = "1"
+RDEPENDS:${PN}-timer-list = "\
+    ${PN}-websocket-api \
+"
+
 ALLOW_EMPTY:${PN}-tod = "1"
 
 ALLOW_EMPTY:${PN}-todo = "1"
@@ -4216,6 +4331,10 @@ RDEPENDS:${PN}-tts = "\
     ${PN}-ffmpeg \
     ${PN}-http \
     python3-mutagen (>=1.48.1) \
+"
+
+ALLOW_EMPTY:${PN}-turbofonte = "1"
+RDEPENDS:${PN}-turbofonte = "\
 "
 
 ALLOW_EMPTY:${PN}-twilio = "1"
@@ -4288,6 +4407,10 @@ ALLOW_EMPTY:${PN}-vermont-castings = "1"
 
 ALLOW_EMPTY:${PN}-vibration = "1"
 
+ALLOW_EMPTY:${PN}-voice-support = "1"
+RDEPENDS:${PN}-voice-support = "\
+"
+
 ALLOW_EMPTY:${PN}-voicerss = "1"
 
 ALLOW_EMPTY:${PN}-w800rf32 = "1"
@@ -4322,6 +4445,10 @@ RDEPENDS:${PN}-websocket-api = "\
 
 ALLOW_EMPTY:${PN}-whisper = "1"
 
+ALLOW_EMPTY:${PN}-wij-vergelijken-energie = "1"
+RDEPENDS:${PN}-wij-vergelijken-energie = "\
+"
+
 ALLOW_EMPTY:${PN}-wirelesstag = "1"
 RDEPENDS:${PN}-wirelesstag = "\
     python3-wirelesstagpy (>=0.8.1) \
@@ -4334,6 +4461,10 @@ ALLOW_EMPTY:${PN}-worldclock = "1"
 ALLOW_EMPTY:${PN}-worldtidesinfo = "1"
 
 ALLOW_EMPTY:${PN}-worxlandroid = "1"
+
+ALLOW_EMPTY:${PN}-wpalacontrol = "1"
+RDEPENDS:${PN}-wpalacontrol = "\
+"
 
 ALLOW_EMPTY:${PN}-x10 = "1"
 
@@ -4410,134 +4541,3 @@ RDEPENDS:${PN}-zwave-me = "\
 "
 
 RRECOMMENDS:${PN} += "${INTEGRATIONS}"
-
-ALLOW_EMPTY:${PN}-aeg = "1"
-RDEPENDS:${PN}-aeg = "\
-"
-
-ALLOW_EMPTY:${PN}-aquarite-neopool = "1"
-RDEPENDS:${PN}-aquarite-neopool = "\
-"
-
-ALLOW_EMPTY:${PN}-bayrol-neopool = "1"
-RDEPENDS:${PN}-bayrol-neopool = "\
-"
-
-ALLOW_EMPTY:${PN}-benq-projector-infrared = "1"
-RDEPENDS:${PN}-benq-projector-infrared = "\
-    ${PN}-infrared \
-"
-
-ALLOW_EMPTY:${PN}-brilix-neopool = "1"
-RDEPENDS:${PN}-brilix-neopool = "\
-"
-
-ALLOW_EMPTY:${PN}-casatelli = "1"
-RDEPENDS:${PN}-casatelli = "\
-"
-
-ALLOW_EMPTY:${PN}-certikin-neopool = "1"
-RDEPENDS:${PN}-certikin-neopool = "\
-"
-
-ALLOW_EMPTY:${PN}-croma-infrared = "1"
-RDEPENDS:${PN}-croma-infrared = "\
-    ${PN}-infrared \
-"
-
-ALLOW_EMPTY:${PN}-dagen-neopool = "1"
-RDEPENDS:${PN}-dagen-neopool = "\
-"
-
-ALLOW_EMPTY:${PN}-daikin-infrared = "1"
-RDEPENDS:${PN}-daikin-infrared = "\
-    ${PN}-infrared \
-"
-
-ALLOW_EMPTY:${PN}-fonte-flamme = "1"
-RDEPENDS:${PN}-fonte-flamme = "\
-"
-
-ALLOW_EMPTY:${PN}-frigidaire = "1"
-RDEPENDS:${PN}-frigidaire = "\
-"
-
-ALLOW_EMPTY:${PN}-fujitsu-infrared = "1"
-RDEPENDS:${PN}-fujitsu-infrared = "\
-    ${PN}-infrared \
-"
-
-ALLOW_EMPTY:${PN}-godin = "1"
-RDEPENDS:${PN}-godin = "\
-"
-
-ALLOW_EMPTY:${PN}-hayward-neopool = "1"
-RDEPENDS:${PN}-hayward-neopool = "\
-"
-
-ALLOW_EMPTY:${PN}-invicta = "1"
-RDEPENDS:${PN}-invicta = "\
-"
-
-ALLOW_EMPTY:${PN}-jotul = "1"
-RDEPENDS:${PN}-jotul = "\
-"
-
-ALLOW_EMPTY:${PN}-kripsol-neopool = "1"
-RDEPENDS:${PN}-kripsol-neopool = "\
-"
-
-ALLOW_EMPTY:${PN}-nad-infrared = "1"
-RDEPENDS:${PN}-nad-infrared = "\
-    ${PN}-infrared \
-"
-
-ALLOW_EMPTY:${PN}-ogeneral-infrared = "1"
-RDEPENDS:${PN}-ogeneral-infrared = "\
-"
-
-ALLOW_EMPTY:${PN}-plus-home = "1"
-RDEPENDS:${PN}-plus-home = "\
-"
-
-ALLOW_EMPTY:${PN}-poolstar-neopool = "1"
-RDEPENDS:${PN}-poolstar-neopool = "\
-"
-
-ALLOW_EMPTY:${PN}-poolwatch-neopool = "1"
-RDEPENDS:${PN}-poolwatch-neopool = "\
-"
-
-ALLOW_EMPTY:${PN}-royal1915 = "1"
-RDEPENDS:${PN}-royal1915 = "\
-"
-
-ALLOW_EMPTY:${PN}-sony-infrared = "1"
-RDEPENDS:${PN}-sony-infrared = "\
-    ${PN}-infrared \
-"
-
-ALLOW_EMPTY:${PN}-sugar-valley = "1"
-RDEPENDS:${PN}-sugar-valley = "\
-"
-
-ALLOW_EMPTY:${PN}-timer-list = "1"
-RDEPENDS:${PN}-timer-list = "\
-    ${PN}-websocket-api \
-"
-
-ALLOW_EMPTY:${PN}-turbofonte = "1"
-RDEPENDS:${PN}-turbofonte = "\
-"
-
-ALLOW_EMPTY:${PN}-voice-support = "1"
-RDEPENDS:${PN}-voice-support = "\
-"
-
-ALLOW_EMPTY:${PN}-wij-vergelijken-energie = "1"
-RDEPENDS:${PN}-wij-vergelijken-energie = "\
-"
-
-ALLOW_EMPTY:${PN}-wpalacontrol = "1"
-RDEPENDS:${PN}-wpalacontrol = "\
-"
