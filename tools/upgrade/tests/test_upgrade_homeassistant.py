@@ -1,6 +1,7 @@
 """Offline unit tests for the Home Assistant Core upgrade workflow."""
 
 import json
+import re
 import shlex
 import subprocess
 import tempfile
@@ -93,7 +94,8 @@ class NewIntegrationPackageTests(unittest.TestCase):
             metadata.write_text(
                 'INTEGRATIONS = "\\\n    ${PN}-existing \\\n"\n'
                 'PACKAGES += "${INTEGRATIONS}"\n'
-                'ALLOW_EMPTY:${PN}-existing = "1"\n',
+                'ALLOW_EMPTY:${PN}-existing = "1"\n\n'
+                'RRECOMMENDS:${PN} += "${INTEGRATIONS}"\n',
                 encoding="utf-8",
             )
             manifests = {
@@ -146,6 +148,16 @@ class NewIntegrationPackageTests(unittest.TestCase):
             self.assertEqual(metadata.read_text(encoding="utf-8"), updated)
             self.assertIn('ALLOW_EMPTY:${PN}-simple = "1"', updated)
             self.assertIn('ALLOW_EMPTY:${PN}-with-library = "1"', updated)
+            self.assertEqual(
+                re.findall(r"(?m)^(ALLOW_EMPTY:\S+|RRECOMMENDS)", updated),
+                [
+                    "ALLOW_EMPTY:${PN}-dependent",
+                    "ALLOW_EMPTY:${PN}-existing",
+                    "ALLOW_EMPTY:${PN}-simple",
+                    "ALLOW_EMPTY:${PN}-with-library",
+                    "RRECOMMENDS",
+                ],
+            )
             self.assertIn("python3-example-lib (>=2.0)", updated)
             self.assertIn("no exact active provider", skipped["missing"][0])
             self.assertIn("below required", skipped["old"][0])
