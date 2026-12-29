@@ -28,7 +28,7 @@ SRC_URI = "git://github.com/home-assistant/core.git;protocol=https;branch=master
            file://0007-tests-adapt-to-mock-calls-of-__aenter__.patch \
            file://0001-disable-flaky-test.patch \
            "
-SRCREV = "88cf139e2cae5a6b00e7c4ee747b0cf28178b572"
+SRCREV = "cd52891c1d391d0dcb625381e3a9462a06baab25"
 
 inherit python_setuptools_build_meta useradd systemd ptest-python-pytest
 

@@ -3194,7 +3194,7 @@ ALLOW_EMPTY:${PN}-http = "1"
 
 ALLOW_EMPTY:${PN}-hue = "1"
 RDEPENDS:${PN}-hue = "\
-    python3-aiohue (>=4.9.3) \
+    python3-aiohue (>=4.9.5) \
 "
 
 ALLOW_EMPTY:${PN}-humidifier = "1"
