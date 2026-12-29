@@ -10,8 +10,6 @@ LIC_FILES_CHKSUM = "\
 
 SRC_URI[sha256sum] = "ed68ae96a5d9790cdf0ea6a933ddafd617523759a8a3fd273c63a4f3c3dcc41c"
 
-PYPI_PACKAGE = "calendaring_config"
-
 inherit pypi python_hatchling ptest-python-pytest
 
 DEPENDS += "python3-hatch-vcs-native"

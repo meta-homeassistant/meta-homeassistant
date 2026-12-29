@@ -18,6 +18,7 @@ export REQUIRE_SQLALCHEMY_CEXT = "1"
 RDEPENDS:${PN} += "\
     python3-asyncio \
     python3-compression \
+    python3-greenlet \
     python3-json \
     python3-logging \
     python3-netclient \
@@ -26,7 +27,6 @@ RDEPENDS:${PN} += "\
     python3-profile \
     python3-threading \
     python3-typing-extensions \
-    python3-greenlet \
 "
 
 CVE_PRODUCT = "sqlalchemy"

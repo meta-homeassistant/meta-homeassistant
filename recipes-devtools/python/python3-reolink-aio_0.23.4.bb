@@ -10,8 +10,6 @@ SRC_URI += "\
 "
 SRC_URI[sha256sum] = "22d6ce434f032a6ad684176085b3253fc4026846e3a7262d1e7fbd0776db1f25"
 
-PYPI_PACKAGE = "reolink_aio"
-
 inherit pypi setuptools3 ptest-python-pytest
 
 do_install_ptest:append() {

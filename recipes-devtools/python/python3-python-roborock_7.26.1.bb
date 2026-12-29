@@ -5,8 +5,6 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd57"
 
 SRC_URI[sha256sum] = "8c9fc0e37a923e0a0b2979460b6bb058318fad41e36c801fadf370f094eb1abe"
 
-PYPI_PACKAGE = "python_roborock"
-
 inherit pypi python_hatchling
 
 RDEPENDS:${PN} += "\
