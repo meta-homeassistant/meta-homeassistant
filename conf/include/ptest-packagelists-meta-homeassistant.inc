@@ -23,7 +23,6 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-aiohttp-sse \
     python3-aiointercept \
     python3-aioipp \
-    python3-aiortsp \
     python3-aiorun \
     python3-aioruuvigateway \
     python3-aioshelly \
@@ -81,7 +80,6 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-dlms-cosem \
     python3-docstring-parser \
     python3-doorbirdpy \
-    python3-dpkt \
     python3-dsmr-parser \
     python3-dynalite-devices \
     python3-eheimdigital \
@@ -157,8 +155,6 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-matter-python-client \
     python3-mcp-types \
     python3-mechanize \
-    python3-meteorjson \
-    python3-meteorjson-orjson \
     python3-mistune \
     python3-modbus-connection \
     python3-mutagen \
@@ -188,7 +184,6 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-pygithub \
     python3-pylint-per-file-ignores \
     python3-pylondonair \
-    python3-pyrate-limiter \
     python3-pysmlight \
     python3-pyspeex-noise \
     python3-pyswitchbot \
@@ -208,7 +203,6 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-python-swisscom-internet-box \
     python3-pytibber \
     python3-pyyaml-ft \
-    python3-pyzipper \
     python3-reolink-aio \
     python3-requirements-parser \
     python3-restructuredtext-lint \
@@ -220,7 +214,6 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-soundfile \
     python3-standard-aifc \
     python3-standard-telnetlib \
-    python3-striprtf \
     python3-structlog \
     python3-tcolorpy \
     python3-tempora \
@@ -244,7 +237,6 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
 "
 
 PTESTS_SLOW_META_HOMEASSISTANT = "\
-    python3-asyncpg \
 "
 
 # python3-mcp: since 2.x the test suite imports logfire, blockbuster

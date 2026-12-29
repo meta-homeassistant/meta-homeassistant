@@ -1,3 +1,0 @@
-#!/bin/sh
-# The tests are part of the modules.
-pytest --automake -o python_files='*.py' --pyargs dpkt

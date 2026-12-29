@@ -5,7 +5,7 @@
             "git-remote": {
                 "uri": "https://git.openembedded.org/bitbake",
                 "branch": "master",
-                "rev": "0dd44b5d62e9a820eb0a672c85a65777b5dcca28"
+                "rev": "ef4632f054810f1f1e33333da5de621dff2ac849"
             }
         },
         "meta-clang-revival": {
@@ -24,7 +24,7 @@
             "git-remote": {
                 "uri": "https://git.openembedded.org/meta-openembedded",
                 "branch": "master",
-                "rev": "c2ec8e300d9c83ab96964c61cc4a020313dae768"
+                "rev": "d6c2ba0173fcf78886d969bdff268e29461b1214"
             }
         },
         "meta-python-ai": {
@@ -59,7 +59,7 @@
             "git-remote": {
                 "uri": "https://git.openembedded.org/openembedded-core",
                 "branch": "master",
-                "rev": "2351ed5c6d4cfc44f3501a3613f99a195bc13ebe"
+                "rev": "d84f700f340b10da635f06bc29265bccdbb0dec0"
             }
         },
         "yocto-docs": {
