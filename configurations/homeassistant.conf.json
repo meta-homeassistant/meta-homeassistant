@@ -31,7 +31,7 @@
             "git-remote": {
                 "uri": "https://github.com/zboszor/meta-python-ai.git",
                 "branch": "master",
-                "rev": "89cd64cfb577d771c6329610745c1c9240e54f14"
+                "rev": "cea64c3e70ae9673edee550606f1a59c9e261a2b"
             }
         },
         "meta-sca": {
