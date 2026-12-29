@@ -13,3 +13,6 @@ SRC_URI = "git://github.com/joshy/striprtf.git;protocol=https;branch=master;tag=
 SRCREV = "6365066867a5d94dff6d2d534e01138d34550d45"
 
 inherit python_hatchling ptest-python-pytest
+
+# RTF files use code pages such as cp936
+RDEPENDS:${PN} += "python3-codecs"
