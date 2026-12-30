@@ -43,7 +43,6 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-aresponses \
     python3-arris-tg2492lg \
     python3-arwn-client \
-    python3-ast-serialize \
     python3-asusrouter \
     python3-async-upnp-client \
     python3-asyncio-dgram \
