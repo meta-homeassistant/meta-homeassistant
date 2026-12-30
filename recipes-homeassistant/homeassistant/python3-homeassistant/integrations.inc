@@ -1702,23 +1702,16 @@ RDEPENDS:${PN}-cast = "\
     python3-pychromecast (>=14.1.1) \
 "
 
-ALLOW_EMPTY:${PN}-certikin-neopool = "1"
-RDEPENDS:${PN}-certikin-neopool = "\
-"
-
-ALLOW_EMPTY:${PN}-chirpstack = "1"
-RDEPENDS:${PN}-chirpstack = "\
-    ${PN}-lorawan \
-    python3-chirpstack-api (>=4.19.0) \
-    python3-lorawan-connection (>=1.3.2) \
-"
-
 ALLOW_EMPTY:${PN}-ccm15 = "1"
 RDEPENDS:${PN}-ccm15 = "\
     python3-py-ccm15 (>=1.1.2) \
 "
 
 ALLOW_EMPTY:${PN}-cert-expiry = "1"
+
+ALLOW_EMPTY:${PN}-certikin-neopool = "1"
+RDEPENDS:${PN}-certikin-neopool = "\
+"
 
 ALLOW_EMPTY:${PN}-chacon-dio = "1"
 RDEPENDS:${PN}-chacon-dio = "\
@@ -1728,6 +1721,13 @@ RDEPENDS:${PN}-chacon-dio = "\
 ALLOW_EMPTY:${PN}-channels = "1"
 RDEPENDS:${PN}-channels = "\
     python3-pychannels (>=1.2.3) \
+"
+
+ALLOW_EMPTY:${PN}-chirpstack = "1"
+RDEPENDS:${PN}-chirpstack = "\
+    ${PN}-lorawan \
+    python3-chirpstack-api (>=4.19.0) \
+    python3-lorawan-connection (>=1.3.2) \
 "
 
 ALLOW_EMPTY:${PN}-cisco-ios = "1"
@@ -3595,8 +3595,6 @@ RDEPENDS:${PN}-mqtt-eventstream = "\
     ${PN}-mqtt \
 "
 
-ALLOW_EMPTY:${PN}-msteams = "1"
-
 ALLOW_EMPTY:${PN}-mqtt-json = "1"
 RDEPENDS:${PN}-mqtt-json = "\
     ${PN}-mqtt \
@@ -3611,6 +3609,8 @@ ALLOW_EMPTY:${PN}-mqtt-statestream = "1"
 RDEPENDS:${PN}-mqtt-statestream = "\
     ${PN}-mqtt \
 "
+
+ALLOW_EMPTY:${PN}-msteams = "1"
 
 ALLOW_EMPTY:${PN}-my = "1"
 RDEPENDS:${PN}-my = "\
@@ -4449,12 +4449,12 @@ ALLOW_EMPTY:${PN}-wij-vergelijken-energie = "1"
 RDEPENDS:${PN}-wij-vergelijken-energie = "\
 "
 
+ALLOW_EMPTY:${PN}-window = "1"
+
 ALLOW_EMPTY:${PN}-wirelesstag = "1"
 RDEPENDS:${PN}-wirelesstag = "\
     python3-wirelesstagpy (>=0.8.1) \
 "
-
-ALLOW_EMPTY:${PN}-window = "1"
 
 ALLOW_EMPTY:${PN}-worldclock = "1"
 
@@ -4480,6 +4480,7 @@ RDEPENDS:${PN}-yale = "\
     python3-yalexs (>=9.2.13) \
     python3-yalexs-ble (>=4.1.2) \
 "
+
 ALLOW_EMPTY:${PN}-yalexs-ble = "1"
 RDEPENDS:${PN}-yalexs-ble = "\
     ${PN}-bluetooth-adapters \
