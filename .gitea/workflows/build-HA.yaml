@@ -80,6 +80,7 @@ jobs:
         run: uv run --locked ha-ci-validate ptests --state-root "$CI_STATE_ROOT"
 
       - name: Build and test full Home Assistant image
+        needs: Test dependencies and Home Assistant (Core required, components advisory)
         id: image
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         shell: bash
