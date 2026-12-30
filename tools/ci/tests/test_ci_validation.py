@@ -1522,6 +1522,40 @@ class ValidationTests(unittest.TestCase):
         ci.finish(self.repo, self.state, report)
         self.assertTrue(ci.baseline_path(self.state).exists())
 
+    def test_ptest_warning_summary_preserves_other_options(self):
+        layer = Path(__file__).resolve().parents[3]
+        common = layer / "recipes-homeassistant/homeassistant/python3-homeassistant/ptest-common.sh"
+        result = REAL_RUN(
+            ["sh", "-c", '. "$1"; printf "%s" "$PYTEST_ADDOPTS"', "sh", common.as_posix()],
+            capture_output=True,
+            text=True,
+            env={**os.environ, "PYTEST_ADDOPTS": "-x"},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        options = shlex.split(result.stdout)
+        self.assertEqual(
+            options, ["-p", "pytest_homeassistant.bootstrap", "--disable-warnings", "-x"]
+        )
+
+        warning_test = self.root / "test_warning.py"
+        warning_test.write_text(
+            'import warnings\n\ndef test_warning():\n    warnings.warn("example", UserWarning)\n',
+            newline="\n",
+        )
+        command = [sys.executable, "-m", "pytest", "-c", "/dev/null", options[2], str(warning_test)]
+        environment = {**os.environ, "PYTEST_ADDOPTS": ""}
+        result = REAL_RUN(command, capture_output=True, text=True, env=environment)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("warnings summary", result.stdout)
+        result = REAL_RUN(
+            [*command, "-W", "error::UserWarning"],
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("UserWarning: example", result.stdout)
+
     def test_installed_suite_entrypoints_preserve_combined_behavior(self):
         layer = Path(__file__).resolve().parents[3]
         metadata = layer / "recipes-homeassistant/homeassistant/python3-homeassistant"
