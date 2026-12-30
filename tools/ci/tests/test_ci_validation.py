@@ -1780,7 +1780,7 @@ esac
             config["bitbake-setup"]["configurations"][0]["oe-fragments"],
             ["machine/qemux86-64", *ci.TEST_FRAGMENTS],
         )
-        self.assertEqual(ci.TEST_FRAGMENTS, ("homeassistant/enable-testing-base",))
+        self.assertEqual(ci.TEST_FRAGMENTS, ("meta-homeassistant/enable-testing-base",))
         self.assertIn('INHERIT += "rm_work"', (setup.parent / "site.conf").read_text())
         self.assertIn('INHERIT:remove = "create-spdx"', (setup.parent / "site.conf").read_text())
         self.assertIn(

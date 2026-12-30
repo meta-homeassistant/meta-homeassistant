@@ -9,18 +9,22 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-acaia \
     ${PN}-accuweather \
     ${PN}-acmeda \
+    ${PN}-actron-air \
     ${PN}-adax \
     ${PN}-adguard \
     ${PN}-advantage-air \
     ${PN}-aemet \
+    ${PN}-aerosmart \
     ${PN}-aftership \
     ${PN}-agent-dvr \
     ${PN}-ai-task \
+    ${PN}-aidot \
     ${PN}-air-quality \
     ${PN}-airgradient \
     ${PN}-airly \
     ${PN}-airnow \
     ${PN}-airos \
+    ${PN}-airpatrol \
     ${PN}-airq \
     ${PN}-airthings \
     ${PN}-airthings-ble \
@@ -37,6 +41,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-alexa \
     ${PN}-alpha-bidet-infrared \
     ${PN}-altruist \
+    ${PN}-amazon-polly \
     ${PN}-amberelectric \
     ${PN}-ambient-network \
     ${PN}-ambient-station \
@@ -48,6 +53,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-anova \
     ${PN}-anthemav \
     ${PN}-anthropic \
+    ${PN}-any-list \
     ${PN}-aosmith \
     ${PN}-apache-kafka \
     ${PN}-apcupsd \
@@ -89,8 +95,11 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-bang-olufsen \
     ${PN}-battery \
     ${PN}-bayesian \
+    ${PN}-benq-projector-infrared \
+    ${PN}-besen \
     ${PN}-binary-sensor \
     ${PN}-bitcoin \
+    ${PN}-bitvis \
     ${PN}-blackbird \
     ${PN}-blebox \
     ${PN}-blink \
@@ -150,8 +159,11 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-counter \
     ${PN}-cover \
     ${PN}-cpuspeed \
+    ${PN}-croma-infrared \
     ${PN}-crownstone \
     ${PN}-daikin \
+    ${PN}-daikin-infrared \
+    ${PN}-danfoss-air \
     ${PN}-datadog \
     ${PN}-date \
     ${PN}-datetime \
@@ -190,6 +202,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-downloader \
     ${PN}-dremel-3d-printer \
     ${PN}-drop-connect \
+    ${PN}-droplet \
     ${PN}-dsmr \
     ${PN}-dsmr-reader \
     ${PN}-duckdns \
@@ -217,6 +230,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-elkm1 \
     ${PN}-elmax \
     ${PN}-elvia \
+    ${PN}-emby \
     ${PN}-emoncms \
     ${PN}-emoncms-history \
     ${PN}-emonitor \
@@ -231,6 +245,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-enphase-envoy \
     ${PN}-environment-canada \
     ${PN}-envisalink \
+    ${PN}-ephember \
     ${PN}-epic-games-store \
     ${PN}-epion \
     ${PN}-epson \
@@ -286,6 +301,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-frontend \
     ${PN}-frontier-silicon \
     ${PN}-fujitsu-fglair \
+    ${PN}-fujitsu-infrared \
     ${PN}-fully-kiosk \
     ${PN}-fyta \
     ${PN}-garage-door \
@@ -379,6 +395,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-keyboard-remote \
     ${PN}-kitchen-sink \
     ${PN}-klik-aan-klik-uit \
+    ${PN}-knx \
     ${PN}-konnected \
     ${PN}-labs \
     ${PN}-lawn-mower \
@@ -416,6 +433,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-media-source \
     ${PN}-meraki \
     ${PN}-met \
+    ${PN}-miele \
     ${PN}-min-max \
     ${PN}-mjpeg \
     ${PN}-mobile-app \
@@ -431,6 +449,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-mqtt-statestream \
     ${PN}-my \
     ${PN}-myq \
+    ${PN}-nad-infrared \
     ${PN}-namecheapdns \
     ${PN}-network \
     ${PN}-nmap-tracker \
@@ -446,6 +465,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-openalpr-cloud \
     ${PN}-openhardwaremonitor \
     ${PN}-osram-infrared \
+    ${PN}-otbr \
     ${PN}-otp \
     ${PN}-ovhcloud-ai-endpoints \
     ${PN}-owntracks \
@@ -476,10 +496,13 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-recovery-mode \
     ${PN}-remote \
     ${PN}-remote-calendar \
+    ${PN}-reolink \
     ${PN}-repairs \
     ${PN}-rest \
     ${PN}-rest-command \
     ${PN}-rhasspy \
+    ${PN}-roborock \
+    ${PN}-rpi-power \
     ${PN}-rss-feed-template \
     ${PN}-ruuvi-gateway \
     ${PN}-samsung-infrared \
@@ -501,8 +524,10 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-siren \
     ${PN}-sleep-as-android \
     ${PN}-smartthings \
+    ${PN}-smlight \
     ${PN}-smtp \
     ${PN}-snmp \
+    ${PN}-sony-infrared \
     ${PN}-spaceapi \
     ${PN}-speedtestdotnet \
     ${PN}-spider \
@@ -520,6 +545,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-switch \
     ${PN}-switch-as-x \
     ${PN}-switchbot \
+    ${PN}-syslog \
     ${PN}-system-health \
     ${PN}-system-log \
     ${PN}-systemmonitor \
@@ -530,11 +556,13 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-template \
     ${PN}-text \
     ${PN}-thethingsnetwork-lorawan \
+    ${PN}-thread \
     ${PN}-threshold \
     ${PN}-tibber \
     ${PN}-time \
     ${PN}-time-date \
     ${PN}-timer \
+    ${PN}-timer-list \
     ${PN}-tod \
     ${PN}-todo \
     ${PN}-tomato \
@@ -559,6 +587,7 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-vacuum \
     ${PN}-valve \
     ${PN}-vibration \
+    ${PN}-voice-support \
     ${PN}-voicerss \
     ${PN}-wake-on-lan \
     ${PN}-wake-word \
@@ -583,6 +612,14 @@ COMPONENT_TEST_PACKAGES:append = "\
     ${PN}-zwave-js \
     ${PN}-zwave-me \
 ', '', d)}"
+
+# - test_pr_download_cache_sha_read_error expects that a file without read
+#   permission cannot be read, which does not hold for root.
+# - test_fixture_functions expects the source tree layout.
+COMPONENT_TEST_DESELECT = "\
+    tests/components/frontend/test_pr_download.py::test_pr_download_cache_sha_read_error \
+    tests/components/zwave_js/scripts/test_convert_device_diagnostics_to_fixture.py::test_fixture_functions \
+"
 
 addtask addptest after do_configure before do_compile
 
@@ -620,6 +657,8 @@ python do_addptest () {
                 ]
                 file.write(f"\n# Tests for integrations starting with '{letter}'\n")
                 file.write("pytest -n 8 --dist=loadfile --automake \\\n")
+                for test in (d.getVar('COMPONENT_TEST_DESELECT') or '').split():
+                    file.write(f"  --deselect {test} \\\n")
                 file.write(
                     "  "
                     + " \\\n  ".join(component_paths)

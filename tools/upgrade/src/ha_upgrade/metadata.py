@@ -286,10 +286,25 @@ def _add_resolvable_integrations(
             f"    {recipe} (>={version}) \\\n"
             for recipe, version in sorted(upstream[domain].items())
         )
-        text += (
-            f'\nALLOW_EMPTY:${{PN}}-{package} = "1"\n'
+        stanza = (
+            f'ALLOW_EMPTY:${{PN}}-{package} = "1"\n'
             f'RDEPENDS:${{PN}}-{package} = "\\\n{dependencies}"\n'
         )
+        # Keep the stanzas in alphabetical order and before RRECOMMENDS.
+        successor = next(
+            (
+                existing
+                for existing in re.finditer(
+                    r"(?m)^(?:ALLOW_EMPTY:\$\{PN\}-([a-z0-9-]+)|RRECOMMENDS:\$\{PN\}) ", text
+                )
+                if existing[1] is None or existing[1] > package
+            ),
+            None,
+        )
+        if successor:
+            text = f"{text[: successor.start()]}{stanza}\n{text[successor.start() :]}"
+        else:
+            text += f"\n{stanza}"
     integrations_path.write_text(text, encoding="utf-8")
     return additions, skipped
 

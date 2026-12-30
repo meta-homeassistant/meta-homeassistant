@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Wed, 23 Dec 2026 02:44:34 +0100
+Subject: [PATCH] tests: adapt test_baichuan_utf8_length to the connection
+ class
+
+Baichuan.send() encodes the body before it calls _aes_encrypt(), and sends
+through self._connection instead of the transport. The test still mocked
+the old interfaces and failed.
+
+Upstream-Status: Pending
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+ tests/test_baichuan_utf8_length.py | 23 ++++++++---------------
+ 1 file changed, 8 insertions(+), 15 deletions(-)
+
+diff --git a/tests/test_baichuan_utf8_length.py b/tests/test_baichuan_utf8_length.py
+index c533532..e5f9d05 100644
+--- a/tests/test_baichuan_utf8_length.py
++++ b/tests/test_baichuan_utf8_length.py
+@@ -8,19 +8,13 @@ from reolink_aio.baichuan.baichuan import Baichuan
+ from reolink_aio.baichuan import xmls
+ 
+ 
+-class _RecordingTransport:
+-    def __init__(self, protocol) -> None:
+-        self._protocol = protocol
++class _RecordingConnection:
++    def __init__(self) -> None:
+         self.writes: list[bytes] = []
+ 
+-    def write(self, data: bytes) -> None:
++    async def send(self, data: bytes, *_args) -> tuple[bytes, int, bytes]:
+         self.writes.append(data)
+-        cmd_id = int.from_bytes(data[4:8], byteorder="little")
+-        mess_id = int.from_bytes(data[12:16], byteorder="little")
+-        self._protocol.receive_futures[(cmd_id, mess_id)].set_result((data[:24], 24, b""))
+-
+-    def is_closing(self) -> bool:
+-        return False
++        return data[:24], 24, b""
+ 
+ 
+ class TestBaichuanUtf8Length(unittest.IsolatedAsyncioTestCase):
+@@ -32,10 +26,9 @@ class TestBaichuanUtf8Length(unittest.IsolatedAsyncioTestCase):
+             http_api=SimpleNamespace(nvr_name="test", _updating=False),
+         )
+         self.baichuan._logged_in = True  # noqa: SLF001
+-        self.baichuan._protocol = SimpleNamespace(receive_futures={})  # type: ignore[assignment]  # noqa: SLF001
+-        self.baichuan._transport = _RecordingTransport(self.baichuan._protocol)  # type: ignore[assignment]  # noqa: SLF001
++        self.baichuan._connection = _RecordingConnection()  # type: ignore[assignment]  # noqa: SLF001
+         self.baichuan._connect_if_needed = AsyncMock()  # type: ignore[method-assign]
+-        self.baichuan._aes_encrypt = Mock(side_effect=lambda body: body.encode("utf-8"))  # type: ignore[method-assign]
++        self.baichuan._aes_encrypt = Mock(side_effect=lambda body: body)  # type: ignore[method-assign]
+         self.baichuan._decrypt = Mock(return_value="<ok/>")  # type: ignore[method-assign]
+ 
+     async def test_send_uses_utf8_byte_lengths_for_header_fields(self) -> None:
+@@ -49,8 +42,8 @@ class TestBaichuanUtf8Length(unittest.IsolatedAsyncioTestCase):
+         )
+ 
+         self.assertEqual(rec_body, "<ok/>")
+-        self.assertEqual(len(self.baichuan._transport.writes), 1)  # type: ignore[union-attr]
+-        written = self.baichuan._transport.writes[0]  # type: ignore[union-attr]
++        self.assertEqual(len(self.baichuan._connection.writes), 1)  # type: ignore[union-attr]
++        written = self.baichuan._connection.writes[0]  # type: ignore[union-attr]
+         extension_len = len(extension_xml.encode("utf-8"))
+         body_len = len(body_xml.encode("utf-8"))
+         self.assertEqual(int.from_bytes(written[8:12], byteorder="little"), extension_len + body_len)

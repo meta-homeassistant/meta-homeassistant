@@ -1,0 +1,59 @@
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Tue, 22 Dec 2026 12:15:00 +0100
+Subject: [PATCH] Support string annotations in frozen_dataclass_compat with
+ Python 3.15
+
+Python 3.15 replaced the private dataclasses._is_type with
+_get_type_from_annotation. The helper only needs it for string
+annotations, so classes in modules with "from __future__ import
+annotations" failed to import:
+
+AttributeError: module 'dataclasses' has no attribute '_is_type'
+
+This breaks custom integrations such as luxtronik2.
+
+Upstream-Status: Pending
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+--- a/homeassistant/util/frozen_dataclass_compat.py
++++ b/homeassistant/util/frozen_dataclass_compat.py
+@@ -13,6 +13,23 @@
+     from _typeshed import DataclassInstance
+ 
+ 
++def _is_kw_only_str(annotation: str, cls: type) -> bool:
++    """Return if a string annotation refers to dataclasses.KW_ONLY."""
++    _dataclasses = sys.modules[dataclasses.__name__]
++    if sys.version_info >= (3, 15):
++        return dataclasses._is_kw_only(  # type: ignore[attr-defined, no-any-return]  # noqa: SLF001
++            dataclasses._get_type_from_annotation(annotation, cls),  # type: ignore[attr-defined]  # noqa: SLF001
++            _dataclasses,
++        )
++    return dataclasses._is_type(  # type: ignore[attr-defined, no-any-return]  # noqa: SLF001
++        annotation,
++        cls,
++        _dataclasses,
++        dataclasses.KW_ONLY,
++        dataclasses._is_kw_only,  # type: ignore[attr-defined]  # noqa: SLF001
++    )
++
++
+ def _class_fields(cls: type, kw_only: bool) -> list[tuple[str, Any, Any]]:
+     """Return a list of dataclass fields.
+ 
+@@ -26,14 +43,7 @@
+     for name, _type in cls_annotations.items():
+         # See if this is a marker to change the value of kw_only.
+         if dataclasses._is_kw_only(type, _dataclasses) or (  # type: ignore[attr-defined]  # noqa: SLF001
+-            isinstance(_type, str)
+-            and dataclasses._is_type(  # type: ignore[attr-defined]  # noqa: SLF001
+-                _type,
+-                cls,
+-                _dataclasses,
+-                dataclasses.KW_ONLY,
+-                dataclasses._is_kw_only,  # type: ignore[attr-defined]  # noqa: SLF001
+-            )
++            isinstance(_type, str) and _is_kw_only_str(_type, cls)
+         ):
+             kw_only = True
+         else:

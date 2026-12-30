@@ -16,7 +16,7 @@ RDEPENDS:${PN} += "python3-pyelftools"
 # tests/files holds Silicon Labs firmware images (ARM ELF) as test data.
 # The package itself is pure Python, so there is nothing to strip.
 INHIBIT_PACKAGE_STRIP = "1"
-INHIBIT_PACKAGE_DEBUG_SPLIT = "1"
+INHIBIT_PACKAGE_DEBUG_SPLIT = True
 # nooelint: oelint.vars.insaneskip - see the reason above.
 INSANE_SKIP:${PN}-ptest += "arch"
 

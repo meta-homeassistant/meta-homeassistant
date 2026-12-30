@@ -83,7 +83,7 @@ successful validations are reused. See the
 - `recipes-support/`: supporting software recipes used by this layer.
 - `conf/`: layer, distro, and machine configuration, plus build fragments.
 - `classes/`: BitBake classes shared by recipes in this layer.
-- `dynamic-layers/`: optional recipe extensions activated when other layers are present.
+- `dynamic-recipes/<layername>/`: optional recipe extensions activated when that layer is present.
 - `configurations/`: `bitbake-setup` build configurations.
 - `kas/`: deprecated build configurations retained for existing users.
 - `docs/`: build setup, testing, and Core upgrade guides.

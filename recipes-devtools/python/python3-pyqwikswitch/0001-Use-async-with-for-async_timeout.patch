@@ -1,0 +1,23 @@
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Tue, 22 Dec 2026 14:30:00 +0100
+Subject: [PATCH] Use async with for async_timeout
+
+async_timeout 5 only supports "async with". The plain "with" fails with:
+
+TypeError: async_timeout.Timeout object does not support the context
+manager protocol
+
+Upstream-Status: Inappropriate [the file is gone in pyqwikswitch 1.0]
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+--- a/pyqwikswitch/async_.py
++++ b/pyqwikswitch/async_.py
+@@ -42,7 +42,7 @@
+     async def get_json(self, url, timeout=30, astext=False, exceptions=False):
+         """Get URL and parse JSON from text."""
+         try:
+-            with async_timeout.timeout(timeout):
++            async with async_timeout.timeout(timeout):
+                 res = await self._aio_session.get(url)
+                 if res.status != 200:
+                     _LOGGER.error("QSUSB returned %s [%s]", res.status, url)

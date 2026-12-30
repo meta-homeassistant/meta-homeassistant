@@ -63,12 +63,14 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-broadlink-async \
     python3-btsocket \
     python3-bx-py-utils \
+    python3-calendaring-config \
     python3-ciscomobilityexpress \
     python3-ciso8601 \
     python3-click-log \
     python3-cookidoo-api \
     python3-crccheck \
     python3-cronsim \
+    python3-csrmesh \
     python3-dacite \
     python3-ddt \
     python3-deepdiff \
@@ -98,6 +100,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-flexit-modbus \
     python3-flux-led \
     python3-foobot-async \
+    python3-freenub \
     python3-fronius-modbus \
     python3-fronius-solarapi \
     python3-frozendict \
@@ -143,6 +146,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-josepy \
     python3-jsonpath-python \
     python3-jsonpickle \
+    python3-knx-telegram-store \
     python3-lomond \
     python3-looptime \
     python3-lorawan-connection \
@@ -162,9 +166,11 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-psutil-home-assistant \
     python3-py-canary \
     python3-py-ccm15 \
+    python3-py-nanotts \
     python3-pyatv \
     python3-pyaussiebb \
     python3-pydaikin \
+    python3-pydeako-community \
     python3-pydeconz \
     python3-pydexcom \
     python3-pydroplet \
@@ -178,6 +184,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-pygithub \
     python3-pylint-per-file-ignores \
     python3-pylondonair \
+    python3-pysmlight \
     python3-pyspeex-noise \
     python3-pyswitchbot \
     python3-pytest-click \
@@ -192,9 +199,11 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-python-google-drive-api \
     python3-python-google-maps-routing-api \
     python3-python-memcached \
+    python3-python-otbr-api \
     python3-python-swisscom-internet-box \
     python3-pytibber \
     python3-pyyaml-ft \
+    python3-reolink-aio \
     python3-requirements-parser \
     python3-restructuredtext-lint \
     python3-rf-protocols \
@@ -216,6 +225,7 @@ PTESTS_FAST_META_HOMEASSISTANT = "\
     python3-voluptuous-serialize \
     python3-wassima \
     python3-x-wr-timezone \
+    python3-xknxproject \
     python3-zha \
     python3-zha-quirks \
     python3-zigpy-deconz \

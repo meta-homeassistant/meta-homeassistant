@@ -4,13 +4,23 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=075824fb5a6827c1707eff27a4b6a621"
 RECIPE_MAINTAINER = "Tom Geelen <t.f.g.geelen@gmail.com>"
 
-SRC_URI[sha256sum] = "56961826ba6ace9cb4b41747014b1b1443884443f6008857397d6ce44757f88b"
+# The PyPI sdist lacks the tests.
+SRC_URI = "\
+    git://github.com/bdraco/freenub.git;protocol=https;branch=main;tag=v${PV} \
+    file://0001-Use-pycryptodome-instead-of-pycryptodomex.patch \
+    file://test_crypto.py \
+"
+SRCREV = "e3f3dd06e2002a65177f166308a1d61e85829167"
 
-inherit pypi python_poetry_core
+inherit python_poetry_core ptest-python-pytest
+
+do_install_ptest:append() {
+    install -m 0644 ${UNPACKDIR}/test_crypto.py ${D}${PTEST_PATH}/
+}
 
 RDEPENDS:${PN} = "\
     python3-aiohttp (>=3.9.5) \
     python3-cbor2 (>=5.6.4) \
-    python3-pycryptodomex (>=3.3) \
+    python3-pycryptodome (>=3.3) \
     python3-requests (>=2.4) \
 "

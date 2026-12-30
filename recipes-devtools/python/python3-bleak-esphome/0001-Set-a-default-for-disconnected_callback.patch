@@ -1,0 +1,20 @@
+From: Thomas Roos <thomas@roosesweb.de>
+Date: Tue, 22 Dec 2026 14:30:00 +0100
+Subject: [PATCH] Set a default for disconnected_callback
+
+Bleak 3.1 made it a required keyword argument of BaseBleakClient, creating a
+client without a callback fails.
+
+Upstream-Status: Pending
+Signed-off-by: Thomas Roos <thomas@roosesweb.de>
+---
+--- a/src/bleak_esphome/backend/client.py
++++ b/src/bleak_esphome/backend/client.py
+@@ -147,6 +147,7 @@
+             assert isinstance(address_or_ble_device, BLEDevice)
+         # Bleak 2.1+ requires timeout in kwargs
+         kwargs.setdefault("timeout", DEFAULT_TIMEOUT)
++        kwargs.setdefault("disconnected_callback", None)
+         super().__init__(address_or_ble_device, *args, **kwargs)
+         self._loop = asyncio.get_running_loop()
+         ble_device = address_or_ble_device

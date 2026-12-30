@@ -1,4 +1,4 @@
-From da44ad349d612e1d9a077c127db7512b9dce353f Mon Sep 17 00:00:00 2001
+From 77bbe89371d0e9c5405e3fbfe250a06211f2645f Mon Sep 17 00:00:00 2001
 From: Tom Geelen <t.f.g.geelen@gmail.com>
 Date: Mon, 26 Oct 2026 19:07:22 +0100
 Subject: [PATCH] Stabilize corrupt storage JSON assertion
@@ -10,10 +10,10 @@ Upstream-Status: Pending
  1 file changed, 2 insertions(+), 4 deletions(-)
 
 diff --git a/tests/helpers/test_storage.py b/tests/helpers/test_storage.py
-index b6b42fa786d..a8a4c6d752e 100644
+index fef1509b6de..e1feebd3374 100644
 --- a/tests/helpers/test_storage.py
 +++ b/tests/helpers/test_storage.py
-@@ -963,10 +963,8 @@ async def test_loading_corrupt_core_file(
+@@ -1002,10 +1002,8 @@ async def test_loading_corrupt_core_file(
          assert issue_entry.is_fixable is True
          assert issue_entry.translation_placeholders["storage_key"] == storage_key
          assert issue_entry.issue_domain == HOMEASSISTANT_DOMAIN
